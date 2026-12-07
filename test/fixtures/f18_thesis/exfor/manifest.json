@@ -1,0 +1,22 @@
+{
+  "source": "https://github.com/IAEA-NDS/exfor_master",
+  "commit": "93c92052a43b81460e05b8da905ea080da80a928",
+  "license": "CC BY 4.0 (EXFOR, IAEA Nuclear Data Section and the NRDC)",
+  "files": {
+    "O2235": {
+      "description": "S. Bailey et al., Phys. Rev. C 90, 024302 (2014): 4He(14N,a) and 4He(14N,d)16O, TTIK, theta_cm = 176.6 deg",
+      "url": "https://raw.githubusercontent.com/IAEA-NDS/exfor_master/93c92052a43b81460e05b8da905ea080da80a928/exforall/O22/O2235.x4",
+      "sha256": "47bf9ebe4042dc42676e0df2b007c21ce73786e15b406b94629d5965404057b0"
+    },
+    "D0565": {
+      "description": "G. Terwagne et al., J. Appl. Phys. 104, 084909 (2008): 14N(a,a) and 14N(a,p)17O, thin target, theta_lab = 90, 135, 165 deg",
+      "url": "https://raw.githubusercontent.com/IAEA-NDS/exfor_master/93c92052a43b81460e05b8da905ea080da80a928/exforall/D05/D0565.x4",
+      "sha256": "ae6b73effc98e4063be8a05af23634e807e76e6b497fca8b5b37f54e032efb6a"
+    },
+    "C1030": {
+      "description": "R. F. Seiler et al., Nucl. Phys. 45, 647 (1963): 16O(d,d), 16O(d,p) and 16O(d,a)14N, gas target, digitized from the figures",
+      "url": "https://raw.githubusercontent.com/IAEA-NDS/exfor_master/93c92052a43b81460e05b8da905ea080da80a928/exforall/C10/C1030.x4",
+      "sha256": "03a27db3b695477d281c20a87ae31c85e3e6ffa842ab98f4ed4c1870ca433c3b"
+    }
+  }
+}

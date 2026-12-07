@@ -1,0 +1,4 @@
+segment_key_#, file_name, low_angle_bound, high_angle_bound, aframe, low_energy_bound, high_energy_bound, eframe, norm, shift
+1,data/meyer_84.dat,8.4300e+01,8.4300e+01,Lab,0.0000e+00,5.0000e+00,Lab,9.9235e-01,0
+2,data/meyer_114.dat,1.1450e+02,1.1450e+02,Lab,0.0000e+00,5.0000e+00,Lab,9.9345e-01,0
+3,data/meyer_144.dat,1.4410e+02,1.4410e+02,Lab,0.0000e+00,5.0000e+00,Lab,9.9895e-01,0

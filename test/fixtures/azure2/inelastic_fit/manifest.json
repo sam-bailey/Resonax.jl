@@ -1,0 +1,21 @@
+{
+  "provenance": {
+    "calculation_choice": 2,
+    "full_precision": true,
+    "generated_at": "2026-11-28T14:35:04.997275+00:00",
+    "image_digest": "sha256:fdcbf24759daaff81d5480af5ad97e864b72f2af4c13931b5e153d48018e9ac3",
+    "input_filename": "inelastic_fit.azr",
+    "input_sha256": "f1cc676bf50bbbd55d986cdd029c08f1dd2609568969ef36cd36c363cbde2210",
+    "use_brune": true,
+    "use_gsl": true
+  },
+  "result": {
+    "chi_squared_by_segment": [
+      74.855,
+      88.6061,
+      67.2292,
+      73.1059
+    ],
+    "chi_squared_total": 303.796
+  }
+}

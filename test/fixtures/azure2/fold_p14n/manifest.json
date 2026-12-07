@@ -1,0 +1,12 @@
+{
+  "provenance": {
+    "calculation_choice": 3,
+    "full_precision": true,
+    "generated_at": "2026-11-24T00:48:34.571662+00:00",
+    "image_digest": "sha256:fdcbf24759daaff81d5480af5ad97e864b72f2af4c13931b5e153d48018e9ac3",
+    "input_filename": "fold_p14n.azr",
+    "input_sha256": "4183a2533286810dbb60bad6ed248d66fedd8f9391978a2823f8c21862c93b4f",
+    "use_brune": false,
+    "use_gsl": true
+  }
+}

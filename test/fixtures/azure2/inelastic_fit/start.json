@@ -1,0 +1,135 @@
+{
+  "boundary_conditions": null,
+  "channel_radius_fm": 3.6,
+  "channels": [
+    {
+      "channel_spin": "1/2",
+      "ell": 0,
+      "label": "p s1/2",
+      "pair": 0
+    },
+    {
+      "channel_spin": "1/2",
+      "ell": 1,
+      "label": "p p3/2",
+      "pair": 0
+    },
+    {
+      "channel_spin": "1/2",
+      "ell": 2,
+      "label": "p d5/2",
+      "pair": 0
+    },
+    {
+      "channel_spin": "5/2",
+      "ell": 0,
+      "label": "p' s, S=5/2",
+      "pair": 1
+    },
+    {
+      "channel_spin": "3/2",
+      "ell": 1,
+      "label": "p' p, S=3/2",
+      "pair": 1
+    },
+    {
+      "channel_spin": "5/2",
+      "ell": 1,
+      "label": "p' p, S=5/2",
+      "pair": 1
+    }
+  ],
+  "levels": [
+    {
+      "energy_mev": 9.0,
+      "energy_range": null,
+      "fixed": true,
+      "jpi": "1/2+",
+      "kind": "resonance",
+      "width_max": null,
+      "widths": {
+        "p s1/2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.8
+        }
+      }
+    },
+    {
+      "energy_mev": 7.02,
+      "energy_range": null,
+      "fixed": false,
+      "jpi": "5/2+",
+      "kind": "resonance",
+      "width_max": null,
+      "widths": {
+        "p d5/2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.3825
+        },
+        "p' s, S=5/2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.255
+        }
+      }
+    },
+    {
+      "energy_mev": 7.619999999999999,
+      "energy_range": null,
+      "fixed": false,
+      "jpi": "3/2-",
+      "kind": "resonance",
+      "width_max": null,
+      "widths": {
+        "p p3/2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.2975
+        },
+        "p' p, S=3/2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.34
+        },
+        "p' p, S=5/2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -0.255
+        }
+      }
+    }
+  ],
+  "pairs": [
+    {
+      "channel_radius_fm": null,
+      "projectile": {
+        "jpi": "1/2+",
+        "label": "p",
+        "mass_mev": 938.27536496064,
+        "z": 1
+      },
+      "separation_energy_mev": null,
+      "target": {
+        "jpi": "0+",
+        "label": "12C",
+        "mass_mev": 11177.929056,
+        "z": 6
+      },
+      "threshold_mev": 0.0
+    },
+    {
+      "channel_radius_fm": null,
+      "projectile": {
+        "jpi": "1/2+",
+        "label": "p",
+        "mass_mev": 938.27536496064,
+        "z": 1
+      },
+      "separation_energy_mev": 6.38333,
+      "target": {
+        "jpi": "2+",
+        "label": "12C(2+)",
+        "mass_mev": 11177.929056,
+        "z": 6
+      },
+      "threshold_mev": 0.0
+    }
+  ],
+  "separation_energy_mev": 1.94351
+}

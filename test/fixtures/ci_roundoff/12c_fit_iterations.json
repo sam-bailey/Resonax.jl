@@ -1,0 +1,118 @@
+{
+ "ulp_change": 2e-16,
+ "jax_version": "0.11.1",
+ "machine": "x86_64",
+ "runs": [
+  {
+   "changed": false,
+   "n_iterations": 380,
+   "chi2": 2984.5437611341804,
+   "at_bound": [
+    "7/2+ background level at -7.782 MeV: width (l=4, s=1/2)",
+    "9/2+ background level at -7.782 MeV: width (l=4, s=1/2)"
+   ]
+  },
+  {
+   "changed": true,
+   "n_iterations": 379,
+   "chi2": 2984.543761020863,
+   "at_bound": [
+    "7/2+ background level at -7.782 MeV: width (l=4, s=1/2)",
+    "9/2+ background level at -7.782 MeV: width (l=4, s=1/2)"
+   ]
+  },
+  {
+   "changed": true,
+   "n_iterations": 396,
+   "chi2": 2984.543760998614,
+   "at_bound": [
+    "7/2+ background level at -7.782 MeV: width (l=4, s=1/2)",
+    "9/2+ background level at -7.782 MeV: width (l=4, s=1/2)"
+   ]
+  },
+  {
+   "changed": true,
+   "n_iterations": 380,
+   "chi2": 2984.5437610396,
+   "at_bound": [
+    "7/2+ background level at -7.782 MeV: width (l=4, s=1/2)",
+    "9/2+ background level at -7.782 MeV: width (l=4, s=1/2)"
+   ]
+  },
+  {
+   "changed": true,
+   "n_iterations": 307,
+   "chi2": 2984.5438870747776,
+   "at_bound": [
+    "7/2+ background level at -7.782 MeV: width (l=4, s=1/2)"
+   ]
+  },
+  {
+   "changed": true,
+   "n_iterations": 287,
+   "chi2": 2984.54384989532,
+   "at_bound": [
+    "7/2+ background level at -7.782 MeV: width (l=4, s=1/2)"
+   ]
+  },
+  {
+   "changed": true,
+   "n_iterations": 353,
+   "chi2": 2984.5438368596815,
+   "at_bound": [
+    "7/2+ background level at -7.782 MeV: width (l=4, s=1/2)"
+   ]
+  },
+  {
+   "changed": true,
+   "n_iterations": 361,
+   "chi2": 2984.5438686674083,
+   "at_bound": [
+    "7/2+ background level at -7.782 MeV: width (l=4, s=1/2)"
+   ]
+  },
+  {
+   "changed": true,
+   "n_iterations": 288,
+   "chi2": 2984.5438923738593,
+   "at_bound": [
+    "7/2+ background level at -7.782 MeV: width (l=4, s=1/2)"
+   ]
+  },
+  {
+   "changed": true,
+   "n_iterations": 406,
+   "chi2": 2984.543760997235,
+   "at_bound": [
+    "7/2+ background level at -7.782 MeV: width (l=4, s=1/2)",
+    "9/2+ background level at -7.782 MeV: width (l=4, s=1/2)"
+   ]
+  },
+  {
+   "changed": true,
+   "n_iterations": 378,
+   "chi2": 2984.543760997349,
+   "at_bound": [
+    "7/2+ background level at -7.782 MeV: width (l=4, s=1/2)",
+    "9/2+ background level at -7.782 MeV: width (l=4, s=1/2)"
+   ]
+  },
+  {
+   "changed": true,
+   "n_iterations": 365,
+   "chi2": 2984.543761029513,
+   "at_bound": [
+    "7/2+ background level at -7.782 MeV: width (l=4, s=1/2)",
+    "9/2+ background level at -7.782 MeV: width (l=4, s=1/2)"
+   ]
+  },
+  {
+   "changed": true,
+   "n_iterations": 348,
+   "chi2": 2984.543778117823,
+   "at_bound": [
+    "7/2+ background level at -7.782 MeV: width (l=4, s=1/2)"
+   ]
+  }
+ ]
+}

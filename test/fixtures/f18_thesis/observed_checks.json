@@ -1,0 +1,33 @@
+{
+ "checks": {
+  "n_levels": 24,
+  "n_jpi": 7,
+  "to_formal_seconds": 0.25300224032253027,
+  "to_observed_seconds": 4.74523217882961,
+  "round_trip_energy_error_mev": 3.5722536040339037e-12,
+  "round_trip_width_error_kev": 1.1396707577659981e-08,
+  "prediction_relative_difference": {
+   "ttik_a_176.6": 4.895100582896947e-12,
+   "ttik_d_176.6": 1.061037574046666e-11,
+   "terwagne_a_169": 9.067352952594853e-11,
+   "terwagne_p0_99": 1.5206987854308318e-11,
+   "terwagne_p0_141": 2.1572949693855136e-11,
+   "terwagne_p0_167": 3.612580566669225e-11,
+   "seiler_ad_166": 1.1935589885883153e-11
+  }
+ },
+ "timing": {
+  "formal": {
+   "n_free": 130,
+   "n_points": 917,
+   "value_and_grad_first_seconds": 136.671113637276,
+   "value_and_grad_seconds": 0.23340190201997757
+  },
+  "observed": {
+   "n_free": 130,
+   "n_points": 917,
+   "value_and_grad_first_seconds": 136.87370585184544,
+   "value_and_grad_seconds": 0.18704282958060503
+  }
+ }
+}

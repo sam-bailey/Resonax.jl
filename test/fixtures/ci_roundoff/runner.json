@@ -1,0 +1,19 @@
+{
+ "source": "GitHub Actions logs, copied by hand from the job output. Run 46461855586 (push to main, commit fa47f6f) and run 46484152658 (pull request #2, commit 665cec2).",
+ "machine": {
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "n_cpus": 2,
+  "openblas_architecture": "SkylakeX",
+  "openblas_num_threads": 2,
+  "openblas_version": "0.3.34.0.0",
+  "python": "3.12.16",
+  "run": 46484152658
+ },
+ "coulcc_fc_x1920_eta1000": {"value": 2.249344579528067e-05, "run": 46461855586},
+ "gradient_test_index_8": {"autodiff": -0.15610712420047435, "finite_difference": -0.15610712632785348, "run": 46461855586},
+ "fit_gate": {
+  "message": "scipy BFGS: Desired error not necessarily achieved due to precision loss. (16 iterations, 1 active-set rounds)",
+  "history_tail": [303.8137733556764, 303.7990266811287, 303.79631093983545, 303.7962715697604, 303.7962714175517, 303.7962714173892],
+  "run": 46484152658
+ }
+}

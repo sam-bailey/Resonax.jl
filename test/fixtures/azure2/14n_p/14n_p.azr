@@ -1,0 +1,35 @@
+<config>
+true                                                                                                #Perform A-Matrix Calculation
+output/                                                                                             #Full Path to Output Directory
+checks/                                                                                             #Full Path to Checks Directory
+none                                                                                                #Compond Nucleus Check
+none                                                                                                #Boundary Condition Check
+none                                                                                                #Data Check
+none                                                                                                #Lo-Matrix and Penetrability Check
+none                                                                                                #Legendre Polynomial Check
+none                                                                                                #Coulomb Amplitudes Check
+none                                                                                                #Reaction Pathway Check
+none                                                                                                #Angular Distributions Check
+</config>
+<levels>
+ 0.5    1          8.5    1    1    1    1    0    1    1    1               50000  0.5    1    1    1    0 1.00728 14.00307    1    7        7.2968        7.2968    0    0          0.0     0     4.0            0            0       0
+
+ 1.5    1          9.0    1    1    1    3    0    2    1    1               30000  0.5    1    1    1    0 1.00728 14.00307    1    7        7.2968        7.2968    0    0          0.0     0     4.0            0            0       0
+ 1.5    1          9.0    1    1    1    1    4    2    1    1               20000  0.5    1    1    1    0 1.00728 14.00307    1    7        7.2968        7.2968    0    0          0.0     0     4.0            0            0       0
+</levels>
+<segmentsTest>
+1              1              1              0.90           2.40           0.02           45             45             0              1
+1              1              1              0.90           2.40           0.02           90             90             0              1
+1              1              1              0.90           2.40           0.02           135            135            0              1
+</segmentsTest>
+<targetInt>
+1              "1"            10             0              0              0              0               "" 0               1              1                 1                0               "" 0
+</targetInt>
+<lastRun>
+0
+"output/param.sav"
+"output/intEC.dat"
+1 2
+0 "temps.txt"
+0.1 1 0.1
+</lastRun>

@@ -1,0 +1,42 @@
+<config>
+true                                                                                                #Perform A-Matrix Calculation
+output/                                                                                             #Full Path to Output Directory
+checks/                                                                                             #Full Path to Checks Directory
+none                                                                                                #Compond Nucleus Check
+none                                                                                                #Boundary Condition Check
+none                                                                                                #Data Check
+none                                                                                                #Lo-Matrix and Penetrability Check
+none                                                                                                #Legendre Polynomial Check
+none                                                                                                #Coulomb Amplitudes Check
+none                                                                                                #Reaction Pathway Check
+none                                                                                                #Angular Distributions Check
+</config>
+<levels>
+0.5 1 9.0000000000 1 1 1 1 0 1 1 1 2.1412520036e+06 0.5 1 0.0 1 0.0 1.00728 12.0 1 6 1.94351 1.94351 0 0 0.0 0 3.6 0 0 0
+
+2.5 1 7.0200000000 0 1 1 1 4 2 1 0 8.6609351923e+04 0.5 1 0.0 1 0.0 1.00728 12.0 1 6 1.94351 1.94351 0 0 0.0 0 3.6 0 0 0
+2.5 1 7.0200000000 0 1 2 5 0 2 1 0 6.1093601460e+03 0.5 1 2.0 1 4.43982 1.00728 12.0 1 6 1.94351 1.94351 0 0 0.0 0 3.6 0 0 0
+
+1.5 -1 7.6200000000 0 1 1 1 2 3 1 0 1.6953863243e+05 0.5 1 0.0 1 0.0 1.00728 12.0 1 6 1.94351 1.94351 0 0 0.0 0 3.6 0 0 0
+1.5 -1 7.6200000000 0 1 2 3 2 3 1 0 1.3933732580e+04 0.5 1 2.0 1 4.43982 1.00728 12.0 1 6 1.94351 1.94351 0 0 0.0 0 3.6 0 0 0
+1.5 -1 7.6200000000 0 1 2 5 2 3 1 0 -7.8377245763e+03 0.5 1 2.0 1 4.43982 1.00728 12.0 1 6 1.94351 1.94351 0 0 0.0 0 3.6 0 0 0
+</levels>
+<segmentsData>
+1 1 1 0 20 89.5 90.5 4 1 0 0 data/elastic_90.dat
+1 1 1 0 20 139.5 140.5 4 1 0 0 data/elastic_140.dat
+1 1 2 0 20 59.5 60.5 4 1 0 0 data/inelastic_60.dat
+1 1 2 0 20 119.5 120.5 4 1 0 0 data/inelastic_120.dat
+</segmentsData>
+<segmentsTest>
+</segmentsTest>
+<targetInt>
+0  "1"  10  0  0  0  0  ""  0  1  1  1  0  ""  0
+</targetInt>
+<lastRun>
+0
+"output/param.sav"
+"output/intEC.dat"
+1 2
+0 "temps.txt"
+0.1 1 0.1
+</lastRun>

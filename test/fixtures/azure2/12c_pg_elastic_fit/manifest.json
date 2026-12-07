@@ -1,0 +1,19 @@
+{
+  "provenance": {
+    "calculation_choice": 2,
+    "generated_at": "2026-09-04T20:28:18.925075+00:00",
+    "image_digest": "sha256:fdcbf24759daaff81d5480af5ad97e864b72f2af4c13931b5e153d48018e9ac3",
+    "input_filename": "12c_pg_elastic_fit.azr",
+    "input_sha256": "56ba4696f9267726624df94a47713636591eea90f1fbd894b12a1566839a3909",
+    "use_brune": true,
+    "use_gsl": true
+  },
+  "result": {
+    "chi_squared_by_segment": [
+      1646.36,
+      101.347,
+      1482.19
+    ],
+    "chi_squared_total": 3229.89
+  }
+}

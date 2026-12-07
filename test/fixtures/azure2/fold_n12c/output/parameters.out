@@ -1,0 +1,14 @@
+PHYSICAL LEVEL PARAMETERS (BOUNDARY CONDITION SET TO SHIFT AT E_LEVEL)
+
+J = 0.5+  E_level =   6.5463 MeV  ITERATIONS =     0
+  R =  1  l =   0  s =  0.5  G  = 299.999999999999943 keV        g_int = 0.374845647695992 MeV^(1/2)   g_ext = (0.000000000000000,0.000000000000000) MeV^(1/2) 
+
+J = 1.5+  E_level =   6.1963 MeV  ITERATIONS =     0
+  R =  1  l =   2  s =  0.5  G  = 8.000000000000000 keV        g_int = 0.260625621228951 MeV^(1/2)   g_ext = (0.000000000000000,0.000000000000000) MeV^(1/2) 
+
+J = 2.5+  E_level =   6.3463 MeV  ITERATIONS =     0
+  R =  1  l =   2  s =  0.5  G  = 1.000000000000000 keV        g_int = 0.080936076529247 MeV^(1/2)   g_ext = (0.000000000000000,0.000000000000000) MeV^(1/2) 
+
+J = 1.5-  E_level =   6.4463 MeV  ITERATIONS =     0
+  R =  1  l =   1  s =  0.5  G  = 60.000000000000000 keV        g_int = 0.238157030637045 MeV^(1/2)   g_ext = (0.000000000000000,0.000000000000000) MeV^(1/2) 
+

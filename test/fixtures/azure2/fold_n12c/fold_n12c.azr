@@ -1,0 +1,37 @@
+<config>
+true                                                                                                #Perform A-Matrix Calculation
+output/                                                                                             #Full Path to Output Directory
+checks/                                                                                             #Full Path to Checks Directory
+none                                                                                                #Compond Nucleus Check
+none                                                                                                #Boundary Condition Check
+none                                                                                                #Data Check
+none                                                                                                #Lo-Matrix and Penetrability Check
+none                                                                                                #Legendre Polynomial Check
+none                                                                                                #Coulomb Amplitudes Check
+none                                                                                                #Reaction Pathway Check
+none                                                                                                #Angular Distributions Check
+</config>
+<levels>
+ 0.5  1     6.546310 1 1 1 1 0 1 1 1  300000.000000 0.5 1 0 1 0 1.0086649 12.0 0 6 4.94631 4.94631 0 0 0.0 0 4.0 0 0 0
+
+ 1.5  1     6.196310 1 1 1 1 4 2 1 1    8000.000000 0.5 1 0 1 0 1.0086649 12.0 0 6 4.94631 4.94631 0 0 0.0 0 4.0 0 0 0
+
+ 2.5  1     6.346310 1 1 1 1 4 3 1 1    1000.000000 0.5 1 0 1 0 1.0086649 12.0 0 6 4.94631 4.94631 0 0 0.0 0 4.0 0 0 0
+
+ 1.5 -1     6.446310 1 1 1 1 2 4 1 1   60000.000000 0.5 1 0 1 0 1.0086649 12.0 0 6 4.94631 4.94631 0 0 0.0 0 4.0 0 0 0
+</levels>
+<segmentsTest>
+1 1 1 1.1700 1.830050 0.0001 110 110 0 1
+1 1 1 1.2500 1.752500 0.0050 110 110 0 1
+</segmentsTest>
+<targetInt>
+1 "2" 600 1 0.01 0 0 "" 0 0 0 0 "" 0
+</targetInt>
+<lastRun>
+0
+"output/param.sav"
+"output/intEC.dat"
+1 2
+0 "temps.txt"
+0.1 1 0.1
+</lastRun>

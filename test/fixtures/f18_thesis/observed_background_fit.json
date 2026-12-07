@@ -1,0 +1,3164 @@
+{
+  "boundary_conditions": [
+    {
+      "channel": "14N+a0 l=1 s=1",
+      "jpi": "0-",
+      "value": -0.6942919679700997
+    },
+    {
+      "channel": "16O+d0 l=1 s=1",
+      "jpi": "0-",
+      "value": -1.3773445444233694
+    },
+    {
+      "channel": "17O+p0 l=3 s=3",
+      "jpi": "0-",
+      "value": -2.6754022736999463
+    },
+    {
+      "channel": "17O+p1 l=1 s=1",
+      "jpi": "0-",
+      "value": -0.8062737346649596
+    },
+    {
+      "channel": "17O+p0 l=2 s=2",
+      "jpi": "0+",
+      "value": -4.1628177732965606
+    },
+    {
+      "channel": "14N+a0 l=1 s=1",
+      "jpi": "1-",
+      "value": -2.2223077146520622
+    },
+    {
+      "channel": "17O+p0 l=1 s=2",
+      "jpi": "1-",
+      "value": -1.3742402097408415
+    },
+    {
+      "channel": "17O+p0 l=3 s=2",
+      "jpi": "1-",
+      "value": -3.1949555138176877
+    },
+    {
+      "channel": "14N+a0 l=0 s=1",
+      "jpi": "1+",
+      "value": -1.2586638711305562
+    },
+    {
+      "channel": "14N+a0 l=2 s=1",
+      "jpi": "1+",
+      "value": -2.3183864862417782
+    },
+    {
+      "channel": "16O+d0 l=0 s=1",
+      "jpi": "1+",
+      "value": -2.181935549706102
+    },
+    {
+      "channel": "16O+d0 l=2 s=1",
+      "jpi": "1+",
+      "value": -3.0862162863187264
+    },
+    {
+      "channel": "17O+p0 l=2 s=2",
+      "jpi": "1+",
+      "value": -2.056094196498636
+    },
+    {
+      "channel": "17O+p0 l=2 s=3",
+      "jpi": "1+",
+      "value": -2.056094196498636
+    },
+    {
+      "channel": "17O+p0 l=4 s=3",
+      "jpi": "1+",
+      "value": -4.065687702108143
+    },
+    {
+      "channel": "17O+p1 l=0 s=1",
+      "jpi": "1+",
+      "value": -0.9324566288201449
+    },
+    {
+      "channel": "14N+a0 l=1 s=1",
+      "jpi": "2-",
+      "value": -2.033369184859616
+    },
+    {
+      "channel": "14N+a0 l=3 s=1",
+      "jpi": "2-",
+      "value": -3.59161073784441
+    },
+    {
+      "channel": "16O+d0 l=1 s=1",
+      "jpi": "2-",
+      "value": -2.7079234841115536
+    },
+    {
+      "channel": "16O+d0 l=3 s=1",
+      "jpi": "2-",
+      "value": -3.9574606659890166
+    },
+    {
+      "channel": "17O+p0 l=1 s=2",
+      "jpi": "2-",
+      "value": -1.285862289472975
+    },
+    {
+      "channel": "17O+p0 l=1 s=3",
+      "jpi": "2-",
+      "value": -1.285862289472975
+    },
+    {
+      "channel": "17O+p0 l=3 s=2",
+      "jpi": "2-",
+      "value": -3.1591760073687576
+    },
+    {
+      "channel": "17O+p0 l=3 s=3",
+      "jpi": "2-",
+      "value": -3.1591760073687576
+    },
+    {
+      "channel": "17O+p1 l=1 s=1",
+      "jpi": "2-",
+      "value": -1.696193437811749
+    },
+    {
+      "channel": "14N+a0 l=2 s=1",
+      "jpi": "2+",
+      "value": -7.552777540288614
+    },
+    {
+      "channel": "16O+d0 l=2 s=1",
+      "jpi": "2+",
+      "value": -5.959358891775369
+    },
+    {
+      "channel": "17O+p0 l=2 s=2",
+      "jpi": "2+",
+      "value": -4.1628177732965606
+    },
+    {
+      "channel": "17O+p0 l=2 s=3",
+      "jpi": "2+",
+      "value": -4.1628177732965606
+    },
+    {
+      "channel": "17O+p0 l=4 s=2",
+      "jpi": "2+",
+      "value": -5.42716645212385
+    },
+    {
+      "channel": "17O+p0 l=4 s=3",
+      "jpi": "2+",
+      "value": -5.42716645212385
+    },
+    {
+      "channel": "17O+p1 l=2 s=1",
+      "jpi": "2+",
+      "value": -4.275521993403024
+    },
+    {
+      "channel": "14N+a0 l=3 s=1",
+      "jpi": "3-",
+      "value": -3.297159077763774
+    },
+    {
+      "channel": "17O+p0 l=1 s=2",
+      "jpi": "3-",
+      "value": -1.11033848305332
+    },
+    {
+      "channel": "17O+p0 l=1 s=3",
+      "jpi": "3-",
+      "value": -1.11033848305332
+    },
+    {
+      "channel": "17O+p0 l=3 s=2",
+      "jpi": "3-",
+      "value": -3.0808009959803013
+    },
+    {
+      "channel": "17O+p0 l=3 s=3",
+      "jpi": "3-",
+      "value": -3.0808009959803013
+    },
+    {
+      "channel": "17O+p1 l=3 s=0",
+      "jpi": "3-",
+      "value": -3.2567225447507675
+    },
+    {
+      "channel": "14N+a0 l=2 s=1",
+      "jpi": "3+",
+      "value": -1.9129687740806642
+    },
+    {
+      "channel": "14N+a0 l=4 s=1",
+      "jpi": "3+",
+      "value": -3.959788345942581
+    },
+    {
+      "channel": "17O+p0 l=0 s=3",
+      "jpi": "3+",
+      "value": -0.3865881896416
+    },
+    {
+      "channel": "17O+p0 l=2 s=2",
+      "jpi": "3+",
+      "value": -1.8985852032857344
+    },
+    {
+      "channel": "17O+p0 l=2 s=3",
+      "jpi": "3+",
+      "value": -1.8985852032857344
+    },
+    {
+      "channel": "17O+p0 l=4 s=3",
+      "jpi": "3+",
+      "value": -3.9967525170910716
+    },
+    {
+      "channel": "17O+p1 l=2 s=1",
+      "jpi": "3+",
+      "value": -2.196759427357249
+    },
+    {
+      "channel": "14N+a0 l=3 s=1",
+      "jpi": "4-",
+      "value": -7.902732166214762
+    },
+    {
+      "channel": "16O+d0 l=3 s=1",
+      "jpi": "4-",
+      "value": -6.38715100194486
+    },
+    {
+      "channel": "17O+p0 l=1 s=3",
+      "jpi": "4-",
+      "value": -3.7439522019943303
+    },
+    {
+      "channel": "17O+p0 l=3 s=2",
+      "jpi": "4-",
+      "value": -4.737541900371939
+    },
+    {
+      "channel": "17O+p0 l=3 s=3",
+      "jpi": "4-",
+      "value": -4.737541900371939
+    },
+    {
+      "channel": "14N+a0 l=4 s=1",
+      "jpi": "4+",
+      "value": -3.681682919575518
+    },
+    {
+      "channel": "17O+p0 l=2 s=2",
+      "jpi": "4+",
+      "value": -1.7601888319358874
+    },
+    {
+      "channel": "17O+p0 l=2 s=3",
+      "jpi": "4+",
+      "value": -1.7601888319358874
+    },
+    {
+      "channel": "17O+p0 l=4 s=2",
+      "jpi": "4+",
+      "value": -3.93422996665663
+    },
+    {
+      "channel": "17O+p0 l=4 s=3",
+      "jpi": "4+",
+      "value": -3.93422996665663
+    },
+    {
+      "channel": "17O+p0 l=3 s=2",
+      "jpi": "5-",
+      "value": -4.737541900371939
+    },
+    {
+      "channel": "17O+p0 l=3 s=3",
+      "jpi": "5-",
+      "value": -4.737541900371939
+    },
+    {
+      "channel": "14N+a0 l=4 s=1",
+      "jpi": "5+",
+      "value": -8.349980249594285
+    },
+    {
+      "channel": "17O+p0 l=2 s=3",
+      "jpi": "5+",
+      "value": -4.1628177732965606
+    },
+    {
+      "channel": "17O+p0 l=4 s=2",
+      "jpi": "5+",
+      "value": -5.42716645212385
+    },
+    {
+      "channel": "17O+p0 l=4 s=3",
+      "jpi": "5+",
+      "value": -5.42716645212385
+    },
+    {
+      "channel": "17O+p0 l=3 s=3",
+      "jpi": "6-",
+      "value": -4.737541900371939
+    },
+    {
+      "channel": "17O+p0 l=4 s=2",
+      "jpi": "6+",
+      "value": -5.42716645212385
+    },
+    {
+      "channel": "17O+p0 l=4 s=3",
+      "jpi": "6+",
+      "value": -5.42716645212385
+    },
+    {
+      "channel": "17O+p0 l=4 s=3",
+      "jpi": "7+",
+      "value": -5.42716645212385
+    }
+  ],
+  "channel_radius_fm": 5.3967,
+  "channels": [
+    {
+      "channel_spin": "1",
+      "ell": 0,
+      "label": "14N+a0 l=0 s=1",
+      "pair": 0
+    },
+    {
+      "channel_spin": "1",
+      "ell": 1,
+      "label": "14N+a0 l=1 s=1",
+      "pair": 0
+    },
+    {
+      "channel_spin": "1",
+      "ell": 2,
+      "label": "14N+a0 l=2 s=1",
+      "pair": 0
+    },
+    {
+      "channel_spin": "1",
+      "ell": 3,
+      "label": "14N+a0 l=3 s=1",
+      "pair": 0
+    },
+    {
+      "channel_spin": "1",
+      "ell": 4,
+      "label": "14N+a0 l=4 s=1",
+      "pair": 0
+    },
+    {
+      "channel_spin": "1",
+      "ell": 0,
+      "label": "16O+d0 l=0 s=1",
+      "pair": 1
+    },
+    {
+      "channel_spin": "1",
+      "ell": 1,
+      "label": "16O+d0 l=1 s=1",
+      "pair": 1
+    },
+    {
+      "channel_spin": "1",
+      "ell": 2,
+      "label": "16O+d0 l=2 s=1",
+      "pair": 1
+    },
+    {
+      "channel_spin": "1",
+      "ell": 3,
+      "label": "16O+d0 l=3 s=1",
+      "pair": 1
+    },
+    {
+      "channel_spin": "3",
+      "ell": 0,
+      "label": "17O+p0 l=0 s=3",
+      "pair": 2
+    },
+    {
+      "channel_spin": "2",
+      "ell": 1,
+      "label": "17O+p0 l=1 s=2",
+      "pair": 2
+    },
+    {
+      "channel_spin": "3",
+      "ell": 1,
+      "label": "17O+p0 l=1 s=3",
+      "pair": 2
+    },
+    {
+      "channel_spin": "2",
+      "ell": 2,
+      "label": "17O+p0 l=2 s=2",
+      "pair": 2
+    },
+    {
+      "channel_spin": "3",
+      "ell": 2,
+      "label": "17O+p0 l=2 s=3",
+      "pair": 2
+    },
+    {
+      "channel_spin": "2",
+      "ell": 3,
+      "label": "17O+p0 l=3 s=2",
+      "pair": 2
+    },
+    {
+      "channel_spin": "3",
+      "ell": 3,
+      "label": "17O+p0 l=3 s=3",
+      "pair": 2
+    },
+    {
+      "channel_spin": "2",
+      "ell": 4,
+      "label": "17O+p0 l=4 s=2",
+      "pair": 2
+    },
+    {
+      "channel_spin": "3",
+      "ell": 4,
+      "label": "17O+p0 l=4 s=3",
+      "pair": 2
+    },
+    {
+      "channel_spin": "1",
+      "ell": 0,
+      "label": "17O+p1 l=0 s=1",
+      "pair": 3
+    },
+    {
+      "channel_spin": "1",
+      "ell": 1,
+      "label": "17O+p1 l=1 s=1",
+      "pair": 3
+    },
+    {
+      "channel_spin": "1",
+      "ell": 2,
+      "label": "17O+p1 l=2 s=1",
+      "pair": 3
+    },
+    {
+      "channel_spin": "0",
+      "ell": 3,
+      "label": "17O+p1 l=3 s=0",
+      "pair": 3
+    }
+  ],
+  "levels": [
+    {
+      "energy_mev": 8.917,
+      "energy_range": [
+        5.386746101441053,
+        9.714523391353676
+      ],
+      "fixed": true,
+      "jpi": "0-",
+      "kind": "resonance",
+      "width_max": {
+        "14N+a0 l=1 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 2.4949209704898134
+        },
+        "16O+d0 l=1 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 3.4807801552005393
+        },
+        "17O+p0 l=3 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 5.051523483510554
+        },
+        "17O+p1 l=1 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 5.051523483510554
+        }
+      },
+      "widths": {
+        "14N+a0 l=1 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.08860321640690379
+        },
+        "16O+d0 l=1 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.09044046950382491
+        },
+        "17O+p0 l=3 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -0.15451922803443963
+        },
+        "17O+p1 l=1 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -0.0924952364985756
+        }
+      }
+    },
+    {
+      "energy_mev": 6.654,
+      "energy_range": [
+        5.386746101441053,
+        9.714523391353676
+      ],
+      "fixed": true,
+      "jpi": "1-",
+      "kind": "resonance",
+      "width_max": {
+        "14N+a0 l=1 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 2.4949209704898134
+        },
+        "17O+p0 l=1 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 5.051523483510554
+        }
+      },
+      "widths": {
+        "14N+a0 l=1 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.3882942237344646
+        },
+        "17O+p0 l=1 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -0.5339944521188048
+        }
+      }
+    },
+    {
+      "energy_mev": 7.595,
+      "energy_range": [
+        5.386746101441053,
+        9.714523391353676
+      ],
+      "fixed": true,
+      "jpi": "1-",
+      "kind": "resonance",
+      "width_max": {
+        "14N+a0 l=1 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 2.4949209704898134
+        },
+        "17O+p0 l=1 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 5.051523483510554
+        },
+        "17O+p0 l=3 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 5.051523483510554
+        }
+      },
+      "widths": {
+        "14N+a0 l=1 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.05694520153584231
+        },
+        "17O+p0 l=1 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.25712985585371395
+        },
+        "17O+p0 l=3 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.3325488051586357
+        }
+      }
+    },
+    {
+      "energy_mev": 7.26,
+      "energy_range": [
+        5.386746101441053,
+        9.714523391353676
+      ],
+      "fixed": true,
+      "jpi": "1+",
+      "kind": "resonance",
+      "width_max": {
+        "14N+a0 l=0 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 2.4949209704898134
+        },
+        "14N+a0 l=2 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 2.4949209704898134
+        },
+        "17O+p0 l=2 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 5.051523483510554
+        },
+        "17O+p1 l=0 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 5.051523483510554
+        }
+      },
+      "widths": {
+        "14N+a0 l=0 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -0.027837590304250204
+        },
+        "14N+a0 l=2 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -0.33510560631279385
+        },
+        "17O+p0 l=2 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -0.23801146959894115
+        },
+        "17O+p1 l=0 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.21227557311567005
+        }
+      }
+    },
+    {
+      "energy_mev": 7.947,
+      "energy_range": [
+        5.386746101441053,
+        9.714523391353676
+      ],
+      "fixed": true,
+      "jpi": "1+",
+      "kind": "resonance",
+      "width_max": {
+        "14N+a0 l=0 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 2.4949209704898134
+        },
+        "14N+a0 l=2 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 2.4949209704898134
+        },
+        "17O+p0 l=2 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 5.051523483510554
+        },
+        "17O+p0 l=2 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 5.051523483510554
+        }
+      },
+      "widths": {
+        "14N+a0 l=0 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -0.01963137275952064
+        },
+        "14N+a0 l=2 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -0.1949425401582666
+        },
+        "17O+p0 l=2 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.24930207287747744
+        },
+        "17O+p0 l=2 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -0.22758061491298542
+        }
+      }
+    },
+    {
+      "energy_mev": 8.326,
+      "energy_range": [
+        5.386746101441053,
+        9.714523391353676
+      ],
+      "fixed": true,
+      "jpi": "1+",
+      "kind": "resonance",
+      "width_max": {
+        "14N+a0 l=0 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 2.4949209704898134
+        },
+        "14N+a0 l=2 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 2.4949209704898134
+        },
+        "16O+d0 l=0 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 3.4807801552005393
+        },
+        "16O+d0 l=2 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 3.4807801552005393
+        },
+        "17O+p0 l=2 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 5.051523483510554
+        },
+        "17O+p0 l=2 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 5.051523483510554
+        },
+        "17O+p0 l=4 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 5.051523483510554
+        },
+        "17O+p1 l=0 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 5.051523483510554
+        }
+      },
+      "widths": {
+        "14N+a0 l=0 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -0.46683539473485003
+        },
+        "14N+a0 l=2 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.10601328022050066
+        },
+        "16O+d0 l=0 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.2386033635426352
+        },
+        "16O+d0 l=2 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.6631625837172503
+        },
+        "17O+p0 l=2 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -0.14803612321265375
+        },
+        "17O+p0 l=2 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -0.22205418481898062
+        },
+        "17O+p0 l=4 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -1.5511937814456307
+        },
+        "17O+p1 l=0 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.039827515625487975
+        }
+      }
+    },
+    {
+      "energy_mev": 8.678,
+      "energy_range": [
+        5.386746101441053,
+        9.714523391353676
+      ],
+      "fixed": true,
+      "jpi": "1+",
+      "kind": "resonance",
+      "width_max": {
+        "14N+a0 l=0 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 2.4949209704898134
+        },
+        "14N+a0 l=2 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 2.4949209704898134
+        },
+        "16O+d0 l=0 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 3.4807801552005393
+        },
+        "17O+p0 l=2 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 5.051523483510554
+        },
+        "17O+p0 l=4 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 5.051523483510554
+        },
+        "17O+p1 l=0 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 5.051523483510554
+        }
+      },
+      "widths": {
+        "14N+a0 l=0 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -0.17705386983261864
+        },
+        "14N+a0 l=2 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.15729615714278167
+        },
+        "16O+d0 l=0 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.16080998235577054
+        },
+        "17O+p0 l=2 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.05479604090070732
+        },
+        "17O+p0 l=4 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -1.3962017243866396
+        },
+        "17O+p1 l=0 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.2546834925317887
+        }
+      }
+    },
+    {
+      "energy_mev": 8.801,
+      "energy_range": [
+        5.386746101441053,
+        9.714523391353676
+      ],
+      "fixed": true,
+      "jpi": "1+",
+      "kind": "resonance",
+      "width_max": {
+        "14N+a0 l=0 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 2.4949209704898134
+        },
+        "14N+a0 l=2 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 2.4949209704898134
+        },
+        "16O+d0 l=0 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 3.4807801552005393
+        },
+        "17O+p0 l=2 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 5.051523483510554
+        },
+        "17O+p0 l=2 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 5.051523483510554
+        },
+        "17O+p1 l=0 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 5.051523483510554
+        }
+      },
+      "widths": {
+        "14N+a0 l=0 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -0.19928942722873075
+        },
+        "14N+a0 l=2 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.18823746621937304
+        },
+        "16O+d0 l=0 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -0.1027513935505978
+        },
+        "17O+p0 l=2 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -0.13553805129212465
+        },
+        "17O+p0 l=2 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.07825293039894547
+        },
+        "17O+p1 l=0 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -0.08891165001125625
+        }
+      }
+    },
+    {
+      "energy_mev": 8.996,
+      "energy_range": [
+        5.386746101441053,
+        9.714523391353676
+      ],
+      "fixed": true,
+      "jpi": "1+",
+      "kind": "resonance",
+      "width_max": {
+        "14N+a0 l=0 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 2.4949209704898134
+        },
+        "16O+d0 l=0 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 3.4807801552005393
+        },
+        "16O+d0 l=2 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 3.4807801552005393
+        },
+        "17O+p0 l=2 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 5.051523483510554
+        },
+        "17O+p0 l=4 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 5.051523483510554
+        },
+        "17O+p1 l=0 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 5.051523483510554
+        }
+      },
+      "widths": {
+        "14N+a0 l=0 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.3504545657232033
+        },
+        "16O+d0 l=0 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -0.09444118973752628
+        },
+        "16O+d0 l=2 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.2970768554118056
+        },
+        "17O+p0 l=2 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -0.10496148743566414
+        },
+        "17O+p0 l=4 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -1.1395414454889536
+        },
+        "17O+p1 l=0 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -0.02732631419091288
+        }
+      }
+    },
+    {
+      "energy_mev": 6.832,
+      "energy_range": [
+        5.386746101441053,
+        9.714523391353676
+      ],
+      "fixed": true,
+      "jpi": "2-",
+      "kind": "resonance",
+      "width_max": {
+        "14N+a0 l=1 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 2.4949209704898134
+        },
+        "14N+a0 l=3 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 2.4949209704898134
+        },
+        "17O+p0 l=1 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 5.051523483510554
+        }
+      },
+      "widths": {
+        "14N+a0 l=1 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.5516624658593717
+        },
+        "14N+a0 l=3 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.5494470326858534
+        },
+        "17O+p0 l=1 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.29482058298618163
+        }
+      }
+    },
+    {
+      "energy_mev": 7.515,
+      "energy_range": [
+        5.386746101441053,
+        9.714523391353676
+      ],
+      "fixed": true,
+      "jpi": "2-",
+      "kind": "resonance",
+      "width_max": {
+        "14N+a0 l=1 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 2.4949209704898134
+        },
+        "14N+a0 l=3 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 2.4949209704898134
+        },
+        "17O+p0 l=1 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 5.051523483510554
+        },
+        "17O+p0 l=1 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 5.051523483510554
+        }
+      },
+      "widths": {
+        "14N+a0 l=1 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -0.12353176177025371
+        },
+        "14N+a0 l=3 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.3721624457045766
+        },
+        "17O+p0 l=1 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.10025709727375066
+        },
+        "17O+p0 l=1 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -0.07765881361606666
+        }
+      }
+    },
+    {
+      "energy_mev": 8.212,
+      "energy_range": [
+        5.386746101441053,
+        9.714523391353676
+      ],
+      "fixed": true,
+      "jpi": "2-",
+      "kind": "resonance",
+      "width_max": {
+        "14N+a0 l=1 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 2.4949209704898134
+        },
+        "14N+a0 l=3 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 2.4949209704898134
+        },
+        "16O+d0 l=1 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 3.4807801552005393
+        },
+        "17O+p0 l=1 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 5.051523483510554
+        },
+        "17O+p0 l=1 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 5.051523483510554
+        },
+        "17O+p0 l=3 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 5.051523483510554
+        },
+        "17O+p0 l=3 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 5.051523483510554
+        },
+        "17O+p1 l=1 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 5.051523483510554
+        }
+      },
+      "widths": {
+        "14N+a0 l=1 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.09562648497424933
+        },
+        "14N+a0 l=3 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.4770771739834903
+        },
+        "16O+d0 l=1 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -0.7154736380954428
+        },
+        "17O+p0 l=1 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.1937254245811725
+        },
+        "17O+p0 l=1 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.0645751415270575
+        },
+        "17O+p0 l=3 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 1.027616619400398
+        },
+        "17O+p0 l=3 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 1.2158923813623734
+        },
+        "17O+p1 l=1 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -0.346899764683389
+        }
+      }
+    },
+    {
+      "energy_mev": 8.505,
+      "energy_range": [
+        5.386746101441053,
+        9.714523391353676
+      ],
+      "fixed": true,
+      "jpi": "2-",
+      "kind": "resonance",
+      "width_max": {
+        "14N+a0 l=3 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 2.4949209704898134
+        },
+        "16O+d0 l=1 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 3.4807801552005393
+        },
+        "17O+p0 l=1 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 5.051523483510554
+        },
+        "17O+p0 l=1 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 5.051523483510554
+        },
+        "17O+p0 l=3 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 5.051523483510554
+        },
+        "17O+p0 l=3 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 5.051523483510554
+        },
+        "17O+p1 l=1 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 5.051523483510554
+        }
+      },
+      "widths": {
+        "14N+a0 l=3 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.714247445145788
+        },
+        "16O+d0 l=1 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.4821401154129562
+        },
+        "17O+p0 l=1 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -0.35202281203885677
+        },
+        "17O+p0 l=1 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.22192404181207148
+        },
+        "17O+p0 l=3 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.9084187046511893
+        },
+        "17O+p0 l=3 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -0.9308521741437531
+        },
+        "17O+p1 l=1 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -0.218247888161302
+        }
+      }
+    },
+    {
+      "energy_mev": 8.667,
+      "energy_range": [
+        5.386746101441053,
+        9.714523391353676
+      ],
+      "fixed": true,
+      "jpi": "2-",
+      "kind": "resonance",
+      "width_max": {
+        "14N+a0 l=1 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 2.4949209704898134
+        },
+        "14N+a0 l=3 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 2.4949209704898134
+        },
+        "16O+d0 l=1 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 3.4807801552005393
+        },
+        "16O+d0 l=3 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 3.4807801552005393
+        },
+        "17O+p0 l=1 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 5.051523483510554
+        },
+        "17O+p0 l=1 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 5.051523483510554
+        },
+        "17O+p1 l=1 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 5.051523483510554
+        }
+      },
+      "widths": {
+        "14N+a0 l=1 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.01698294179837023
+        },
+        "14N+a0 l=3 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.025233996612377203
+        },
+        "16O+d0 l=1 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.2142236794313339
+        },
+        "16O+d0 l=3 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 1.5326047427132603
+        },
+        "17O+p0 l=1 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -0.09957794591005231
+        },
+        "17O+p0 l=1 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.03763692584923426
+        },
+        "17O+p1 l=1 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.15355917986735887
+        }
+      }
+    },
+    {
+      "energy_mev": 7.208,
+      "energy_range": [
+        5.386746101441053,
+        9.714523391353676
+      ],
+      "fixed": true,
+      "jpi": "3-",
+      "kind": "resonance",
+      "width_max": {
+        "14N+a0 l=3 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 2.4949209704898134
+        }
+      },
+      "widths": {
+        "14N+a0 l=3 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.06505077405212767
+        }
+      }
+    },
+    {
+      "energy_mev": 7.306,
+      "energy_range": [
+        5.386746101441053,
+        9.714523391353676
+      ],
+      "fixed": true,
+      "jpi": "3-",
+      "kind": "resonance",
+      "width_max": {
+        "14N+a0 l=3 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 2.4949209704898134
+        },
+        "17O+p0 l=1 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 5.051523483510554
+        },
+        "17O+p0 l=1 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 5.051523483510554
+        },
+        "17O+p0 l=3 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 5.051523483510554
+        }
+      },
+      "widths": {
+        "14N+a0 l=3 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.5862718444412844
+        },
+        "17O+p0 l=1 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.2263393641924506
+        },
+        "17O+p0 l=1 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -0.1168811450811382
+        },
+        "17O+p0 l=3 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -0.8030962223586342
+        }
+      }
+    },
+    {
+      "energy_mev": 7.553,
+      "energy_range": [
+        5.386746101441053,
+        9.714523391353676
+      ],
+      "fixed": true,
+      "jpi": "3-",
+      "kind": "resonance",
+      "width_max": {
+        "14N+a0 l=3 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 2.4949209704898134
+        },
+        "17O+p0 l=1 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 5.051523483510554
+        },
+        "17O+p0 l=3 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 5.051523483510554
+        },
+        "17O+p1 l=3 s=0": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 5.051523483510554
+        }
+      },
+      "widths": {
+        "14N+a0 l=3 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.8319025784904596
+        },
+        "17O+p0 l=1 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -0.24554063640921384
+        },
+        "17O+p0 l=3 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -0.6133879848324284
+        },
+        "17O+p1 l=3 s=0": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 2.786312855405709
+        }
+      }
+    },
+    {
+      "energy_mev": 7.895,
+      "energy_range": [
+        5.386746101441053,
+        9.714523391353676
+      ],
+      "fixed": true,
+      "jpi": "3-",
+      "kind": "resonance",
+      "width_max": {
+        "14N+a0 l=3 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 2.4949209704898134
+        },
+        "17O+p0 l=1 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 5.051523483510554
+        },
+        "17O+p0 l=3 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 5.051523483510554
+        },
+        "17O+p0 l=3 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 5.051523483510554
+        }
+      },
+      "widths": {
+        "14N+a0 l=3 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.24875390611899098
+        },
+        "17O+p0 l=1 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.11410028613330453
+        },
+        "17O+p0 l=3 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -0.7774583239393124
+        },
+        "17O+p0 l=3 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -0.25915277464643743
+        }
+      }
+    },
+    {
+      "energy_mev": 8.951,
+      "energy_range": [
+        5.386746101441053,
+        9.714523391353676
+      ],
+      "fixed": true,
+      "jpi": "3-",
+      "kind": "resonance",
+      "width_max": {
+        "14N+a0 l=3 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 2.4949209704898134
+        },
+        "17O+p0 l=3 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 5.051523483510554
+        },
+        "17O+p0 l=3 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 5.051523483510554
+        }
+      },
+      "widths": {
+        "14N+a0 l=3 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.025377363457760555
+        },
+        "17O+p0 l=3 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -0.285568620398754
+        },
+        "17O+p0 l=3 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.21586958623397423
+        }
+      }
+    },
+    {
+      "energy_mev": 7.711,
+      "energy_range": [
+        5.386746101441053,
+        9.714523391353676
+      ],
+      "fixed": true,
+      "jpi": "3+",
+      "kind": "resonance",
+      "width_max": {
+        "14N+a0 l=2 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 2.4949209704898134
+        },
+        "17O+p0 l=0 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 5.051523483510554
+        },
+        "17O+p0 l=2 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 5.051523483510554
+        },
+        "17O+p0 l=2 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 5.051523483510554
+        },
+        "17O+p0 l=4 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 5.051523483510554
+        },
+        "17O+p1 l=2 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 5.051523483510554
+        }
+      },
+      "widths": {
+        "14N+a0 l=2 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.34358784489883776
+        },
+        "17O+p0 l=0 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.22796529760543502
+        },
+        "17O+p0 l=2 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -0.24439264996801313
+        },
+        "17O+p0 l=2 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.12219632498400657
+        },
+        "17O+p0 l=4 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -2.003167173106918
+        },
+        "17O+p1 l=2 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 1.1308901155730906
+        }
+      }
+    },
+    {
+      "energy_mev": 8.363,
+      "energy_range": [
+        5.386746101441053,
+        9.714523391353676
+      ],
+      "fixed": true,
+      "jpi": "3+",
+      "kind": "resonance",
+      "width_max": {
+        "14N+a0 l=4 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 2.4949209704898134
+        },
+        "17O+p0 l=0 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 5.051523483510554
+        },
+        "17O+p0 l=2 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 5.051523483510554
+        },
+        "17O+p0 l=2 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 5.051523483510554
+        },
+        "17O+p1 l=2 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 5.051523483510554
+        }
+      },
+      "widths": {
+        "14N+a0 l=4 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -0.1251365387283677
+        },
+        "17O+p0 l=0 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -0.033422060426155184
+        },
+        "17O+p0 l=2 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.05681042388306604
+        },
+        "17O+p0 l=2 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -0.09839854056499477
+        },
+        "17O+p1 l=2 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -0.48148512958694334
+        }
+      }
+    },
+    {
+      "energy_mev": 8.858,
+      "energy_range": [
+        5.386746101441053,
+        9.714523391353676
+      ],
+      "fixed": true,
+      "jpi": "3+",
+      "kind": "resonance",
+      "width_max": {
+        "14N+a0 l=2 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 2.4949209704898134
+        },
+        "14N+a0 l=4 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 2.4949209704898134
+        },
+        "17O+p0 l=0 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 5.051523483510554
+        },
+        "17O+p0 l=2 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 5.051523483510554
+        },
+        "17O+p0 l=2 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 5.051523483510554
+        },
+        "17O+p1 l=2 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 5.051523483510554
+        }
+      },
+      "widths": {
+        "14N+a0 l=2 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -0.2762344973492775
+        },
+        "14N+a0 l=4 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.654496084415628
+        },
+        "17O+p0 l=0 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -0.07798777245344965
+        },
+        "17O+p0 l=2 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -0.30151857882706773
+        },
+        "17O+p0 l=2 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -0.36928333304773175
+        },
+        "17O+p1 l=2 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.1622131373321992
+        }
+      }
+    },
+    {
+      "energy_mev": 8.108,
+      "energy_range": [
+        5.386746101441053,
+        9.714523391353676
+      ],
+      "fixed": true,
+      "jpi": "4+",
+      "kind": "resonance",
+      "width_max": {
+        "14N+a0 l=4 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 2.4949209704898134
+        },
+        "17O+p0 l=2 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 5.051523483510554
+        },
+        "17O+p0 l=2 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 5.051523483510554
+        },
+        "17O+p0 l=4 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 5.051523483510554
+        },
+        "17O+p0 l=4 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 5.051523483510554
+        }
+      },
+      "widths": {
+        "14N+a0 l=4 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.14228084263509702
+        },
+        "17O+p0 l=2 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.12199702621621984
+        },
+        "17O+p0 l=2 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.8229149320888806
+        },
+        "17O+p0 l=4 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -1.633264426586941
+        },
+        "17O+p0 l=4 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -1.154892351510384
+        }
+      }
+    },
+    {
+      "energy_mev": 8.26,
+      "energy_range": [
+        5.386746101441053,
+        9.714523391353676
+      ],
+      "fixed": true,
+      "jpi": "4+",
+      "kind": "resonance",
+      "width_max": {
+        "14N+a0 l=4 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 2.4949209704898134
+        },
+        "17O+p0 l=2 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 5.051523483510554
+        },
+        "17O+p0 l=2 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 5.051523483510554
+        },
+        "17O+p0 l=4 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 5.051523483510554
+        },
+        "17O+p0 l=4 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 5.051523483510554
+        }
+      },
+      "widths": {
+        "14N+a0 l=4 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.7942243281237493
+        },
+        "17O+p0 l=2 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.37823861243957213
+        },
+        "17O+p0 l=2 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.26032166655302236
+        },
+        "17O+p0 l=4 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -1.8738423661661119
+        },
+        "17O+p0 l=4 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -1.0818633945249299
+        }
+      }
+    },
+    {
+      "energy_mev": -3.995,
+      "energy_range": null,
+      "fixed": false,
+      "jpi": "0-",
+      "kind": "background",
+      "width_max": {
+        "14N+a0 l=1 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 24.949209704898138
+        },
+        "16O+d0 l=1 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 34.807801552005394
+        },
+        "17O+p0 l=3 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        },
+        "17O+p1 l=1 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        }
+      },
+      "widths": {
+        "14N+a0 l=1 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -24.94920970489814
+        },
+        "16O+d0 l=1 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 4.491258949646269
+        },
+        "17O+p0 l=3 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -2.2791362276060436
+        },
+        "17O+p1 l=1 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -2.2765462515056876
+        }
+      }
+    },
+    {
+      "energy_mev": 19.09626949279473,
+      "energy_range": null,
+      "fixed": false,
+      "jpi": "0-",
+      "kind": "background",
+      "width_max": {
+        "14N+a0 l=1 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 24.949209704898138
+        },
+        "16O+d0 l=1 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 34.807801552005394
+        },
+        "17O+p0 l=3 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        },
+        "17O+p1 l=1 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        }
+      },
+      "widths": {
+        "14N+a0 l=1 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -2.40053487518739
+        },
+        "16O+d0 l=1 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -13.852743727420517
+        },
+        "17O+p0 l=3 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 14.148931500301297
+        },
+        "17O+p1 l=1 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -3.100625886044448
+        }
+      }
+    },
+    {
+      "energy_mev": -3.995,
+      "energy_range": null,
+      "fixed": false,
+      "jpi": "0+",
+      "kind": "background",
+      "width_max": {
+        "17O+p0 l=2 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        }
+      },
+      "widths": {
+        "17O+p0 l=2 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.016806313225513778
+        }
+      }
+    },
+    {
+      "energy_mev": 19.09626949279473,
+      "energy_range": null,
+      "fixed": false,
+      "jpi": "0+",
+      "kind": "background",
+      "width_max": {
+        "17O+p0 l=2 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        }
+      },
+      "widths": {
+        "17O+p0 l=2 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.016806313225513774
+        }
+      }
+    },
+    {
+      "energy_mev": -3.995,
+      "energy_range": null,
+      "fixed": false,
+      "jpi": "1-",
+      "kind": "background",
+      "width_max": {
+        "14N+a0 l=1 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 24.949209704898138
+        },
+        "17O+p0 l=1 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        },
+        "17O+p0 l=3 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        }
+      },
+      "widths": {
+        "14N+a0 l=1 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 2.0021819640208864
+        },
+        "17O+p0 l=1 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.20817351205471132
+        },
+        "17O+p0 l=3 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 1.133684420628693
+        }
+      }
+    },
+    {
+      "energy_mev": 19.09626949279473,
+      "energy_range": null,
+      "fixed": false,
+      "jpi": "1-",
+      "kind": "background",
+      "width_max": {
+        "14N+a0 l=1 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 24.949209704898138
+        },
+        "17O+p0 l=1 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        },
+        "17O+p0 l=3 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        }
+      },
+      "widths": {
+        "14N+a0 l=1 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -1.7436327514773713
+        },
+        "17O+p0 l=1 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 1.2097137063653618
+        },
+        "17O+p0 l=3 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 1.0021546032661004
+        }
+      }
+    },
+    {
+      "energy_mev": -3.995,
+      "energy_range": null,
+      "fixed": false,
+      "jpi": "1+",
+      "kind": "background",
+      "width_max": {
+        "14N+a0 l=0 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 24.949209704898138
+        },
+        "14N+a0 l=2 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 24.949209704898138
+        },
+        "16O+d0 l=0 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 34.807801552005394
+        },
+        "16O+d0 l=2 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 34.807801552005394
+        },
+        "17O+p0 l=2 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        },
+        "17O+p0 l=2 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        },
+        "17O+p0 l=4 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        },
+        "17O+p1 l=0 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        }
+      },
+      "widths": {
+        "14N+a0 l=0 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -2.8700120828197013
+        },
+        "14N+a0 l=2 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -3.6672644673761297
+        },
+        "16O+d0 l=0 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.19370273907700658
+        },
+        "16O+d0 l=2 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -1.0884486961818023
+        },
+        "17O+p0 l=2 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 4.712671181864896
+        },
+        "17O+p0 l=2 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -0.7929871730456561
+        },
+        "17O+p0 l=4 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -0.30370650666651117
+        },
+        "17O+p1 l=0 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.3953664154951303
+        }
+      }
+    },
+    {
+      "energy_mev": 19.09626949279473,
+      "energy_range": null,
+      "fixed": false,
+      "jpi": "1+",
+      "kind": "background",
+      "width_max": {
+        "14N+a0 l=0 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 24.949209704898138
+        },
+        "14N+a0 l=2 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 24.949209704898138
+        },
+        "16O+d0 l=0 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 34.807801552005394
+        },
+        "16O+d0 l=2 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 34.807801552005394
+        },
+        "17O+p0 l=2 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        },
+        "17O+p0 l=2 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        },
+        "17O+p0 l=4 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        },
+        "17O+p1 l=0 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        }
+      },
+      "widths": {
+        "14N+a0 l=0 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 18.728677736499815
+        },
+        "14N+a0 l=2 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -10.84880410729009
+        },
+        "16O+d0 l=0 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 3.795790647174119
+        },
+        "16O+d0 l=2 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -0.8027114313707168
+        },
+        "17O+p0 l=2 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 3.75177479400085
+        },
+        "17O+p0 l=2 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -0.34940525135604356
+        },
+        "17O+p0 l=4 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -0.7532616863073125
+        },
+        "17O+p1 l=0 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.5498940603563268
+        }
+      }
+    },
+    {
+      "energy_mev": -3.995,
+      "energy_range": null,
+      "fixed": false,
+      "jpi": "2-",
+      "kind": "background",
+      "width_max": {
+        "14N+a0 l=1 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 24.949209704898138
+        },
+        "14N+a0 l=3 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 24.949209704898138
+        },
+        "16O+d0 l=1 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 34.807801552005394
+        },
+        "16O+d0 l=3 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 34.807801552005394
+        },
+        "17O+p0 l=1 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        },
+        "17O+p0 l=1 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        },
+        "17O+p0 l=3 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        },
+        "17O+p0 l=3 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        },
+        "17O+p1 l=1 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        }
+      },
+      "widths": {
+        "14N+a0 l=1 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 2.078323512988934
+        },
+        "14N+a0 l=3 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 1.0028818195738665
+        },
+        "16O+d0 l=1 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -1.108512936460835
+        },
+        "16O+d0 l=3 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.04148450451604705
+        },
+        "17O+p0 l=1 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -0.8533192328126451
+        },
+        "17O+p0 l=1 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.2564420441830737
+        },
+        "17O+p0 l=3 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -1.6139743393463521
+        },
+        "17O+p0 l=3 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -0.3879023175024958
+        },
+        "17O+p1 l=1 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.19108220040387683
+        }
+      }
+    },
+    {
+      "energy_mev": 19.09626949279473,
+      "energy_range": null,
+      "fixed": false,
+      "jpi": "2-",
+      "kind": "background",
+      "width_max": {
+        "14N+a0 l=1 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 24.949209704898138
+        },
+        "14N+a0 l=3 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 24.949209704898138
+        },
+        "16O+d0 l=1 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 34.807801552005394
+        },
+        "16O+d0 l=3 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 34.807801552005394
+        },
+        "17O+p0 l=1 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        },
+        "17O+p0 l=1 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        },
+        "17O+p0 l=3 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        },
+        "17O+p0 l=3 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        },
+        "17O+p1 l=1 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        }
+      },
+      "widths": {
+        "14N+a0 l=1 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 4.99942818335225
+        },
+        "14N+a0 l=3 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -5.198372678004858
+        },
+        "16O+d0 l=1 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.7948528758829309
+        },
+        "16O+d0 l=3 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -0.0870050080848135
+        },
+        "17O+p0 l=1 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 1.1756937000908214
+        },
+        "17O+p0 l=1 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 1.7972433917489823
+        },
+        "17O+p0 l=3 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 1.6774620214535918
+        },
+        "17O+p0 l=3 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -0.12543305934878135
+        },
+        "17O+p1 l=1 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -1.3600186066210724
+        }
+      }
+    },
+    {
+      "energy_mev": -3.995,
+      "energy_range": null,
+      "fixed": false,
+      "jpi": "2+",
+      "kind": "background",
+      "width_max": {
+        "14N+a0 l=2 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 24.949209704898138
+        },
+        "16O+d0 l=2 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 34.807801552005394
+        },
+        "17O+p0 l=2 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        },
+        "17O+p0 l=2 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        },
+        "17O+p0 l=4 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        },
+        "17O+p0 l=4 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        },
+        "17O+p1 l=2 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        }
+      },
+      "widths": {
+        "14N+a0 l=2 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 3.7178066874172115
+        },
+        "16O+d0 l=2 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -7.705078022730577
+        },
+        "17O+p0 l=2 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 15.504899598160463
+        },
+        "17O+p0 l=2 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 1.9218423739748662
+        },
+        "17O+p0 l=4 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -8.414777113183574
+        },
+        "17O+p0 l=4 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -7.977036307536722
+        },
+        "17O+p1 l=2 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -0.001050237579704013
+        }
+      }
+    },
+    {
+      "energy_mev": 19.09626949279473,
+      "energy_range": null,
+      "fixed": false,
+      "jpi": "2+",
+      "kind": "background",
+      "width_max": {
+        "14N+a0 l=2 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 24.949209704898138
+        },
+        "16O+d0 l=2 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 34.807801552005394
+        },
+        "17O+p0 l=2 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        },
+        "17O+p0 l=2 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        },
+        "17O+p0 l=4 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        },
+        "17O+p0 l=4 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        },
+        "17O+p1 l=2 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        }
+      },
+      "widths": {
+        "14N+a0 l=2 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 24.94920970489814
+        },
+        "16O+d0 l=2 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 18.382824792495487
+        },
+        "17O+p0 l=2 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 2.393900085448959
+        },
+        "17O+p0 l=2 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 1.1299328036164837
+        },
+        "17O+p0 l=4 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.4626245181267392
+        },
+        "17O+p0 l=4 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.6793319510953577
+        },
+        "17O+p1 l=2 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -0.0003144242088616727
+        }
+      }
+    },
+    {
+      "energy_mev": -3.995,
+      "energy_range": null,
+      "fixed": false,
+      "jpi": "3-",
+      "kind": "background",
+      "width_max": {
+        "14N+a0 l=3 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 24.949209704898138
+        },
+        "17O+p0 l=1 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        },
+        "17O+p0 l=1 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        },
+        "17O+p0 l=3 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        },
+        "17O+p0 l=3 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        },
+        "17O+p1 l=3 s=0": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        }
+      },
+      "widths": {
+        "14N+a0 l=3 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 2.790489645142219
+        },
+        "17O+p0 l=1 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 3.9494304760213566
+        },
+        "17O+p0 l=1 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -3.0109256810593013
+        },
+        "17O+p0 l=3 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 2.018129870874192
+        },
+        "17O+p0 l=3 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.7128031893505179
+        },
+        "17O+p1 l=3 s=0": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -2.650401977309262
+        }
+      }
+    },
+    {
+      "energy_mev": 19.09626949279473,
+      "energy_range": null,
+      "fixed": false,
+      "jpi": "3-",
+      "kind": "background",
+      "width_max": {
+        "14N+a0 l=3 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 24.949209704898138
+        },
+        "17O+p0 l=1 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        },
+        "17O+p0 l=1 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        },
+        "17O+p0 l=3 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        },
+        "17O+p0 l=3 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        },
+        "17O+p1 l=3 s=0": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        }
+      },
+      "widths": {
+        "14N+a0 l=3 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 8.497030002418875
+        },
+        "17O+p0 l=1 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -11.164219977122178
+        },
+        "17O+p0 l=1 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 7.976622986946566
+        },
+        "17O+p0 l=3 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 1.8570482080337078
+        },
+        "17O+p0 l=3 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.9260303994717973
+        },
+        "17O+p1 l=3 s=0": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -2.3756582923018525
+        }
+      }
+    },
+    {
+      "energy_mev": -3.995,
+      "energy_range": null,
+      "fixed": false,
+      "jpi": "3+",
+      "kind": "background",
+      "width_max": {
+        "14N+a0 l=2 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 24.949209704898138
+        },
+        "14N+a0 l=4 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 24.949209704898138
+        },
+        "17O+p0 l=0 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        },
+        "17O+p0 l=2 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        },
+        "17O+p0 l=2 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        },
+        "17O+p0 l=4 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        },
+        "17O+p1 l=2 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        }
+      },
+      "widths": {
+        "14N+a0 l=2 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 1.221227104333193
+        },
+        "14N+a0 l=4 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 7.436650202273545
+        },
+        "17O+p0 l=0 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 10.306148802293446
+        },
+        "17O+p0 l=2 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 4.331767917390861
+        },
+        "17O+p0 l=2 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 3.6658018173264186
+        },
+        "17O+p0 l=4 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.07859510358077483
+        },
+        "17O+p1 l=2 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -3.2483272729048016
+        }
+      }
+    },
+    {
+      "energy_mev": 19.09626949279473,
+      "energy_range": null,
+      "fixed": false,
+      "jpi": "3+",
+      "kind": "background",
+      "width_max": {
+        "14N+a0 l=2 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 24.949209704898138
+        },
+        "14N+a0 l=4 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 24.949209704898138
+        },
+        "17O+p0 l=0 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        },
+        "17O+p0 l=2 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        },
+        "17O+p0 l=2 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        },
+        "17O+p0 l=4 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        },
+        "17O+p1 l=2 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        }
+      },
+      "widths": {
+        "14N+a0 l=2 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 3.812833536812801
+        },
+        "14N+a0 l=4 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 2.8512129505772688
+        },
+        "17O+p0 l=0 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -1.1858794436699598
+        },
+        "17O+p0 l=2 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -2.075323497727031
+        },
+        "17O+p0 l=2 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -8.078352522839921
+        },
+        "17O+p0 l=4 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.7980173563178308
+        },
+        "17O+p1 l=2 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 2.772795831546661
+        }
+      }
+    },
+    {
+      "energy_mev": -3.995,
+      "energy_range": null,
+      "fixed": false,
+      "jpi": "4-",
+      "kind": "background",
+      "width_max": {
+        "14N+a0 l=3 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 24.949209704898138
+        },
+        "16O+d0 l=3 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 34.807801552005394
+        },
+        "17O+p0 l=1 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        },
+        "17O+p0 l=3 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        },
+        "17O+p0 l=3 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        }
+      },
+      "widths": {
+        "14N+a0 l=3 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -15.493244812191234
+        },
+        "16O+d0 l=3 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -5.197207731450064
+        },
+        "17O+p0 l=1 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -50.252657204550765
+        },
+        "17O+p0 l=3 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -0.702215766426133
+        },
+        "17O+p0 l=3 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 4.143971891718108
+        }
+      }
+    },
+    {
+      "energy_mev": 19.09626949279473,
+      "energy_range": null,
+      "fixed": false,
+      "jpi": "4-",
+      "kind": "background",
+      "width_max": {
+        "14N+a0 l=3 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 24.949209704898138
+        },
+        "16O+d0 l=3 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 34.807801552005394
+        },
+        "17O+p0 l=1 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        },
+        "17O+p0 l=3 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        },
+        "17O+p0 l=3 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        }
+      },
+      "widths": {
+        "14N+a0 l=3 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 24.94920970489814
+        },
+        "16O+d0 l=3 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.11459167402698567
+        },
+        "17O+p0 l=1 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -16.26231276411331
+        },
+        "17O+p0 l=3 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -0.10075310047177044
+        },
+        "17O+p0 l=3 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.05150582068263368
+        }
+      }
+    },
+    {
+      "energy_mev": -3.995,
+      "energy_range": null,
+      "fixed": false,
+      "jpi": "4+",
+      "kind": "background",
+      "width_max": {
+        "14N+a0 l=4 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 24.949209704898138
+        },
+        "17O+p0 l=2 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        },
+        "17O+p0 l=2 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        },
+        "17O+p0 l=4 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        },
+        "17O+p0 l=4 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        }
+      },
+      "widths": {
+        "14N+a0 l=4 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 6.925935813737593
+        },
+        "17O+p0 l=2 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -2.205132802702702
+        },
+        "17O+p0 l=2 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -2.402735442150837
+        },
+        "17O+p0 l=4 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 2.7374517016350755
+        },
+        "17O+p0 l=4 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 1.6298476135892406
+        }
+      }
+    },
+    {
+      "energy_mev": 19.09626949279473,
+      "energy_range": null,
+      "fixed": false,
+      "jpi": "4+",
+      "kind": "background",
+      "width_max": {
+        "14N+a0 l=4 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 24.949209704898138
+        },
+        "17O+p0 l=2 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        },
+        "17O+p0 l=2 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        },
+        "17O+p0 l=4 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        },
+        "17O+p0 l=4 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        }
+      },
+      "widths": {
+        "14N+a0 l=4 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 4.120004319362651
+        },
+        "17O+p0 l=2 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 30.803129796720075
+        },
+        "17O+p0 l=2 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 3.7067047699727804
+        },
+        "17O+p0 l=4 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 3.3737748115352564
+        },
+        "17O+p0 l=4 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 2.2984087522694767
+        }
+      }
+    },
+    {
+      "energy_mev": -3.995,
+      "energy_range": null,
+      "fixed": false,
+      "jpi": "5-",
+      "kind": "background",
+      "width_max": {
+        "17O+p0 l=3 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        },
+        "17O+p0 l=3 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        }
+      },
+      "widths": {
+        "17O+p0 l=3 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.016771735335915736
+        },
+        "17O+p0 l=3 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.016771735335915722
+        }
+      }
+    },
+    {
+      "energy_mev": 19.09626949279473,
+      "energy_range": null,
+      "fixed": false,
+      "jpi": "5-",
+      "kind": "background",
+      "width_max": {
+        "17O+p0 l=3 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        },
+        "17O+p0 l=3 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        }
+      },
+      "widths": {
+        "17O+p0 l=3 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.016771735335915753
+        },
+        "17O+p0 l=3 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.016771735335915743
+        }
+      }
+    },
+    {
+      "energy_mev": -3.995,
+      "energy_range": null,
+      "fixed": false,
+      "jpi": "5+",
+      "kind": "background",
+      "width_max": {
+        "14N+a0 l=4 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 24.949209704898138
+        },
+        "17O+p0 l=2 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        },
+        "17O+p0 l=4 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        },
+        "17O+p0 l=4 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        }
+      },
+      "widths": {
+        "14N+a0 l=4 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 24.94920970489814
+        },
+        "17O+p0 l=2 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -5.047581940118045
+        },
+        "17O+p0 l=4 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -0.056786183964880936
+        },
+        "17O+p0 l=4 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -0.15974904600701126
+        }
+      }
+    },
+    {
+      "energy_mev": 19.09626949279473,
+      "energy_range": null,
+      "fixed": false,
+      "jpi": "5+",
+      "kind": "background",
+      "width_max": {
+        "14N+a0 l=4 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 24.949209704898138
+        },
+        "17O+p0 l=2 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        },
+        "17O+p0 l=4 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        },
+        "17O+p0 l=4 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        }
+      },
+      "widths": {
+        "14N+a0 l=4 s=1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -2.634928193569884
+        },
+        "17O+p0 l=2 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -27.436020514075686
+        },
+        "17O+p0 l=4 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -0.695579600945111
+        },
+        "17O+p0 l=4 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": -2.0199188998694417
+        }
+      }
+    },
+    {
+      "energy_mev": -3.995,
+      "energy_range": null,
+      "fixed": false,
+      "jpi": "6-",
+      "kind": "background",
+      "width_max": {
+        "17O+p0 l=3 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        }
+      },
+      "widths": {
+        "17O+p0 l=3 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.016804992570968565
+        }
+      }
+    },
+    {
+      "energy_mev": 19.09626949279473,
+      "energy_range": null,
+      "fixed": false,
+      "jpi": "6-",
+      "kind": "background",
+      "width_max": {
+        "17O+p0 l=3 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        }
+      },
+      "widths": {
+        "17O+p0 l=3 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.016804992570968565
+        }
+      }
+    },
+    {
+      "energy_mev": -3.995,
+      "energy_range": null,
+      "fixed": false,
+      "jpi": "6+",
+      "kind": "background",
+      "width_max": {
+        "17O+p0 l=4 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        },
+        "17O+p0 l=4 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        }
+      },
+      "widths": {
+        "17O+p0 l=4 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.016781566649190685
+        },
+        "17O+p0 l=4 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.016781566649190692
+        }
+      }
+    },
+    {
+      "energy_mev": 19.09626949279473,
+      "energy_range": null,
+      "fixed": false,
+      "jpi": "6+",
+      "kind": "background",
+      "width_max": {
+        "17O+p0 l=4 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        },
+        "17O+p0 l=4 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        }
+      },
+      "widths": {
+        "17O+p0 l=4 s=2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.016781566649190692
+        },
+        "17O+p0 l=4 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.016781566649190702
+        }
+      }
+    },
+    {
+      "energy_mev": -3.995,
+      "energy_range": null,
+      "fixed": false,
+      "jpi": "7+",
+      "kind": "background",
+      "width_max": {
+        "17O+p0 l=4 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        }
+      },
+      "widths": {
+        "17O+p0 l=4 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.016809930346526374
+        }
+      }
+    },
+    {
+      "energy_mev": 19.09626949279473,
+      "energy_range": null,
+      "fixed": false,
+      "jpi": "7+",
+      "kind": "background",
+      "width_max": {
+        "17O+p0 l=4 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 50.51523483510553
+        }
+      },
+      "widths": {
+        "17O+p0 l=4 s=3": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.016809930346526367
+        }
+      }
+    }
+  ],
+  "pairs": [
+    {
+      "channel_radius_fm": 5.3967,
+      "projectile": {
+        "jpi": "0+",
+        "label": "a",
+        "mass_mev": 3728.401263984586,
+        "z": 2
+      },
+      "separation_energy_mev": 4.415,
+      "target": {
+        "jpi": "1+",
+        "label": "14N",
+        "mass_mev": 13043.780644826513,
+        "z": 7
+      },
+      "threshold_mev": 0.0
+    },
+    {
+      "channel_radius_fm": 5.1027,
+      "projectile": {
+        "jpi": "1+",
+        "label": "d",
+        "mass_mev": 1876.1239007002766,
+        "z": 1
+      },
+      "separation_energy_mev": 7.526,
+      "target": {
+        "jpi": "0+",
+        "label": "16O",
+        "mass_mev": 14899.168406594767,
+        "z": 8
+      },
+      "threshold_mev": 0.0
+    },
+    {
+      "channel_radius_fm": 4.8212,
+      "projectile": {
+        "jpi": "1/2+",
+        "label": "p",
+        "mass_mev": 938.7830571834227,
+        "z": 1
+      },
+      "separation_energy_mev": 5.607,
+      "target": {
+        "jpi": "5/2+",
+        "label": "17O",
+        "mass_mev": 15834.590735573036,
+        "z": 8
+      },
+      "threshold_mev": 0.0
+    },
+    {
+      "channel_radius_fm": 4.8212,
+      "projectile": {
+        "jpi": "1/2+",
+        "label": "p",
+        "mass_mev": 938.7830571834227,
+        "z": 1
+      },
+      "separation_energy_mev": 6.4777000000000005,
+      "target": {
+        "jpi": "1/2+",
+        "label": "17O(1/2+)",
+        "mass_mev": 15834.590735573036,
+        "z": 8
+      },
+      "threshold_mev": 0.0
+    }
+  ],
+  "parameters": "observed",
+  "separation_energy_mev": 4.415
+}

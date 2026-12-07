@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Run the pinned AZURE2 oracle image against the current working directory.
+# This script forwards argv and stdin unchanged.
+#
+# The script operates on CWD so external tools can point AZR.command directly at
+# it. AZURE2 runs inside containers/azure2.Dockerfile, so this wrapper mounts
+# $PWD at /work inside that container and invokes AZURE2 there.
+#
+# AZURE2 --no-gui mode uses an interactive text menu that prompts for a
+# calculation type (1-6) and two optional file paths. Pipe the menu choices on
+# stdin.
+#
+# Manual usage (cd into the project directory first, as AZURE2 expects):
+#   cd test/fixtures/azure2/12c_pg
+#   printf '1\n\n\n' | /path/to/tools/azure2/run-azure2 12c_pg.azr --no-gui --no-readline --use-brune --gsl-coul
+#
+# --gsl-coul is required for this image's AZURE2 build on inputs such as
+# 12c_pg.azr to prevent infinite recursion in native Coulomb code. Record
+# --gsl-coul (or its absence) in any fixture provenance manifest.
+
+set -euo pipefail
+
+repo_root=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
+
+# AZURE2_IMAGE selects the Dockerfile under containers/ (default: azure2;
+# azure2-full-precision writes 15 digits instead of 4-6).
+image=${AZURE2_IMAGE:-azure2}
+docker build -q -t "resonax-${image}" -f "${repo_root}/containers/${image}.Dockerfile" "${repo_root}" >/dev/null
+exec docker run --rm -i -v "$(pwd):/work" "resonax-${image}" AZURE2 "$@"
