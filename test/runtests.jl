@@ -14,7 +14,7 @@ const AZURE2_CASES = [
     "multi_pair_synthetic",
 ]
 
-@testset "Resonax.jl Phase 0" begin
+@testset "Resonax.jl Phase 0 & Fixtures" begin
     @testset "Module load" begin
         @test Resonax isa Module
     end
@@ -58,3 +58,10 @@ const AZURE2_CASES = [
         end
     end
 end
+
+include("route_a.jl")
+include("test_types_and_data.jl")
+include("identities/test_coulomb_identities.jl")
+include("oracle/test_coulomb_reference.jl")
+include("identities/test_angular_coupling_identities.jl")
+include("test_spec_experiment_and_fold.jl")
