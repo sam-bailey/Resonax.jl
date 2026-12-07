@@ -4,15 +4,14 @@
 
 ## Status
 
-This repository is at Phase 0 of the migration roadmap. It contains the package structure, the copied reference fixtures, the AZURE2 container files, the documentation setup, and the CI workflows.
+`Resonax.jl` now implements Phase 1 of the migration roadmap. It provides the eager setup layer backed by `Arblib.jl` and `WignerSymbols.jl`, with zero Fortran or SymPy dependencies:
 
-The next phases implement the package in sequence:
+- Physical constants, reaction types (`Particle`, `ChannelPair`, `ReactionChannel`, `Level`, `Background`, `Reaction`), and `Dataset` / `Resolution` containers. `ReactionChannel` replaces the Python `Channel` name to keep `Base.Channel` available.
+- Quantum selection rules (`SpinParity`), channel kinematics, and exact angular coupling (`WignerSymbols.jl` 3j, 6j, 9j, Racah W, Huby Z-bar, and Blatt-Biedenharn Z coefficients).
+- Open and complex Coulomb wave functions and closed Whittaker shift functions (`Arblib.jl`), plus piecewise Chebyshev energy expansions (`CoulombExpansion`).
+- Experimental quadrature and TTIK resolution (`Experiment.jl`), reaction compilation (`compile_reaction`), background smoothness grids (`build_background_smoothness`), and analytic fold setup (`build_analytic_fold`).
 
-1. **Phase 1:** Eager setup layer with `Arblib.jl` Coulomb functions and `WignerSymbols.jl` coupling tables.
-2. **Phase 2:** Parametric `Model{T <: Number}` forward pass on `StaticArrays.jl`, rational Brune solves, and analytic resolution folds.
-3. **Phase 3:** Sector-factored `ForwardDiff.jl` derivatives and Saddle-Free Trust-Region Newton optimization.
-4. **Phase 4:** Asynchronous multi-island `explore` search and a pure-Julia AZURE2 `.azr` reader.
-5. **Phase 5:** Multi-basin Bayesian MCMC (`AdvancedHMC.jl` and `Pigeons.jl`) in `ResonaxBayesExt`.
+Phases 2 through 5 will implement the parametric forward pass, the trust-region optimizer, the cold-start search, and the Bayesian sampler.
 
 ## Quick check
 
