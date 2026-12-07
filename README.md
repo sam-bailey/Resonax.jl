@@ -8,7 +8,7 @@
 
 ## Status
 
-`Resonax.jl` is in Phase 0 of the migration from `sam-bailey/jaxrmat` (cutover commit `b047094d5d29609031ec34f690b9ca0d74d6d7c1`). This repository now holds the package skeleton, the copied reference fixtures, the AZURE2 container files, the `Documenter.jl` setup, and the CI workflows. Phases 1 through 5 will port the physics engine, the optimizer, the cold-start search, and the Bayesian sampler.
+`Resonax.jl` implements Phase 1 of the migration from `sam-bailey/jaxrmat` (cutover commit `b047094d5d29609031ec34f690b9ca0d74d6d7c1`). It includes the eager setup layer backed by `Arblib.jl` and `WignerSymbols.jl`, with zero Fortran or SymPy dependencies. Phases 2 through 5 will port the parametric forward model, the optimizer, the cold-start search, and the Bayesian sampler.
 
 ## Test
 

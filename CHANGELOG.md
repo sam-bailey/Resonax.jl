@@ -6,8 +6,11 @@ This file records the notable changes to `Resonax.jl` in [Keep a Changelog](http
 
 ### Added
 
+- Port the Phase 1 eager setup layer in `src/`: CODATA constants (`Units.jl`), conventions (`Conventions.jl`), reaction types (`Types.jl` with `ReactionChannel` to avoid collision with `Base.Channel`), and data containers (`Data.jl`).
+- Implement `Quantum.jl`, `Channels.jl`, and exact rational angular coupling tables in `Coupling.jl` with `WignerSymbols.jl` (3j, 6j, 9j, Racah W, Huby Z-bar, and Blatt-Biedenharn Z).
+- Implement real and complex Coulomb wave functions, Whittaker shift functions, and piecewise Chebyshev expansions in `Coulomb.jl` with `Arblib.jl` (zero Fortran or `mpmath`).
+- Port experimental quadrature and TTIK kinematics (`Experiment.jl`), reaction compilation and smoothness grids (`Compile.jl`), and analytic fold setup (`FoldSpec.jl`).
+- Add Phase 1 identity, CPC COULCC oracle, Route A vs Route B, and fold setup tests (`587` assertions total).
 - Bootstrap the `Resonax.jl` package at Phase 0 from `sam-bailey/jaxrmat` commit `b047094d5d29609031ec34f690b9ca0d74d6d7c1`.
-- Add MIT `LICENSE`, `Project.toml`, `CITATION.cff`, `src/Resonax.jl`, and `test/runtests.jl`.
 - Copy the 108 reference fixture files from `jaxrmat` (`azure2/`, `coulomb/`, `ci_roundoff/`, `f18_thesis/`) into `test/fixtures/`.
-- Add the pinned AZURE2 container files in `containers/` and the runner script `tools/azure2/run-azure2`.
 - Add `Documenter.jl` setup in `docs/` and GitHub Actions workflows for Linux and macOS CI and docs deployment.
