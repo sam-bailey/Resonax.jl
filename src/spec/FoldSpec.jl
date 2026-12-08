@@ -836,7 +836,8 @@ function _kernel_rows(
         end
     end
 
-    # Flatten row-major (point i varies slowly, angle node j varies fast) to match jaxrmat.
+    # Flatten row-major: the nq nodes of point i are contiguous, at rows (i - 1) * nq .+ (1:nq).
+    # The fold reduction in model/ sums each such block back to its measured point.
     flat_e = [node_e[i, j] for i in 1:n for j in 1:nq]
     flat_t = [node_t[i, j] for i in 1:n for j in 1:nq]
     flat_s = [sig_out[i, j] for i in 1:n for j in 1:nq]
