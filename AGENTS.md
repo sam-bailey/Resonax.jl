@@ -11,6 +11,8 @@
 - `src/model/` is the generic forward model. It must accept any `T <: Number`, so
   that `ForwardDiff.Dual`, `Double64` and `Float64` all work. Do not call `Arblib`,
   LAPACK `eigen` or other `Float64`-only code on the differentiated path.
+- `docs/src/design/` describes the design. Read the relevant page before you change
+  a component. If the design changes, update the page in the same pull request.
 - `test/identities/` holds physics identity tests. `test/oracle/` holds the AZURE2
   gates. `test/fixtures/` holds the committed reference data.
 - `containers/` and `tools/azure2/` regenerate AZURE2 fixtures. Tests never run
@@ -51,10 +53,14 @@ CI=true julia --project=. --color=no -e 'using Pkg; Pkg.test()' 2>&1 | cat
 
 ## Work tracking
 
-- Track work on GitHub (`sam-bailey/Resonax.jl`), not in files in the repository.
-- Use Issues for tasks and bugs. Issues with the `roadmap` label hold the gated
-  phases. Do not start a phase until the gate of the previous phase passes.
-- Use Discussions for open design questions.
+- Track all work in GitHub Issues (`sam-bailey/Resonax.jl`), not in files in the
+  repository. The repository does not use Discussions.
+- Use labels to sort issues:
+  - `roadmap`: the gated phases. Do not start a phase until the gate of the
+    previous phase passes.
+  - `design`: an open design question. When the question is settled, record the
+    decision in `docs/src/design/` and close the issue from that pull request.
+  - `bug`, `enhancement`, `documentation`: other work.
 - Link each pull request to the issue that it closes.
 - Record user-visible changes in `CHANGELOG.md`. Releases mark the versions.
 

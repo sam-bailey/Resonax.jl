@@ -1,0 +1,50 @@
+# Design overview
+
+This section describes how `Resonax.jl` works and why. Each page states which parts
+exist now and which parts are planned. The
+[roadmap issues](https://github.com/sam-bailey/Resonax.jl/issues?q=label%3Aroadmap)
+track the work.
+
+## Layers
+
+`Resonax.jl` has two kinds of code. Setup code runs once for each problem. Model code
+runs at each evaluation and must be differentiable.
+
+| Layer | Directory | Role | Status |
+|---|---|---|---|
+| Setup | `src/spec/` | Quantum numbers, channels, angular coupling (`WignerSymbols.jl`), Coulomb functions (`Arblib.jl`), Chebyshev expansions, fold setup, reaction compilation | Done (Phase 1) |
+| Forward model | `src/model/` | Brune and formal R-matrix, collision matrix, cross sections, analytic resolution fold | In progress ([Phase 2](https://github.com/sam-bailey/Resonax.jl/issues/2)) |
+| Optimizer | `src/optimize/` | Sector-factored derivatives, Saddle-Free Trust-Region Newton, active set | Planned ([Phase 3](https://github.com/sam-bailey/Resonax.jl/issues/3)) |
+| Search | `src/explore/` | Asynchronous multi-island cold-start search | Planned ([Phase 4](https://github.com/sam-bailey/Resonax.jl/issues/4)) |
+| Inference | `ext/ResonaxBayesExt.jl` | Multi-basin MCMC and mode weights | Planned ([Phase 5](https://github.com/sam-bailey/Resonax.jl/issues/5)) |
+
+## Rules that hold across the package
+
+- **Generic numbers in the model.** Code in `src/model/` and `src/optimize/` accepts
+  any `T <: Number`. One implementation then runs `Float64`, nested
+  `ForwardDiff.Dual` for exact second derivatives, `Double64` (`DoubleFloats.jl`)
+  for badly conditioned valleys, and `Arblib.jl` balls for certified results.
+- **No `Float64`-only code on the differentiated path.** The model must not call
+  LAPACK `eigen`, `svdvals` or `Arblib` inside a differentiated function. Eigen
+  solves run only outside AD, for example for pole seeds and observed-level output.
+  A test with nested `ForwardDiff.Dual{Dual{Float64}}` guards this rule.
+- **Sector sizes are type parameters.** Each ``J^\pi`` sector has ``C_s`` channels
+  and ``N_s`` levels. These counts become type parameters of the sector workspace,
+  so `StaticArrays.jl` matrices of size ``C_s \times C_s`` and ``N_s \times N_s``
+  stay on the stack and the compiler unrolls the small solves.
+- **Fast first use.** A `PrecompileTools.@compile_workload` covers common sector
+  sizes (``C = 1..4``, ``N = 0..4``). The target is package load plus a first fit in
+  about 1 s to 2 s.
+- **Small core dependencies.** Heavy optional features (MCMC, plots) live in package
+  extensions under `ext/`. They load only when the user loads their trigger
+  packages.
+
+## Pages
+
+- [Forward model](forward-model.md): the rational Brune solve, formal-parameter
+  derivatives and the smoothness penalty.
+- [Optimizer](optimizer.md): sector-factored derivatives and the trust-region
+  solver.
+- [Search and inference](explore-and-inference.md): the asynchronous `explore` pool
+  and multi-basin MCMC.
+- [Why Julia](why-julia.md): the reasons for a native Julia package.
