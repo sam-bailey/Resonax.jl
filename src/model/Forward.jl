@@ -106,31 +106,7 @@ function _forward_energy_state(
             c_c[c] = c_by_pair[pi][l_idx]
             sp_c[c] = sp_by_pair[pi][l_idx]
         end
-        r_bg, _ = sector_background(sector_spec, sector_params, e_x)
-        u = if sector_params.observed
-            collision_matrix_observed(
-                brune_states[s_idx]::BruneSectorState,
-                p_c,
-                s_c,
-                sector_spec.boundary_conditions,
-                e_x;
-                cos_phi = c_c,
-                sin_phi = sp_c,
-                r_bg = r_bg,
-            )
-        else
-            collision_matrix(
-                sector_params.energies_mev,
-                sector_params.gammas,
-                p_c,
-                s_c,
-                sector_spec.boundary_conditions,
-                e_x;
-                cos_phi = c_c,
-                sin_phi = sp_c,
-                r_bg = r_bg,
-            )
-        end
+        u = _sector_collision_real(sector_spec, sector_params, brune_states[s_idx], p_c, s_c, c_c, sp_c, e_x)
         # Flatten row-major (ch_in outer, ch_out inner) matching _build_transitions.
         @inbounds for i in 1:n_ch, j in 1:n_ch
             push!(u_flat, CT(u[i, j]))
@@ -147,6 +123,44 @@ function _forward_energy_state(
     end
 
     return _EnergyState{CT, RT}(t_vals, k_by_pair[1], η_by_pair[1])
+end
+
+# Collision matrix of one sector at the real excitation energy `e_x`, from the channel
+# penetrabilities, shifts and hard-sphere phases (cos, sin).
+function _sector_collision_real(
+        sector_spec::SectorSpec,
+        sector_params::SectorParams,
+        brune_state::Union{Nothing, BruneSectorState},
+        p_c::AbstractVector,
+        s_c::AbstractVector,
+        c_c::AbstractVector,
+        sp_c::AbstractVector,
+        e_x::Number,
+    )
+    r_bg, _ = sector_background(sector_spec, sector_params, e_x)
+    if sector_params.observed
+        return collision_matrix_observed(
+            brune_state::BruneSectorState,
+            p_c,
+            s_c,
+            sector_spec.boundary_conditions,
+            e_x;
+            cos_phi = c_c,
+            sin_phi = sp_c,
+            r_bg = r_bg,
+        )
+    end
+    return collision_matrix(
+        sector_params.energies_mev,
+        sector_params.gammas,
+        p_c,
+        s_c,
+        sector_spec.boundary_conditions,
+        e_x;
+        cos_phi = c_c,
+        sin_phi = sp_c,
+        r_bg = r_bg,
+    )
 end
 
 struct _AngularTables
@@ -335,6 +349,71 @@ function _cross_section_form(
         end
     end
     return geom_factor * total
+end
+
+# Transitions that can carry Coulomb-nuclear interference: elastic, entrance pair.
+_interference_transitions(spec::ProblemSpec) =
+    Int[i for (i, tr) in enumerate(spec.transitions) if tr.is_elastic && tr.pair_index_in == 1]
+
+"""
+    _form_terms(spec, tables, k_in, η_in, exit_pair_index, inter_idx, inter_coeffs) -> (geom, r, u, v)
+
+Return the coefficients of `_cross_section_form` as a bilinear form in the transition
+values `t` and their analytic conjugates `t̃`:
+
+    form = geom * (t[nuc]ᵀ N t̃[nuc] + r - (u ⋅ t̃[inter_idx] - v ⋅ t[inter_idx]) / 2i)
+
+with `N = tables.nuclear`. `u` and `v` hold one value for each entry of `inter_idx`.
+"""
+function _form_terms(
+        spec::ProblemSpec,
+        tables::Union{_AngularTables, _WindowTables},
+        k_in::Number,
+        η_in::Number,
+        exit_pair_index::Int,
+        inter_idx::AbstractVector{Int},
+        inter_coeffs::Matrix{Float64},
+    )
+    CT = complex(float(promote_type(typeof(k_in), typeof(η_in))))
+    geom = CT(pi / (k_in * k_in))
+    n_inter = length(inter_idx)
+    u = zeros(CT, n_inter)
+    v = zeros(CT, n_inter)
+    r = zero(CT)
+    if exit_pair_index == 1 && spec.pairs[1].charge_product != 0
+        if tables isa _WindowTables
+            amplitude = η_in / sqrt(4.0 * pi)
+            r = CT(amplitude * amplitude * exp(-2.0 * tables.log_s_low - tables.log_ratio))
+            n_pw = size(inter_coeffs, 2)
+            powers = Float64[Float64(k - 1) for k in 1:n_pw]
+            moms_fc = _window_moments(tables, [CT(pw) - im * η_in for pw in powers])
+            moms_ft = _window_moments(tables, [CT(pw) + im * η_in for pw in powers])
+            @inbounds for (k, i) in enumerate(inter_idx)
+                w_fc = zero(CT)
+                w_ft = zero(CT)
+                for pw in 1:n_pw
+                    c = inter_coeffs[i, pw]
+                    c == 0.0 && continue
+                    w_fc += c * moms_fc[pw]
+                    w_ft += c * moms_ft[pw]
+                end
+                u[k] = amplitude * w_fc
+                v[k] = amplitude * w_ft
+            end
+        else
+            sin_h = tables.sin_half
+            amp_mag = η_in / (sqrt(4.0 * pi) * sin_h * sin_h)
+            phase_arg = 2.0 * η_in * log(sin_h)
+            fc = amp_mag * exp(-im * phase_arg)
+            fc_tilde = amp_mag * exp(im * phase_arg)
+            r = CT(amp_mag * amp_mag)
+            @inbounds for (k, i) in enumerate(inter_idx)
+                u[k] = fc * tables.interference[i]
+                v[k] = fc_tilde * tables.interference[i]
+            end
+        end
+    end
+    return geom, r, u, v
 end
 
 function _forward_point_table(

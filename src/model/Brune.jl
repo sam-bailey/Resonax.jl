@@ -340,26 +340,30 @@ function brune_log_det(spec::ProblemSpec, params::Params{T}) where {T <: Number}
     FT = float(T)
     total = zero(FT)
     for (sector_spec, sector) in zip(spec.sectors, params.sectors)
-        sector.observed || continue
-        n_lvl = length(sector.energies_mev)
-        n_lvl == 0 && continue
-        shifts, slopes = level_shifts_and_slopes(spec, sector_spec, sector.energies_mev)
-        r0, r1_diag = _sector_bg_arrays_for_brune(sector_spec, sector)
-        _, n_mat = brune_matrices(
-            sector.energies_mev,
-            sector.gammas,
-            shifts,
-            slopes,
-            sector_spec.boundary_conditions;
-            r0 = r0,
-            r1_diag = r1_diag,
-            reference_energy_mev = sector_spec.background_reference_mev,
-        )
-        ld = _cholesky_logdet_or_nan(n_mat)
+        ld = _sector_brune_log_det(spec, sector_spec, sector)
         isnan(_primal_float(ld)) && return ld
         total += ld
     end
     return total
+end
+
+# `log det N` of one sector: 0 for a formal sector or a sector without levels.
+function _sector_brune_log_det(spec::ProblemSpec, sector_spec::SectorSpec, sector::SectorParams{T}) where {T <: Number}
+    FT = float(T)
+    (sector.observed && !isempty(sector.energies_mev)) || return zero(FT)
+    shifts, slopes = level_shifts_and_slopes(spec, sector_spec, sector.energies_mev)
+    r0, r1_diag = _sector_bg_arrays_for_brune(sector_spec, sector)
+    _, n_mat = brune_matrices(
+        sector.energies_mev,
+        sector.gammas,
+        shifts,
+        slopes,
+        sector_spec.boundary_conditions;
+        r0 = r0,
+        r1_diag = r1_diag,
+        reference_energy_mev = sector_spec.background_reference_mev,
+    )
+    return FT(_cholesky_logdet_or_nan(n_mat))
 end
 
 """Precomputed rational Brune matrices `(M, N, g_eff)` for one sector."""
