@@ -7,6 +7,7 @@ analytic resolution folds, rational Brune evaluation, and ForwardDiff derivative
 module Resonax
 
 using Arblib
+using DiffResults
 using ForwardDiff
 using JSON
 using LinearAlgebra
@@ -33,6 +34,7 @@ include("model/Collision.jl")
 include("model/Forward.jl")
 include("model/AnalyticFold.jl")
 include("Observed.jl")
+include("Problem.jl")
 
 export HBAR_C_MEV_FM,
     FINE_STRUCTURE_CONSTANT,
@@ -196,7 +198,21 @@ export HBAR_C_MEV_FM,
     brune_from_formal,
     observed_levels,
     to_formal,
-    to_observed
+    to_observed,
+    FOLD_METHODS,
+    Problem,
+    Report,
+    reduced_chi2,
+    n_free,
+    dof,
+    params_at,
+    chi2,
+    value_and_gradient,
+    residuals,
+    predict,
+    report,
+    boundary_conditions,
+    reaction_at
 
 @setup_workload begin
     p1 = Particle("p", 1, 938.272)

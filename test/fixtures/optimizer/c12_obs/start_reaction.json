@@ -1,0 +1,332 @@
+{
+  "backgrounds": [
+    {
+      "channels": [
+        "ell1"
+      ],
+      "fixed": false,
+      "jpi": "1/2-",
+      "min_width_mev": 0.78235,
+      "r0": [
+        [
+          0.0
+        ]
+      ],
+      "r0_max": [
+        [
+          20.0
+        ]
+      ],
+      "r1": null,
+      "r1_max": null,
+      "reference_energy_mev": 2.99986
+    },
+    {
+      "channels": [
+        "ell0"
+      ],
+      "fixed": false,
+      "jpi": "1/2+",
+      "min_width_mev": 0.78235,
+      "r0": [
+        [
+          0.0
+        ]
+      ],
+      "r0_max": [
+        [
+          20.0
+        ]
+      ],
+      "r1": null,
+      "r1_max": null,
+      "reference_energy_mev": 2.99986
+    },
+    {
+      "channels": [
+        "ell1"
+      ],
+      "fixed": false,
+      "jpi": "3/2-",
+      "min_width_mev": 0.78235,
+      "r0": [
+        [
+          0.0
+        ]
+      ],
+      "r0_max": [
+        [
+          20.0
+        ]
+      ],
+      "r1": null,
+      "r1_max": null,
+      "reference_energy_mev": 2.99986
+    },
+    {
+      "channels": [
+        "ell2"
+      ],
+      "fixed": false,
+      "jpi": "3/2+",
+      "min_width_mev": 0.78235,
+      "r0": [
+        [
+          0.0
+        ]
+      ],
+      "r0_max": [
+        [
+          20.0
+        ]
+      ],
+      "r1": null,
+      "r1_max": null,
+      "reference_energy_mev": 2.99986
+    },
+    {
+      "channels": [
+        "ell3"
+      ],
+      "fixed": false,
+      "jpi": "5/2-",
+      "min_width_mev": 0.78235,
+      "r0": [
+        [
+          0.0
+        ]
+      ],
+      "r0_max": [
+        [
+          20.0
+        ]
+      ],
+      "r1": null,
+      "r1_max": null,
+      "reference_energy_mev": 2.99986
+    },
+    {
+      "channels": [
+        "ell2"
+      ],
+      "fixed": false,
+      "jpi": "5/2+",
+      "min_width_mev": 0.78235,
+      "r0": [
+        [
+          0.0
+        ]
+      ],
+      "r0_max": [
+        [
+          20.0
+        ]
+      ],
+      "r1": null,
+      "r1_max": null,
+      "reference_energy_mev": 2.99986
+    },
+    {
+      "channels": [
+        "ell3"
+      ],
+      "fixed": false,
+      "jpi": "7/2-",
+      "min_width_mev": 0.78235,
+      "r0": [
+        [
+          0.0
+        ]
+      ],
+      "r0_max": [
+        [
+          20.0
+        ]
+      ],
+      "r1": null,
+      "r1_max": null,
+      "reference_energy_mev": 2.99986
+    },
+    {
+      "channels": [
+        "ell4"
+      ],
+      "fixed": false,
+      "jpi": "7/2+",
+      "min_width_mev": 0.78235,
+      "r0": [
+        [
+          0.0
+        ]
+      ],
+      "r0_max": [
+        [
+          20.0
+        ]
+      ],
+      "r1": null,
+      "r1_max": null,
+      "reference_energy_mev": 2.99986
+    },
+    {
+      "channels": [
+        "ell4"
+      ],
+      "fixed": false,
+      "jpi": "9/2+",
+      "min_width_mev": 0.78235,
+      "r0": [
+        [
+          0.0
+        ]
+      ],
+      "r0_max": [
+        [
+          20.0
+        ]
+      ],
+      "r1": null,
+      "r1_max": null,
+      "reference_energy_mev": 2.99986
+    }
+  ],
+  "boundary_conditions": [
+    {
+      "channel": "ell0",
+      "jpi": "1/2+",
+      "value": -0.80026160585236
+    },
+    {
+      "channel": "ell1",
+      "jpi": "3/2-",
+      "value": -1.0464741021759967
+    },
+    {
+      "channel": "ell2",
+      "jpi": "5/2+",
+      "value": -2.037706434756615
+    }
+  ],
+  "channel_radius_fm": 3.6,
+  "channels": [
+    {
+      "channel_spin": "1/2",
+      "ell": 0,
+      "label": "ell0",
+      "pair": 0
+    },
+    {
+      "channel_spin": "1/2",
+      "ell": 1,
+      "label": "ell1",
+      "pair": 0
+    },
+    {
+      "channel_spin": "1/2",
+      "ell": 2,
+      "label": "ell2",
+      "pair": 0
+    },
+    {
+      "channel_spin": "1/2",
+      "ell": 3,
+      "label": "ell3",
+      "pair": 0
+    },
+    {
+      "channel_spin": "1/2",
+      "ell": 4,
+      "label": "ell4",
+      "pair": 0
+    }
+  ],
+  "levels": [
+    {
+      "energy_mev": 2.3682,
+      "energy_range": [
+        1.90457,
+        4.09515
+      ],
+      "fixed": false,
+      "jpi": "1/2+",
+      "kind": "resonance",
+      "width_max": {
+        "ell0": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 6.845246321944048
+        }
+      },
+      "widths": {
+        "ell0": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 2.3903877
+        }
+      }
+    },
+    {
+      "energy_mev": 3.5032,
+      "energy_range": [
+        1.90457,
+        4.09515
+      ],
+      "fixed": false,
+      "jpi": "3/2-",
+      "kind": "resonance",
+      "width_max": {
+        "ell1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 6.845246321944048
+        }
+      },
+      "widths": {
+        "ell1": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 0.50452055
+        }
+      }
+    },
+    {
+      "energy_mev": 3.5453,
+      "energy_range": [
+        1.90457,
+        4.09515
+      ],
+      "fixed": false,
+      "jpi": "5/2+",
+      "kind": "resonance",
+      "width_max": {
+        "ell2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 6.845246321944048
+        }
+      },
+      "widths": {
+        "ell2": {
+          "kind": "Amplitude",
+          "value_mev_sqrt": 1.9367375
+        }
+      }
+    }
+  ],
+  "pairs": [
+    {
+      "channel_radius_fm": null,
+      "projectile": {
+        "jpi": "1/2+",
+        "label": "p",
+        "mass_mev": 938.272,
+        "z": 1
+      },
+      "separation_energy_mev": null,
+      "target": {
+        "jpi": "0+",
+        "label": "12C",
+        "mass_mev": 11177.9,
+        "z": 6
+      },
+      "threshold_mev": 0.0
+    }
+  ],
+  "parameters": "observed",
+  "separation_energy_mev": 1.94351
+}
