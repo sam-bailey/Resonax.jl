@@ -1,14 +1,4 @@
 {
-  "provenance": {
-    "calculation_choice": 3,
-    "calculation_choice_name": "Calculate Segments Without Data (extrapolation)",
-    "generated_at": "2026-09-06T00:00:00+00:00",
-    "image_digest": "sha256:fdcbf24759daaff81d5480af5ad97e864b72f2af4c13931b5e153d48018e9ac3",
-    "input_filename": "multi_pair_synthetic.azr",
-    "input_sha256": "3c6d0c3dbe1320ecb51f355c4cecc177ef237f88e1442be046d532cb8369a87f",
-    "use_brune": false,
-    "use_gsl": true
-  },
   "notes": [
     "This fixture is constructed, not literature-matched: a synthetic reaction with ONE compound-nucleus level (E_x=5.0 MeV, made up) declared with widths in TWO distinct particle pairs -- entrance p+12C (aa=1, ir=1) and a second, unrelated real-particle exit pair p+16O (ir=2) -- purpose-built to exercise jaxrmat's multi-particle-pair support (spec/problem.py's ProblemSpec.pairs/coulomb_grids, model/forward.py's per-pair kinematics and forward(..., exit_pair_index=...)) against a real AZURE2 run, the same way fixtures/azure2/14n_p exercised non-zero-spin coupling.",
     "The two pairs do NOT correspond to a physically real breakup of one compound nucleus (13N does not actually have a low-lying p+16O exit channel) -- neither AZURE2's .azr format nor jaxrmat's Reaction/compile() verify mass-number conservation across declared pairs, so this is a deliberate, purely mathematical two-channel R-matrix exercise, not a claim about real 13N physics.",
@@ -17,5 +7,15 @@
     "Single level per Jpi sector by construction, so the classical vs. Brune boundary-condition formalism distinction is moot here (conventions.md Q2) -- --use-brune was not passed.",
     "The queried energy window (segmentsTest lab-frame E=1.8-3.5 MeV, i.e. roughly E_cm=1.66-3.21 MeV in the entrance frame) deliberately spans pair 2's own threshold crossing (entrance-frame c.m. energy ~2.06 MeV): below it, pair 2's channel is closed, exercising model/forward.py's closed-channel (real Whittaker-function) branch for a non-entrance pair. AZURE2's own theta_cm conversion (segmentsTest/AZUREOut column 2) comes out 'nan' below that threshold -- undefined kinematics for a channel with no outgoing flux -- even though its cross section (column 3) is already exactly 0, not 'nan'; evaluate_multi_pair_synthetic() reuses the segment's constant requested angle for those rows rather than AZURE2's own (undefined) reported one. This originally read as 'AZURE2 reports nan for the cross section' in an earlier version of this fixture (queried entirely above threshold, before the closed-channel branch existed) -- that was imprecise: the cross section itself was always exactly 0 there, only the reported angle was ever nan.",
     "This fixture is also what caught two real bugs during development. First: model/forward.py's nuclear-term geometric prefactor is pi/k_in^2 uniformly (Route B's Legendre-expansion/Lane & Thomas VIII.2.14 convention), not pi/(k_in*k_out) -- an easy but wrong guess by analogy with Route A's 1/sqrt(k_in*k_out) amplitude convention; the R=2 (inter-pair) comparison was off by exactly a factor of k_out/k_in before that fix. Second, once the closed-channel branch was added: building a full-resolution (n_rho=60, n_eta=40) closed-channel spline grid unconditionally for every pair made compile() take tens of seconds even for ordinary single-pair reactions (each grid point costs an mpmath.whitw evaluation, ~10ms) -- fixed by skipping it entirely for the entrance pair (which can never be dynamically closed, by construction of querying a cross section at all) and using a smaller default grid for non-entrance pairs."
-  ]
+  ],
+  "provenance": {
+    "calculation_choice": 3,
+    "full_precision": true,
+    "generated_at": "2026-12-08T15:32:02.743+00:00",
+    "image_digest": "sha256:fdcbf24759daaff81d5480af5ad97e864b72f2af4c13931b5e153d48018e9ac3",
+    "input_filename": "multi_pair_synthetic.azr",
+    "input_sha256": "3c6d0c3dbe1320ecb51f355c4cecc177ef237f88e1442be046d532cb8369a87f",
+    "use_brune": false,
+    "use_gsl": true
+  }
 }

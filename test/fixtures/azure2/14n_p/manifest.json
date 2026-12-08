@@ -1,19 +1,19 @@
 {
-  "provenance": {
-    "calculation_choice": 3,
-    "calculation_choice_name": "Calculate Segments Without Data (extrapolation)",
-    "generated_at": "2026-09-04T00:00:00+00:00",
-    "image_digest": "sha256:fdcbf24759daaff81d5480af5ad97e864b72f2af4c13931b5e153d48018e9ac3",
-    "input_filename": "14n_p.azr",
-    "input_sha256": "4f717dd51d7ed324e700726e50362195bbbc599dbcb9f05e003a6d55766755e3",
-    "use_brune": false,
-    "use_gsl": true
-  },
   "notes": [
     "This fixture is constructed, not literature-matched: a small, synthetic p+14N elastic-scattering system chosen to exercise multiple channel-spin values (s=1/2 and s=3/2) feeding one Jpi sector, which fixtures/azure2/12c_pg's spin-0 target can never do.",
     "Real, well-known nuclear data used for the particles themselves: proton and 14N ground-state masses, spins, parities, and the 14N proton separation energy S_p(15O) ~ 7.2968 MeV. The two resonance energies and widths are invented for this test, not from a published analysis.",
     "Generated with 'Calculate Segments Without Data' (choice=3) via <segmentsTest>, not <segmentsData> -- there is no associated experimental data and no chiSquared.out; the comparison target is the bare R-matrix cross section in AZUREOut_aa=1_R=1.extrap.",
     "Single level per Jpi sector by construction, so the classical vs. Brune boundary-condition formalism distinction is moot here (conventions.md Q2) -- --use-brune was not passed.",
     "This fixture is what resolved conventions.md Question 9 (channel-spin coupling order) -- see the dated resolution entry there."
-  ]
+  ],
+  "provenance": {
+    "calculation_choice": 3,
+    "full_precision": true,
+    "generated_at": "2026-12-08T15:31:56.618+00:00",
+    "image_digest": "sha256:fdcbf24759daaff81d5480af5ad97e864b72f2af4c13931b5e153d48018e9ac3",
+    "input_filename": "14n_p.azr",
+    "input_sha256": "4f717dd51d7ed324e700726e50362195bbbc599dbcb9f05e003a6d55766755e3",
+    "use_brune": false,
+    "use_gsl": true
+  }
 }
