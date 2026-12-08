@@ -384,6 +384,29 @@ struct UnfoldedBatch
 end
 
 """
+    UnfoldedBatch(energies_mev, exit_pairs)
+
+Build a batch from the energy and the exit pair of each point. The energies are
+deduplicated. Consecutive points with the same exit pair form one slice.
+"""
+function UnfoldedBatch(energies_mev::AbstractVector{<:Real}, exit_pairs::AbstractVector{<:Integer})
+    length(energies_mev) == length(exit_pairs) ||
+        throw(DimensionMismatch("energies_mev and exit_pairs must have the same length"))
+    e = Float64.(energies_mev)
+    unique_e = sort!(unique(e))
+    position = Dict(v => i for (i, v) in enumerate(unique_e))
+    slices = Tuple{Int, UnitRange{Int}}[]
+    for (i, ep) in enumerate(exit_pairs)
+        if !isempty(slices) && slices[end][1] == ep
+            slices[end] = (Int(ep), first(slices[end][2]):i)
+        else
+            push!(slices, (Int(ep), i:i))
+        end
+    end
+    return UnfoldedBatch(unique_e, Int[position[v] for v in e], slices)
+end
+
+"""
     forward_unfolded_batch(spec, params, batch::UnfoldedBatch, theta_deg; acceptance=nothing, unit=:barn)
 
 Evaluate multiple unfolded datasets from one shared T-matrix evaluation per unique energy.
@@ -436,8 +459,12 @@ function _broadcast_fold_inputs(energies_in, theta_in, half_width_in)
             fill(half_width_in[1]) :
             (length(half_width_in) == 1 ? fill(half_width_in[1]) : half_width_in)
         )
-    return broadcast((e, t, h) -> (e, Float64(t), Float64(h)), e_a, t_a, h_a)
+    return _as_array(broadcast((e, t, h) -> (e, Float64(t), Float64(h)), e_a, t_a, h_a))
 end
+
+# Broadcast over only 0-d arrays returns a bare value. Wrap it so that callers can use ndims and [].
+_as_array(x::AbstractArray) = x
+_as_array(x) = fill(x)
 
 """
     forward(spec::ProblemSpec, params::Params, energies_mev, theta_deg; exit_pair_index=1, unit=:barn, acceptance=nothing, convolution=nothing, kernel=nothing)
@@ -558,9 +585,11 @@ function cross_section(
     ep = Int(exit_pair)
     e_raw = energies_mev isa Real ? [Float64(energies_mev)] : Float64.(collect(energies_mev))
     t_raw = theta_deg isa Real ? [Float64(theta_deg)] : Float64.(collect(theta_deg))
-    bcast = broadcast(
-        (e, t) -> (e, t), energies_mev isa Real ? fill(Float64(energies_mev)) : Float64.(collect(energies_mev)),
-        theta_deg isa Real ? fill(Float64(theta_deg)) : Float64.(collect(theta_deg))
+    bcast = _as_array(
+        broadcast(
+            (e, t) -> (e, t), energies_mev isa Real ? fill(Float64(energies_mev)) : Float64.(collect(energies_mev)),
+            theta_deg isa Real ? fill(Float64(theta_deg)) : Float64.(collect(theta_deg))
+        )
     )
     e_vec = vec(Float64[p[1] for p in bcast])
     t_vec = vec(Float64[p[2] for p in bcast])
