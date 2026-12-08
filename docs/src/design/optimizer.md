@@ -1,8 +1,8 @@
 # Optimizer
 
 Status: in progress ([Phase 3](https://github.com/sam-bailey/Resonax.jl/issues/3)).
-The `Problem` layer and the fit objective are done. The sector-factored derivatives
-and the solver are planned.
+The `Problem` layer, the fit objective and the sector-factored derivatives are done.
+The solver is planned.
 
 ## Problem and objective
 
@@ -64,6 +64,44 @@ transition matrices ``T_s``.
 
 Graph coloring of scalar Hessian-vector products does not work here. Cross sections
 mix sectors through interference (``B_m^{(s, s')} \neq 0`` for ``s \neq s'``).
+
+### Implementation
+
+`_sector_derivatives(p, x; brune_weight, smoothness_weight, hessian = true)` in
+`src/optimize/SectorDerivatives.jl` returns the value, the gradient and, on request,
+the Hessian of the fit objective. It follows these steps:
+
+1. **Linearize each data group at the primal point.** Collect the nodes where the
+   group evaluates ``t`` and ``\tilde{t}``: real energies, or the circle and
+   remainder energies of an analytic fold. Store the parameter-free data at each
+   node: Coulomb values, Coulomb phases, the fold geometry (`_fold_geometry`) and the
+   half widths. Each output is then
+   ``\sigma_q = \operatorname{Re} \sum_p A_{qp} E_p`` with the form
+   ``E_p = g_p \big(t^T N_p \tilde{t} + r_p - (u_p \cdot \tilde{t} - v_p \cdot t) / 2i\big)``
+   (`_form_terms`). ``A`` is a sparse complex matrix. It holds the acceptance,
+   convolution, kernel or fold weights and the unit scale.
+2. **Adjoint.** With ``w = 2 r / \sigma_{\text{data}}``, the cotangents
+   ``a = A^T w``, ``\bar{T} = \sum_p a_p \partial E_p / \partial t`` and
+   ``\bar{\tilde{T}} = \sum_p a_p \partial E_p / \partial \tilde{t}`` are fixed numbers.
+3. **Sector scalar.** For each sector ``s``,
+   ``\phi_s(\theta_s) = \operatorname{Re}(\langle \bar{T}_s, t_s \rangle + \langle \bar{\tilde{T}}_s, \tilde{t}_s \rangle) + P_s(\theta_s) - w_B \log\det N_s``.
+   Its gradient is the objective gradient in ``\theta_s``. One `ForwardDiff.hessian`
+   of ``\phi_s`` gives the block-diagonal second-order part.
+4. **Products of first derivatives.** Per chunk of 32 nodes, a per-sector
+   `ForwardDiff.jacobian` gives ``\partial t / \partial \theta`` and
+   ``\partial \tilde{t} / \partial \theta``. These give the Jacobian ``J`` of the
+   outputs (the Gauss-Newton term ``2 J_w^T J_w``) and the bilinear term
+   ``2 \operatorname{Re} \sum_p a_p g_p (\partial t)^T N_p (\partial \tilde{t})``.
+   The chunks keep the memory bounded.
+
+The function checks the domain first: the Brune barrier and the smoothness penalty
+must be finite. Outside the domain it does not evaluate the forward model and it
+returns `valid = false` and `value = Inf`.
+
+The tests compare the value, the gradient and the Hessian with `ForwardDiff` on the
+whole objective. They agree to rounding (relative norm ``\le 5 \times 10^{-14}``)
+for the analytic fold, the quadrature fold, acceptance windows, correlated kernels,
+unfolded batches and two exit pairs.
 
 ## Local solver
 

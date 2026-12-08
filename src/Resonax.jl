@@ -12,6 +12,7 @@ using ForwardDiff
 using JSON
 using LinearAlgebra
 using PrecompileTools
+using SparseArrays
 using SpecialFunctions
 using StaticArrays
 using WignerSymbols
@@ -35,6 +36,7 @@ include("model/Forward.jl")
 include("model/AnalyticFold.jl")
 include("Observed.jl")
 include("Problem.jl")
+include("optimize/SectorDerivatives.jl")
 
 export HBAR_C_MEV_FM,
     FINE_STRUCTURE_CONSTANT,
