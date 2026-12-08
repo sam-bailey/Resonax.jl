@@ -89,7 +89,7 @@ end
 
     @testset "Determinant slopes match finite differences across dimensions" begin
         for (nc, nl) in ((1, 1), (1, 12), (3, 2), (3, 3), (3, 25), (6, 25))
-            energies = collect(range(0.9, 2.4; length = nl))
+            energies = nl == 1 ? [1.65] : collect(range(0.9, 2.4; length = nl))
             widths = [0.05 * sin(0.7 * i + 1.3 * j) for i in 1:nc, j in 1:nl]
             boundary = [0.2 * cos(i) + im * (0.2 + 0.1 * i) for i in 1:nc]
             l_slope = [0.3 * sin(i) + im * 0.15 * cos(i) for i in 1:nc]

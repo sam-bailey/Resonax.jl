@@ -29,7 +29,8 @@ function _barker_transform(rxn::Reaction, delta::Float64)
         labels = String[c.label for c in sec.channels]
         e = Float64[lvl.energy_mev for lvl in sec.levels]
         g = Float64[(lvl.widths[lab]::Amplitude).value_mev_sqrt for lab in labels, lvl in sec.levels]
-        m = Matrix{Float64}(Diagonal(e)) .- delta .* (g * transpose(g))
+        # B -> B + delta keeps the level matrix if e -> e - delta * g' g (levels x levels).
+        m = Matrix{Float64}(Diagonal(e)) .- delta .* (transpose(g) * g)
         eig = eigen(Symmetric(0.5 .* (m .+ transpose(m))))
         e2 = eig.values
         o = eig.vectors

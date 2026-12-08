@@ -37,7 +37,7 @@ const _FF_OVERLAPPING = [
 const _FF_DISTANT = vcat(_FF_OVERLAPPING, [("1/2+", 6.0, Dict("s" => 2.0)), ("3/2-", -0.3, Dict("p" => 0.3))])
 
 function _ff_brute_force_fold(spec::ProblemSpec, params::Params, fold::AnalyticFold; exit_pair_index::Int = 1)
-    formal = formal_params(spec, _primal_params(params))
+    formal = formal_params(spec, Resonax._primal_params(params))
     bstate = Resonax._build_broadened_state(spec, formal, fold)
     poles, _ = Resonax._find_poles(spec, bstate.formal_primal, bstate.half_widths, fold)
 
@@ -135,7 +135,7 @@ end
                 for tr in tbl.transitions
         ]
         tens = build_route_a_coupling_tensor(tbl, deg2rad.(thetas_deg))
-        fn = nuclear_scattering_amplitude(tens, u_route_a, st.k_in)
+        fn = nuclear_scattering_amplitude(tens, u_route_a, st.k_in; eta = st.eta_in)
         fc = coulomb_scattering_amplitude(st.k_in, st.eta_in, deg2rad.(thetas_deg))
         ftot = total_scattering_amplitude(fn, fc, tens.is_diagonal_projection)
         sigma_a = differential_cross_section(ftot, p_pair.twice_spin_proj, p_pair.twice_spin_target; unit = :fm2)
