@@ -161,13 +161,13 @@ function load_fold_case(project_dir::AbstractString)
     length(secs) == 2 || error("expected 2 sections in $(out_path)")
     bare = _read_azr_matrix(secs[1])
     conv = _read_azr_matrix(secs[2])
-    sigma_lab = parse(Float64, effect[5])
+    σ_lab = parse(Float64, effect[5])
     return FoldCase(
         load_azr_reaction(project_dir),
         exit_key,
         conv[1, 3],
-        sigma_lab,
-        sigma_lab * heavy / (light + heavy),
+        σ_lab,
+        σ_lab * heavy / (light + heavy),
         parse(Int, effect[3]),
         bare[:, 1],
         bare[:, 4],
@@ -479,9 +479,9 @@ Centre-of-mass angle of ejectile `b` for `a + A -> b + B` (non-relativistic), wi
 entrance and exit centre-of-mass energies `e_in` and `e_out`. AZURE2 uses the same
 kinematics: the fixtures agree to 2e-7 degrees.
 """
-function lab_to_cm_deg(theta_lab, m_a, m_A, m_b, m_B, e_in, e_out)
+function lab_to_cm_deg(θ_lab, m_a, m_A, m_b, m_B, e_in, e_out)
     x = sqrt(m_a * m_b * e_in / (m_A * m_B * e_out))
-    t = deg2rad(theta_lab)
+    t = deg2rad(θ_lab)
     return rad2deg(t + asin(x * sin(t)))
 end
 

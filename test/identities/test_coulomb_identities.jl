@@ -8,21 +8,21 @@ const SUB_COULOMB_ETA = [20.0, 30.0, 50.0]
 const ELL_VALUES = [0, 1, 2, 5]
 
 @testset "Open-channel Coulomb Wronskian identity" begin
-    for rho in NORMAL_RHO, eta in NORMAL_ETA, ell in ELL_VALUES
-        fc, gc, fcp, gcp = coulomb_functions(rho, eta, Float64(ell), 1)
+    for ρ in NORMAL_RHO, η in NORMAL_ETA, ell in ELL_VALUES
+        fc, gc, fcp, gcp = coulomb_functions(ρ, η, Float64(ell), 1)
         w = fcp[1] * gc[1] - fc[1] * gcp[1]
         @test w ≈ 1.0 rtol = 1.0e-12
     end
-    for rho in SUB_COULOMB_RHO, eta in SUB_COULOMB_ETA, ell in ELL_VALUES
-        fc, gc, fcp, gcp = coulomb_functions(rho, eta, Float64(ell), 1)
+    for ρ in SUB_COULOMB_RHO, η in SUB_COULOMB_ETA, ell in ELL_VALUES
+        fc, gc, fcp, gcp = coulomb_functions(ρ, η, Float64(ell), 1)
         w = fcp[1] * gc[1] - fc[1] * gcp[1]
         @test w ≈ 1.0 rtol = 1.0e-12
     end
-    for rho in SUB_COULOMB_RHO, eta in SUB_COULOMB_ETA
-        fc, gc, fcp, gcp = coulomb_functions(rho, eta, 0.0, 1)
+    for ρ in SUB_COULOMB_RHO, η in SUB_COULOMB_ETA
+        fc, gc, fcp, gcp = coulomb_functions(ρ, η, 0.0, 1)
         denom = fc[1]^2 + gc[1]^2
-        p = rho / denom
-        s = rho * (fc[1] * fcp[1] + gc[1] * gcp[1]) / denom
+        p = ρ / denom
+        s = ρ * (fc[1] * fcp[1] + gc[1] * gcp[1]) / denom
         @test abs(p) < 1.0e-3 * max(abs(s), 1.0)
     end
 end
@@ -34,15 +34,15 @@ end
         (45.0 + 0.0im, 9.0 + 0.0im, 17.3083637 + 3.2538931im),
         (25.0 + 0.5im, 9.0 - 0.2im, 6.0 + 6.92820323im),
     ]
-    for (z, eta, l) in cases
-        f, g, fp, gp = coulomb_functions_complex(z, eta, l)
+    for (z, η, l) in cases
+        f, g, fp, gp = coulomb_functions_complex(z, η, l)
         @test fp * g - f * gp ≈ 1.0 + 0.0im rtol = 1.0e-12
     end
 end
 
 @testset "Whittaker defining ODE identity" begin
-    for eta in (0.0, 1.0, 5.0, 20.0), ell in (0, 1, 2, 5), z in (0.1, 0.5, 2.0, 10.0, 30.0)
-        k = -eta
+    for η in (0.0, 1.0, 5.0, 20.0), ell in (0, 1, 2, 5), z in (0.1, 0.5, 2.0, 10.0, 30.0)
+        k = -η
         m = ell + 0.5
         w, _, wpp = whittaker_w_and_derivatives(z, k, m)
         residual = wpp + (-0.25 + k / z + (0.25 - m^2) / z^2) * w
@@ -84,19 +84,19 @@ end
     e_pos = [0.002, 0.05, 0.5, 5.0]
     pn, sn, cn, spn = evaluate_coulomb_expansion(exp_n, vcat(e_neg, e_pos))
     k_vec = sqrt.(2.0 * mass_n .* abs.(vcat(e_neg, e_pos))) ./ HBAR_C_MEV_FM
-    rho_vec = k_vec .* radius
+    ρ_vec = k_vec .* radius
     @test pn[1, 1:4] == zeros(4)
-    @test isapprox(sn[1, 1:4], -rho_vec[1:4]; rtol = held_out, atol = held_out)
-    @test isapprox(pn[1, 5:8], rho_vec[5:8]; rtol = held_out)
+    @test isapprox(sn[1, 1:4], -ρ_vec[1:4]; rtol = held_out, atol = held_out)
+    @test isapprox(pn[1, 5:8], ρ_vec[5:8]; rtol = held_out)
     @test isapprox(sn[1, 5:8], zeros(4); atol = held_out)
 
     # Charged threshold bridge (16O+d0 and 17O+p1)
     for (zp, m_p, r_p) in ((8, 1666.301, 5.1027), (8, 886.322, 4.8212))
         exp_b = build_coulomb_expansion(zp, m_p, r_p, (-1.5, 1.6), n_ell)
-        eta_max = MAX_COULOMB_EXPONENT / (2.0 * pi)
+        η_max = MAX_COULOMB_EXPONENT / (2.0 * pi)
         open_start = max(
             DEFAULT_THRESHOLD_GAP_MEV,
-            m_p * (FINE_STRUCTURE_CONSTANT * zp / eta_max)^2 / 2.0,
+            m_p * (FINE_STRUCTURE_CONSTANT * zp / η_max)^2 / 2.0,
         )
         eps = 1.0e-14
         _, s_left, _, _ = evaluate_coulomb_expansion(

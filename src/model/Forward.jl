@@ -66,23 +66,23 @@ function _forward_energy_state(
 
     e_x = RT(e_cm) + RT(spec.pairs[1].separation_energy_mev)
     k_by_pair = Vector{RT}(undef, n_pair)
-    eta_by_pair = Vector{RT}(undef, n_pair)
+    η_by_pair = Vector{RT}(undef, n_pair)
     p_by_pair = Vector{Vector{RT}}(undef, n_pair)
     s_by_pair = Vector{Vector{RT}}(undef, n_pair)
     c_by_pair = Vector{Vector{RT}}(undef, n_pair)
     sp_by_pair = Vector{Vector{RT}}(undef, n_pair)
 
     for (p_idx, (pair_spec, expansion)) in enumerate(zip(spec.pairs, spec.coulomb_expansions))
-        mu = pair_spec.reduced_mass_mev
+        μ = pair_spec.reduced_mass_mev
         e_cm_pair = e_x - RT(pair_spec.separation_energy_mev)
         ep_val = _primal_float(e_cm_pair)
         is_open = ep_val > 0.0
         mag_safe = ep_val > 0.0 ? e_cm_pair : (ep_val < 0.0 ? -e_cm_pair : one(RT))
-        k = sqrt(2.0 * mu * mag_safe) / HBAR_C_MEV_FM
-        eta = pair_spec.charge_product == 0 ? zero(RT) :
-            (FINE_STRUCTURE_CONSTANT * pair_spec.charge_product * mu / (HBAR_C_MEV_FM * k))
-        k_by_pair[p_idx] = is_open ? k : RT(sqrt(2.0 * mu * 1.0) / HBAR_C_MEV_FM)
-        eta_by_pair[p_idx] = eta
+        k = sqrt(2.0 * μ * mag_safe) / HBAR_C_MEV_FM
+        η = pair_spec.charge_product == 0 ? zero(RT) :
+            (FINE_STRUCTURE_CONSTANT * pair_spec.charge_product * μ / (HBAR_C_MEV_FM * k))
+        k_by_pair[p_idx] = is_open ? k : RT(sqrt(2.0 * μ * 1.0) / HBAR_C_MEV_FM)
+        η_by_pair[p_idx] = η
 
         pv, sv, cv, spv = evaluate_coulomb_expansion(expansion, e_cm_pair)
         p_by_pair[p_idx] = RT.(pv)
@@ -140,13 +140,13 @@ function _forward_energy_state(
     n_tr = length(spec.transitions)
     t_vals = Vector{CT}(undef, n_tr)
     @inbounds for (k, tr) in enumerate(spec.transitions)
-        delta = tr.is_elastic ? one(CT) : zero(CT)
-        om_in = coulomb_relative_phase(eta_by_pair[tr.pair_index_in], tr.ell_in)
-        om_out = coulomb_relative_phase(eta_by_pair[tr.pair_index_out], tr.ell_out)
-        t_vals[k] = exp(im * (om_in + om_out)) * (delta - u_flat[k])
+        δ = tr.is_elastic ? one(CT) : zero(CT)
+        om_in = coulomb_relative_phase(η_by_pair[tr.pair_index_in], tr.ell_in)
+        om_out = coulomb_relative_phase(η_by_pair[tr.pair_index_out], tr.ell_out)
+        t_vals[k] = exp(im * (om_in + om_out)) * (δ - u_flat[k])
     end
 
-    return _EnergyState{CT, RT}(t_vals, k_by_pair[1], eta_by_pair[1])
+    return _EnergyState{CT, RT}(t_vals, k_by_pair[1], η_by_pair[1])
 end
 
 struct _AngularTables
@@ -205,18 +205,18 @@ end
 function _window_tables(
         spec::ProblemSpec, theta_deg::Float64, half_width_deg::Float64, exit_pair_index::Int
     )
-    theta = deg2rad(theta_deg)
+    θ = deg2rad(theta_deg)
     hw = deg2rad(half_width_deg)
     nodes, weights = gauss_legendre(fld(spec.max_l_rank, 2) + 1)
-    cos_t = cos(theta) * cos(hw)
-    sin_t = sin(theta) * sin(hw)
+    cos_t = cos(θ) * cos(hw)
+    sin_t = sin(θ) * sin(hw)
     xs = Float64[cos_t + sin_t * u for u in nodes]
     mean_leg = vec(_legendre_table(spec.max_l_rank, xs) * (weights ./ 2.0))
-    lower = 0.5 * (theta - hw)
+    lower = 0.5 * (θ - hw)
     return _WindowTables(
         _nuclear_matrix(spec, mean_leg, exit_pair_index),
         2.0 * log(sin(lower)),
-        2.0 * log1p(2.0 * cos(0.5 * theta) * sin(0.5 * hw) / sin(lower)),
+        2.0 * log1p(2.0 * cos(0.5 * θ) * sin(0.5 * hw) / sin(lower)),
     )
 end
 
@@ -268,7 +268,7 @@ function _cross_section_form(
         t_vals::AbstractVector{CT},
         t_tilde::AbstractVector{CT},
         k_in::RK,
-        eta_in::RK,
+        η_in::RK,
         exit_pair_index::Int = 1;
         nuc_idx::AbstractVector{Int} = _nuclear_transitions(spec, exit_pair_index),
         inter_coeffs::Union{Nothing, Matrix{Float64}} = nothing,
@@ -290,13 +290,13 @@ function _cross_section_form(
 
     if exit_pair_index == 1 && spec.pairs[1].charge_product != 0
         if tables isa _WindowTables
-            amplitude = eta_in / sqrt(4.0 * pi)
+            amplitude = η_in / sqrt(4.0 * pi)
             rutherford = amplitude * amplitude * exp(-2.0 * tables.log_s_low - tables.log_ratio)
             coeffs = inter_coeffs === nothing ? _interference_power_coefficients(spec) : inter_coeffs
             n_tr, n_pw = size(coeffs)
             powers = Float64[Float64(k - 1) for k in 1:n_pw]
-            moms_fc = _window_moments(tables, [CT(p) - im * eta_in for p in powers])
-            moms_ft = _window_moments(tables, [CT(p) + im * eta_in for p in powers])
+            moms_fc = _window_moments(tables, [CT(p) - im * η_in for p in powers])
+            moms_ft = _window_moments(tables, [CT(p) + im * η_in for p in powers])
 
             acc_fc = zero(CT)
             acc_ft = zero(CT)
@@ -316,8 +316,8 @@ function _cross_section_form(
             total = total + rutherford - interference
         else
             sin_h = tables.sin_half
-            amp_mag = eta_in / (sqrt(4.0 * pi) * sin_h * sin_h)
-            phase_arg = 2.0 * eta_in * log(sin_h)
+            amp_mag = η_in / (sqrt(4.0 * pi) * sin_h * sin_h)
+            phase_arg = 2.0 * η_in * log(sin_h)
             fc = amp_mag * exp(-im * phase_arg)
             fc_tilde = amp_mag * exp(im * phase_arg)
 
@@ -450,12 +450,12 @@ function forward_unfolded_batch(
     return out
 end
 
-function _broadcast_fold_inputs(energies_in, theta_in, half_width_in)
+function _broadcast_fold_inputs(energies_in, θ_in, half_width_in)
     to_arr(x) = x isa Real ? fill(x) : x
     e_a = to_arr(energies_in)
-    t_a = to_arr(theta_in)
+    t_a = to_arr(θ_in)
     h_a = half_width_in === nothing ? fill(0.0) : (
-            length(half_width_in) == 1 && !(energies_in isa AbstractArray || theta_in isa AbstractArray) ?
+            length(half_width_in) == 1 && !(energies_in isa AbstractArray || θ_in isa AbstractArray) ?
             fill(half_width_in[1]) :
             (length(half_width_in) == 1 ? fill(half_width_in[1]) : half_width_in)
         )

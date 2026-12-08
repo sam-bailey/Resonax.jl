@@ -51,7 +51,7 @@ function _chebval_scalar(x::T, coeffs::AbstractVector{Float64}) where {T <: Numb
 end
 
 function _chebval(x::AbstractVector{T}, coeffs::AbstractVector{Float64}) where {T <: Number}
-    return [_chebval_scalar(xi, coeffs) for xi in x]
+    return [_chebval_scalar(ξ, coeffs) for ξ in x]
 end
 
 function _chebval(x::AbstractVector{T}, coeffs::AbstractMatrix{Float64}) where {T <: Number}
@@ -99,16 +99,16 @@ function _arb_ok(vals, target_bits::Int)
 end
 
 """
-    coulomb_functions_complex(z, eta, l; target_bits=64, max_prec=16384) -> (F, G, Fp, Gp)
+    coulomb_functions_complex(z, η, l; target_bits=64, max_prec=16384) -> (F, G, Fp, Gp)
 
 Compute complex Coulomb wave functions `(F_l, G_l)` and radial derivatives
 `(F_l', G_l')` using adaptive-precision Arb ball arithmetic.
 """
 function coulomb_functions_complex(
-        z::Complex, eta::Complex, l::Complex; target_bits::Int = 64, max_prec::Int = 16384
+        z::Complex, η::Complex, l::Complex; target_bits::Int = 64, max_prec::Int = 16384
     )
     z_c = ComplexF64(z)
-    eta_c = ComplexF64(eta)
+    η_c = ComplexF64(η)
     l_c = ComplexF64(l)
 
     prec = 128
@@ -123,7 +123,7 @@ function coulomb_functions_complex(
             Hp,
             Hn,
             Acb(l_c; prec = prec),
-            Acb(eta_c; prec = prec),
+            Acb(η_c; prec = prec),
             Acb(z_c; prec = prec),
             2,
             prec,
@@ -134,15 +134,15 @@ function coulomb_functions_complex(
         end
         prec *= 2
     end
-    throw(DomainError((z_c, eta_c, l_c), "Arblib coulomb failed to converge within $(max_prec) bits"))
+    throw(DomainError((z_c, η_c, l_c), "Arblib coulomb failed to converge within $(max_prec) bits"))
 end
 
-function coulomb_functions_complex(z::Number, eta::Number, l::Number; kwargs...)
-    return coulomb_functions_complex(ComplexF64(z), ComplexF64(eta), ComplexF64(l); kwargs...)
+function coulomb_functions_complex(z::Number, η::Number, l::Number; kwargs...)
+    return coulomb_functions_complex(ComplexF64(z), ComplexF64(η), ComplexF64(l); kwargs...)
 end
 
 function _coulomb_single_real(
-        rho::Float64, eta::Float64, ell::Float64; target_bits::Int = 64, max_prec::Int = 16384
+        ρ::Float64, η::Float64, ell::Float64; target_bits::Int = 64, max_prec::Int = 16384
     )
     prec = 128
     while prec <= max_prec
@@ -152,8 +152,8 @@ function _coulomb_single_real(
             F,
             G,
             Arb(ell; prec = prec),
-            Arb(eta; prec = prec),
-            Arb(rho; prec = prec),
+            Arb(η; prec = prec),
+            Arb(ρ; prec = prec),
             2,
             prec,
         )
@@ -163,28 +163,28 @@ function _coulomb_single_real(
         end
         prec *= 2
     end
-    throw(DomainError((rho, eta, ell), "Arblib coulomb failed to converge within $(max_prec) bits"))
+    throw(DomainError((ρ, η, ell), "Arblib coulomb failed to converge within $(max_prec) bits"))
 end
 
 """
-    coulomb_functions(rho, eta, ell_min=0.0, n_ell=1) -> (fc, gc, fcp, gcp)
+    coulomb_functions(ρ, η, ell_min=0.0, n_ell=1) -> (fc, gc, fcp, gcp)
 
 Evaluate regular and irregular open-channel Coulomb functions `(F, G, F', G')`
 for `n_ell` consecutive partial waves starting at `ell_min`.
 """
 function coulomb_functions(
-        rho::Real,
-        eta::Real,
+        ρ::Real,
+        η::Real,
         ell_min::Real = 0.0,
         n_ell::Integer = 1;
         target_bits::Int = 64,
         max_prec::Int = 16384,
     )
-    r = Float64(rho)
-    et = Float64(eta)
+    r = Float64(ρ)
+    et = Float64(η)
     l0 = Float64(ell_min)
     nl = Int(n_ell)
-    r > 0.0 || throw(ArgumentError("rho must be strictly positive"))
+    r > 0.0 || throw(ArgumentError("ρ must be strictly positive"))
     nl >= 1 || throw(ArgumentError("n_ell must be positive"))
 
     fc = Vector{Float64}(undef, nl)
@@ -204,17 +204,17 @@ function coulomb_functions(
 end
 
 """
-    whittaker_w_and_derivatives(z, kappa, mu; target_bits=64, max_prec=4096) -> (W, W', W'')
+    whittaker_w_and_derivatives(z, κ, μ; target_bits=64, max_prec=4096) -> (W, W', W'')
 
-Evaluate the real Whittaker function `W_{kappa, mu}(z)` and its first two
+Evaluate the real Whittaker function `W_{κ, μ}(z)` and its first two
 derivatives for positive `z` using adaptive-precision Arb arithmetic.
 """
 function whittaker_w_and_derivatives(
-        z::Real, kappa::Real, mu::Real; target_bits::Int = 64, max_prec::Int = 4096
+        z::Real, κ::Real, μ::Real; target_bits::Int = 64, max_prec::Int = 4096
     )
     zv = Float64(z)
-    kv = Float64(kappa)
-    mv = Float64(mu)
+    kv = Float64(κ)
+    mv = Float64(μ)
     zv > 0.0 || throw(ArgumentError("z must be strictly positive"))
 
     prec = 128
@@ -251,25 +251,25 @@ function whittaker_w_and_derivatives(
 end
 
 """
-    closed_channel_shift_function(kappa_rho, eta, ell) -> Float64
+    closed_channel_shift_function(κ_ρ, η, ell) -> Float64
 
-Evaluate the closed-channel shift function `S_ell = kappa_rho * W'(kappa_rho) / W(kappa_rho)`
-for positive `kappa_rho` and non-negative repulsive Sommerfeld parameter `eta`.
+Evaluate the closed-channel shift function `S_ell = κ_ρ * W'(κ_ρ) / W(κ_ρ)`
+for positive `κ_ρ` and non-negative repulsive Sommerfeld parameter `η`.
 """
 function closed_channel_shift_function(
-        kappa_rho::Real, eta::Real, ell::Integer; target_bits::Int = 64, max_prec::Int = 4096
+        κ_ρ::Real, η::Real, ell::Integer; target_bits::Int = 64, max_prec::Int = 4096
     )
-    kr = Float64(kappa_rho)
-    et = Float64(eta)
+    kr = Float64(κ_ρ)
+    et = Float64(η)
     l = _validate_ell(ell)
-    kr > 0.0 || throw(ArgumentError("kappa_rho must be strictly positive"))
-    et >= 0.0 || throw(ArgumentError("eta must be non-negative (repulsive Coulomb only)"))
+    kr > 0.0 || throw(ArgumentError("κ_ρ must be strictly positive"))
+    et >= 0.0 || throw(ArgumentError("η must be non-negative (repulsive Coulomb only)"))
 
     prec = 128
     while prec <= max_prec
         ka = Arb(kr; prec = prec)
-        eta_a = Arb(et; prec = prec)
-        a = Arb(l + 1; prec = prec) + eta_a
+        η_a = Arb(et; prec = prec)
+        a = Arb(l + 1; prec = prec) + η_a
         b = Arb(2 * l + 2; prec = prec)
         two_kr = 2 * ka
 
@@ -301,17 +301,17 @@ function neutral_coulomb_l(
     )
     own = z - threshold_mev
     if real(own) >= 0.0
-        rho = sqrt(2.0 * reduced_mass_mev * own) * radius_fm / HBAR_C_MEV_FM
-        l_val = im * rho
+        ρ = sqrt(2.0 * reduced_mass_mev * own) * radius_fm / HBAR_C_MEV_FM
+        l_val = im * ρ
         for j in 1:ell
-            l_val = (rho * rho) / (j - l_val) - j
+            l_val = (ρ * ρ) / (j - l_val) - j
         end
         return ComplexF64(l_val)
     else
-        rho_c = sqrt(2.0 * reduced_mass_mev * (-own)) * radius_fm / HBAR_C_MEV_FM
-        s_val = -rho_c
+        ρ_c = sqrt(2.0 * reduced_mass_mev * (-own)) * radius_fm / HBAR_C_MEV_FM
+        s_val = -ρ_c
         for j in 1:ell
-            s_val = -(rho_c * rho_c) / (j - s_val) - j
+            s_val = -(ρ_c * ρ_c) / (j - s_val) - j
         end
         return ComplexF64(s_val)
     end
@@ -340,31 +340,31 @@ struct CoulombGrid
 end
 
 """
-    generate_coulomb_grid(rho, eta; ell_min=0, n_ell=1) -> CoulombGrid
+    generate_coulomb_grid(ρ, η; ell_min=0, n_ell=1) -> CoulombGrid
 
 Tabulate `P_ell`, `S_ell`, and `cos/sin phi_ell` on the Cartesian product of
-`rho` and `eta` for `n_ell` consecutive partial waves starting at `ell_min`.
+`ρ` and `η` for `n_ell` consecutive partial waves starting at `ell_min`.
 """
 function generate_coulomb_grid(
-        rho::AbstractVector{<:Real},
-        eta::AbstractVector{<:Real};
+        ρ::AbstractVector{<:Real},
+        η::AbstractVector{<:Real};
         ell_min::Integer = 0,
         n_ell::Integer = 1,
     )
-    rho_v = Float64.(collect(rho))
-    eta_v = Float64.(collect(eta))
+    ρ_v = Float64.(collect(ρ))
+    η_v = Float64.(collect(η))
     l0 = _validate_ell(ell_min)
     nl = Int(n_ell)
     nl >= 1 || throw(ArgumentError("n_ell must be positive"))
-    any(r -> r <= 0.0, rho_v) && throw(ArgumentError("rho must be strictly positive (open-channel branch)"))
+    any(r -> r <= 0.0, ρ_v) && throw(ArgumentError("ρ must be strictly positive (open-channel branch)"))
 
-    nr, ne = length(rho_v), length(eta_v)
+    nr, ne = length(ρ_v), length(η_v)
     fc = Array{Float64, 3}(undef, nr, ne, nl)
     gc = Array{Float64, 3}(undef, nr, ne, nl)
     fcp = Array{Float64, 3}(undef, nr, ne, nl)
     gcp = Array{Float64, 3}(undef, nr, ne, nl)
 
-    for (i, ri) in enumerate(rho_v), (j, ej) in enumerate(eta_v)
+    for (i, ri) in enumerate(ρ_v), (j, ej) in enumerate(η_v)
         f, g, fp, gp = coulomb_functions(ri, ej, l0, nl)
         fc[i, j, :] = f
         gc[i, j, :] = g
@@ -373,14 +373,14 @@ function generate_coulomb_grid(
     end
 
     denom = fc .^ 2 .+ gc .^ 2
-    rho_3d = reshape(rho_v, nr, 1, 1)
-    p = rho_3d ./ denom
-    s = rho_3d .* (fc .* fcp .+ gc .* gcp) ./ denom
+    ρ_3d = reshape(ρ_v, nr, 1, 1)
+    p = ρ_3d ./ denom
+    s = ρ_3d .* (fc .* fcp .+ gc .* gcp) ./ denom
     amp = sqrt.(denom)
     cos_phi = gc ./ amp
     sin_phi = fc ./ amp
 
-    return CoulombGrid(rho_v, eta_v, l0, fc, gc, fcp, gcp, p, s, cos_phi, sin_phi)
+    return CoulombGrid(ρ_v, η_v, l0, fc, gc, fcp, gcp, p, s, cos_phi, sin_phi)
 end
 
 # --- Piecewise Chebyshev expansions in signed root energy -------------------
@@ -431,7 +431,7 @@ function coulomb_values(
     energies = Float64.(collect(energies_mev))
     nl = Int(n_ell)
     zp = Int(charge_product)
-    mu = Float64(reduced_mass_mev)
+    μ = Float64(reduced_mass_mev)
     rad = Float64(radius_fm)
     values = zeros(Float64, length(energies), nl, _N_QUANTITIES)
     isempty(energies) && return values
@@ -441,21 +441,21 @@ function coulomb_values(
         throw(ArgumentError("all energies must be on one side of the threshold"))
     end
 
-    scale = FINE_STRUCTURE_CONSTANT * zp * mu
+    scale = FINE_STRUCTURE_CONSTANT * zp * μ
     for (i, energy) in enumerate(energies)
-        k = sqrt(2.0 * mu * abs(energy)) / HBAR_C_MEV_FM
-        eta = scale / (HBAR_C_MEV_FM * k)
-        rho = k * rad
+        k = sqrt(2.0 * μ * abs(energy)) / HBAR_C_MEV_FM
+        η = scale / (HBAR_C_MEV_FM * k)
+        ρ = k * rad
         if !is_open
             for ell in 0:(nl - 1)
-                values[i, ell + 1, 2] = closed_channel_shift_function(rho, eta, ell)
+                values[i, ell + 1, 2] = closed_channel_shift_function(ρ, η, ell)
             end
             continue
         end
-        f, g, fp, gp = coulomb_functions(rho, eta, 0.0, nl)
+        f, g, fp, gp = coulomb_functions(ρ, η, 0.0, nl)
         denom = f .^ 2 .+ g .^ 2
-        values[i, :, 1] = log.(rho ./ denom)
-        values[i, :, 2] = rho .* (f .* fp .+ g .* gp) ./ denom
+        values[i, :, 1] = log.(ρ ./ denom)
+        values[i, :, 2] = ρ .* (f .* fp .+ g .* gp) ./ denom
         values[i, :, 3] = atan.(f, g)
     end
     if !all(isfinite, values)
@@ -607,7 +607,7 @@ function build_coulomb_expansion(
         threshold_gap_mev::Real = DEFAULT_THRESHOLD_GAP_MEV,
     )
     zp = Int(charge_product)
-    mu = Float64(reduced_mass_mev)
+    μ = Float64(reduced_mass_mev)
     rad = Float64(radius_fm)
     lo, hi = Float64(energy_range_mev[1]), Float64(energy_range_mev[2])
     nl = Int(n_ell)
@@ -618,8 +618,8 @@ function build_coulomb_expansion(
     gap > 0.0 || throw(ArgumentError("threshold_gap_mev must be positive"))
     zp >= 0 || throw(ArgumentError("only repulsive Coulomb (charge_product >= 0) is supported"))
 
-    open_table(t) = coulomb_values(zp, mu, rad, t .^ 2, nl)
-    closed_table(t) = coulomb_values(zp, mu, rad, -(t .^ 2), nl)
+    open_table(t) = coulomb_values(zp, μ, rad, t .^ 2, nl)
+    closed_table(t) = coulomb_values(zp, μ, rad, -(t .^ 2), nl)
 
     closed = Tuple{Float64, Float64, Array{Float64, 3}}[]
     opened = Tuple{Float64, Float64, Array{Float64, 3}}[]
@@ -634,13 +634,13 @@ function build_coulomb_expansion(
         end
     end
 
-    eta_max = MAX_COULOMB_EXPONENT / (2.0 * pi)
-    coulomb_floor = mu * (FINE_STRUCTURE_CONSTANT * zp / eta_max)^2 / 2.0
+    η_max = MAX_COULOMB_EXPONENT / (2.0 * pi)
+    coulomb_floor = μ * (FINE_STRUCTURE_CONSTANT * zp / η_max)^2 / 2.0
     open_start = max(gap, coulomb_floor)
 
     bridge = Tuple{Float64, Float64, Array{Float64, 3}}[]
     if zp > 0 && lo < open_start && hi > -gap
-        b_coeffs = _charged_threshold_bridge(zp, mu, rad, gap, open_start, nl, tol)
+        b_coeffs = _charged_threshold_bridge(zp, μ, rad, gap, open_start, nl, tol)
         push!(bridge, (-sqrt(gap), sqrt(open_start), b_coeffs))
     end
 

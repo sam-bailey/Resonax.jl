@@ -96,15 +96,15 @@ function _evaluate_coulomb_point(cexp::CoulombExpansion, e::T) where {T <: Real}
     @inbounds for ell in 1:n_ell
         log_p = _chebval_scalar(x, view(cexp.coefficients, :, 1, ell, k))
         s_val = _chebval_scalar(x, view(cexp.coefficients, :, 2, ell, k))
-        phi_raw = _chebval_scalar(x, view(cexp.coefficients, :, 3, ell, k))
+        φ_raw = _chebval_scalar(x, view(cexp.coefficients, :, 3, ell, k))
         if open_flag == 0.0
             p[ell] = zero(FT)
             cphi[ell] = one(FT)
             sphi[ell] = zero(FT)
         else
             p[ell] = open_flag * exp(log_p)
-            cphi[ell] = cos(phi_raw)
-            sphi[ell] = sin(phi_raw)
+            cphi[ell] = cos(φ_raw)
+            sphi[ell] = sin(φ_raw)
         end
         s[ell] = s_val
     end
@@ -157,15 +157,15 @@ function evaluate_coulomb_shift_and_slope(cexp::CoulombExpansion, energy_mev::Re
 end
 
 """
-    coulomb_relative_phase(eta, ell::Integer) -> Number
+    coulomb_relative_phase(η, ell::Integer) -> Number
 
-Compute the relative Coulomb phase shift `omega_ell(eta) = sum_{s=1}^ell atan(eta / s)`.
+Compute the relative Coulomb phase shift `ω_ell(η) = sum_{s=1}^ell atan(η / s)`.
 """
-function coulomb_relative_phase(eta::T, ell::Integer) where {T <: Number}
+function coulomb_relative_phase(η::T, ell::Integer) where {T <: Number}
     l = _validate_ell(ell)
     FT = float(T)
     l == 0 && return zero(FT)
-    ef = FT(eta)
+    ef = FT(η)
     acc = zero(FT)
     for s in 1:l
         acc += atan(ef / s)
@@ -199,25 +199,25 @@ function neutral_pair_coulomb(
     pot_m = zeros(CT, n_ell)
 
     if is_open
-        rho = sqrt(2.0 * reduced_mass_mev * own) * radius_fm / HBAR_C_MEV_FM
-        nonzero = abs(_primal_float(rho)) > 1.0e-30
-        safe_rho = nonzero ? rho : one(CT)
+        ρ = sqrt(2.0 * reduced_mass_mev * own) * radius_fm / HBAR_C_MEV_FM
+        nonzero = abs(_primal_float(ρ)) > 1.0e-30
+        safe_rho = nonzero ? ρ : one(CT)
 
         lp = Vector{CT}(undef, n_ell)
         lm = Vector{CT}(undef, n_ell)
         hp = Vector{CT}(undef, n_ell)
         hm = Vector{CT}(undef, n_ell)
-        lp[1] = im * rho
-        lm[1] = -im * rho
-        hp[1] = exp(im * rho)
-        hm[1] = exp(-im * rho)
+        lp[1] = im * ρ
+        lm[1] = -im * ρ
+        hp[1] = exp(im * ρ)
+        hm[1] = exp(-im * ρ)
         @inbounds for j in 1:(n_ell - 1)
             lp_prev = lp[j]
             lm_prev = lm[j]
             hp[j + 1] = ((j - lp_prev) / safe_rho) * hp[j]
             hm[j + 1] = ((j - lm_prev) / safe_rho) * hm[j]
-            lp[j + 1] = (rho * rho) / (j - lp_prev) - j
-            lm[j + 1] = (rho * rho) / (j - lm_prev) - j
+            lp[j + 1] = (ρ * ρ) / (j - lp_prev) - j
+            lm[j + 1] = (ρ * ρ) / (j - lm_prev) - j
         end
 
         sqrt_rho = sqrt(safe_rho)
@@ -232,10 +232,10 @@ function neutral_pair_coulomb(
             end
         end
     else
-        rho_c = sqrt(2.0 * reduced_mass_mev * (-own)) * radius_fm / HBAR_C_MEV_FM
-        s[1] = -rho_c
+        ρ_c = sqrt(2.0 * reduced_mass_mev * (-own)) * radius_fm / HBAR_C_MEV_FM
+        s[1] = -ρ_c
         @inbounds for j in 1:(n_ell - 1)
-            s[j + 1] = -(rho_c * rho_c) / (j - s[j]) - j
+            s[j + 1] = -(ρ_c * ρ_c) / (j - s[j]) - j
         end
     end
 

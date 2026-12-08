@@ -125,8 +125,8 @@ end
         dup_spec, dup_p0 = compile_reaction(dup_rx; energy_range_mev = (4.8, 6.2))
         dup_sms, dup_sma = build_background_smoothness(dup_rx, dup_spec, (4.8, 6.2))
 
-        function eval_dup(theta)
-            s0 = SectorParams(dup_p0.sectors[1].energies_mev, dup_p0.sectors[1].gammas, theta[1:3], theta[4:5], false)
+        function eval_dup(θ)
+            s0 = SectorParams(dup_p0.sectors[1].energies_mev, dup_p0.sectors[1].gammas, θ[1:3], θ[4:5], false)
             p = Params([s0])
             return background_smoothness_penalty(dup_spec, p, dup_sms, dup_sma, weight)[1]
         end
@@ -136,7 +136,7 @@ end
         grad_dup(x) = ForwardDiff.gradient(eval_dup, x)
         function hvp_dup(x, v)
             t = ForwardDiff.Dual{Nothing}(0.0, 1.0)
-            g = ForwardDiff.gradient(theta -> eval_dup(theta), x .+ t .* v)
+            g = ForwardDiff.gradient(θ -> eval_dup(θ), x .+ t .* v)
             return [ForwardDiff.partials(gi, 1) for gi in g]
         end
 

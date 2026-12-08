@@ -25,19 +25,19 @@ const LOADERS = Dict(
     "multi_pair_synthetic" => load_multi_pair_synthetic_reaction,
 )
 
-function fg_gsl(rho, eta, ell)
+function fg_gsl(ρ, η, ell)
     f, fp, g, gp = (Ref(GSL.gsl_sf_result(0.0, 0.0)) for _ in 1:4)
     exp_f, exp_g = Ref(0.0), Ref(0.0)
-    GSL.C.sf_coulomb_wave_FG_e(eta, rho, Float64(ell), 0, f, fp, g, gp, exp_f, exp_g)
+    GSL.C.sf_coulomb_wave_FG_e(η, ρ, Float64(ell), 0, f, fp, g, gp, exp_f, exp_g)
     a, b = exp(exp_f[]), exp(exp_g[])
     return f[].val * a, g[].val * b, fp[].val * a, gp[].val * b
 end
 
-fg_resonax(rho, eta, ell) = Tuple(x[1] for x in coulomb_functions(rho, eta, Float64(ell), 1))
+fg_resonax(ρ, η, ell) = Tuple(x[1] for x in coulomb_functions(ρ, η, Float64(ell), 1))
 
-function p_s_phi((f, g, fp, gp), rho)
+function p_s_phi((f, g, fp, gp), ρ)
     d = f^2 + g^2
-    return rho / d, rho * (f * fp + g * gp) / d, atan(f, g)
+    return ρ / d, ρ * (f * fp + g * gp) / d, atan(f, g)
 end
 
 "Max of |dP/P|, |dS| and |dphi| between GSL and Resonax over the open channels at entrance energy `e`."
@@ -48,9 +48,9 @@ function gsl_deviation(rxn::Reaction, e::Float64)
         e_ch > 0 || continue
         radius = Resonax.effective_channel_radius(ch.pair, rxn)
         c = open_channel_coordinates(Resonax._channel_frame_spec(ch.pair), [e_ch], [radius])
-        rho, eta = c.rho[1, 1], c.eta[1]
-        pg = p_s_phi(fg_gsl(rho, eta, ch.ell), rho)
-        pr = p_s_phi(fg_resonax(rho, eta, ch.ell), rho)
+        ρ, η = c.rho[1, 1], c.eta[1]
+        pg = p_s_phi(fg_gsl(ρ, η, ch.ell), ρ)
+        pr = p_s_phi(fg_resonax(ρ, η, ch.ell), ρ)
         dev = max(dev, abs(pg[1] / pr[1] - 1), abs(pg[2] - pr[2]), abs(pg[3] - pr[3]))
     end
     return dev

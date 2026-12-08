@@ -64,17 +64,17 @@ function _eval_coulomb_single(fold::AnalyticFold, energy::ComplexF64, ref_real::
             for l in 1:n_ell
                 log_p = _chebval_scalar(x, view(fold.coulomb_coefficients, :, 1, l, p))
                 sh = _chebval_scalar(x, view(fold.coulomb_coefficients, :, 2, l, p))
-                phi = _chebval_scalar(x, view(fold.coulomb_coefficients, :, 3, l, p))
+                φ = _chebval_scalar(x, view(fold.coulomb_coefficients, :, 3, l, p))
                 om = _chebval_scalar(x, view(fold.coulomb_coefficients, :, 4, l, p))
                 shift[p, l] = sh
                 if is_open > 0.0
                     pv = exp(log_p)
                     rp = exp(0.5 * log_p)
                     p_val[p, l] = pv
-                    amp[p, l] = rp * exp(im * (om - phi))
-                    pot[p, l] = exp(2.0im * om) * (1.0 - exp(-2.0im * phi))
-                    amp_m[p, l] = conj(rp) * exp(im * (conj(om) - conj(phi)))
-                    pot_m[p, l] = exp(2.0im * conj(om)) * (1.0 - exp(-2.0im * conj(phi)))
+                    amp[p, l] = rp * exp(im * (om - φ))
+                    pot[p, l] = exp(2.0im * om) * (1.0 - exp(-2.0im * φ))
+                    amp_m[p, l] = conj(rp) * exp(im * (conj(om) - conj(φ)))
+                    pot_m[p, l] = exp(2.0im * conj(om)) * (1.0 - exp(-2.0im * conj(φ)))
                 else
                     p_val[p, l] = 0.0 + 0.0im
                     amp[p, l] = 0.0 + 0.0im
@@ -131,7 +131,7 @@ function _eval_coulomb_single(fold::AnalyticFold, energy::ComplexF64, ref_real::
         for l in 1:n_ell
             log_p_raw = _chebval_scalar(x, view(pw.piece_coefficients, :, 1, l, j, p))
             sh = _chebval_scalar(x, view(pw.piece_coefficients, :, 2, l, j, p))
-            phi = _chebval_scalar(x, view(pw.piece_coefficients, :, 3, l, j, p))
+            φ = _chebval_scalar(x, view(pw.piece_coefficients, :, 3, l, j, p))
             om = _chebval_scalar(x, view(pw.piece_coefficients, :, 4, l, j, p))
             shift[p, l] = sh
             if active
@@ -139,10 +139,10 @@ function _eval_coulomb_single(fold::AnalyticFold, energy::ComplexF64, ref_real::
                 pv = exp(log_p)
                 rp = exp(0.5 * log_p)
                 p_val[p, l] = pv
-                amp[p, l] = rp * exp(im * (om - phi))
-                pot[p, l] = exp(2.0im * om) * (1.0 - exp(-2.0im * phi))
-                amp_m[p, l] = conj(rp) * exp(im * (conj(om) - conj(phi)))
-                pot_m[p, l] = exp(2.0im * conj(om)) * (1.0 - exp(-2.0im * conj(phi)))
+                amp[p, l] = rp * exp(im * (om - φ))
+                pot[p, l] = exp(2.0im * om) * (1.0 - exp(-2.0im * φ))
+                amp_m[p, l] = conj(rp) * exp(im * (conj(om) - conj(φ)))
+                pot_m[p, l] = exp(2.0im * conj(om)) * (1.0 - exp(-2.0im * conj(φ)))
             else
                 p_val[p, l] = 0.0 + 0.0im
                 amp[p, l] = 0.0 + 0.0im
@@ -173,18 +173,18 @@ function _neutral_pair_shift_p_and_slope(
     dp = zeros(ComplexF64, n_ell)
 
     if is_open
-        rho = sqrt(2.0 * reduced_mass_mev * own) * radius_fm / HBAR_C_MEV_FM
-        drho = abs(rho) > 1.0e-30 ? (0.5 * c_m / rho) * dz : 0.0 + 0.0im
+        ρ = sqrt(2.0 * reduced_mass_mev * own) * radius_fm / HBAR_C_MEV_FM
+        drho = abs(ρ) > 1.0e-30 ? (0.5 * c_m / ρ) * dz : 0.0 + 0.0im
         lp = Vector{ComplexF64}(undef, n_ell)
         lm = Vector{ComplexF64}(undef, n_ell)
         dlp = Vector{ComplexF64}(undef, n_ell)
         dlm = Vector{ComplexF64}(undef, n_ell)
-        lp[1] = im * rho
-        lm[1] = -im * rho
+        lp[1] = im * ρ
+        lm[1] = -im * ρ
         dlp[1] = im * drho
         dlm[1] = -im * drho
-        num = rho * rho
-        dnum = 2.0 * rho * drho
+        num = ρ * ρ
+        dnum = 2.0 * ρ * drho
         @inbounds for j in 1:(n_ell - 1)
             den_p = j - lp[j]
             den_m = j - lm[j]
@@ -200,12 +200,12 @@ function _neutral_pair_shift_p_and_slope(
             dp[k] = -0.5im * (dlp[k] - dlm[k])
         end
     else
-        rho_c = sqrt(2.0 * reduced_mass_mev * (-own)) * radius_fm / HBAR_C_MEV_FM
-        drho_c = abs(rho_c) > 1.0e-30 ? (-0.5 * c_m / rho_c) * dz : 0.0 + 0.0im
-        s[1] = -rho_c
+        ρ_c = sqrt(2.0 * reduced_mass_mev * (-own)) * radius_fm / HBAR_C_MEV_FM
+        drho_c = abs(ρ_c) > 1.0e-30 ? (-0.5 * c_m / ρ_c) * dz : 0.0 + 0.0im
+        s[1] = -ρ_c
         ds[1] = -drho_c
-        num = -(rho_c * rho_c)
-        dnum = -2.0 * rho_c * drho_c
+        num = -(ρ_c * ρ_c)
+        dnum = -2.0 * ρ_c * drho_c
         @inbounds for j in 1:(n_ell - 1)
             den = j - s[j]
             s[j + 1] = num / den - j
@@ -219,8 +219,8 @@ function _clipped_shift_p_and_slope(fold::AnalyticFold, z::ComplexF64)
     c_lo, c_hi = fold.coulomb_window_mev[1], fold.coulomb_window_mev[2]
     w_lo, w_hi = fold.window_mev[1], fold.window_mev[2]
     half = 0.5 * (w_hi - w_lo)
-    rho = fold.pole_ellipse
-    ellipse_imag = 0.5 * (rho - 1.0 / rho) * half
+    ρ = fold.pole_ellipse
+    ellipse_imag = 0.5 * (ρ - 1.0 / ρ) * half
     depth = min(0.5 * (c_hi - c_lo), max(1.2 * ellipse_imag, 0.1 * half))
 
     re_z = real(z)
@@ -466,7 +466,7 @@ function _build_broadened_state(
     RT = float(T)
     shifted_energies = Vector{Vector{Complex{RT}}}(undef, n_sec)
     brune_states = Vector{Union{Nothing, BruneSectorState}}(undef, n_sec)
-    delta_m = Vector{Union{Nothing, Matrix{Float64}}}(undef, n_sec)
+    δ_m = Vector{Union{Nothing, Matrix{Float64}}}(undef, n_sec)
 
     for s_idx in 1:n_sec
         sector_spec = spec.sectors[s_idx]
@@ -480,13 +480,13 @@ function _build_broadened_state(
             if has_broad && !isempty(h)
                 na = n_mats_by_sec[s_idx]::Matrix{Float64} * eigvecs_by_sec[s_idx]::Matrix{Float64}
                 dm = na * (h .* transpose(na))
-                delta_m[s_idx] = 0.5 .* (dm .+ transpose(dm))
+                δ_m[s_idx] = 0.5 .* (dm .+ transpose(dm))
             else
-                delta_m[s_idx] = nothing
+                δ_m[s_idx] = nothing
             end
         else
             brune_states[s_idx] = nothing
-            delta_m[s_idx] = nothing
+            δ_m[s_idx] = nothing
             n_lvl = length(sector.energies_mev)
             ev = Vector{Complex{RT}}(undef, n_lvl)
             @inbounds for j in 1:n_lvl
@@ -496,7 +496,7 @@ function _build_broadened_state(
         end
     end
 
-    return _BroadenedState{RT}(formal_primal, half_widths, shifted_energies, brune_states, delta_m)
+    return _BroadenedState{RT}(formal_primal, half_widths, shifted_energies, brune_states, δ_m)
 end
 
 function _t_matrix_from_coulomb(
@@ -600,9 +600,9 @@ function _cross_section_complex(
         exit_pair_index::Int,
     ) where {T <: Number}
     entrance = spec.pairs[1]
-    theta = fold.theta_deg
+    θ = fold.theta_deg
     half_width = fold.half_width_deg
-    n_theta = length(theta)
+    n_theta = length(θ)
     inter_coeffs = _interference_power_coefficients(spec)
 
     ep_slices = isempty(fold.exit_pairs) ?
@@ -615,9 +615,9 @@ function _cross_section_complex(
         tbls = Any[]
         for k in sl
             if fold.windowed
-                push!(tbls, _window_tables(spec, theta[k], half_width[k], ep))
+                push!(tbls, _window_tables(spec, θ[k], half_width[k], ep))
             else
-                push!(tbls, _angular_tables(spec, theta[k], ep))
+                push!(tbls, _angular_tables(spec, θ[k], ep))
             end
         end
         push!(table_groups, (ep, tbls, nuc_idx))
@@ -630,7 +630,7 @@ function _cross_section_complex(
     for (ei, (ez, ref_r)) in enumerate(zip(energies, ref_reals))
         t_vals, t_tilde = _t_matrix_and_conjugate(spec, params, bstate, fold, ez, ref_r)
         k_in = sqrt(2.0 * entrance.reduced_mass_mev * ez) / HBAR_C_MEV_FM
-        eta_in = entrance.charge_product == 0 ? 0.0 + 0.0im :
+        η_in = entrance.charge_product == 0 ? 0.0 + 0.0im :
             (FINE_STRUCTURE_CONSTANT * entrance.charge_product * entrance.reduced_mass_mev / (HBAR_C_MEV_FM * k_in))
 
         col = 0
@@ -638,7 +638,7 @@ function _cross_section_complex(
             for tbl in tbls
                 col += 1
                 out[ei, col] = _cross_section_form(
-                    spec, tbl, t_vals, t_tilde, k_in, eta_in, ep;
+                    spec, tbl, t_vals, t_tilde, k_in, η_in, ep;
                     nuc_idx = nuc_idx, inter_coeffs = inter_coeffs,
                 )
             end
@@ -749,7 +749,7 @@ function _brune_pole_seeds(
         fin_end[r] = finite && isfinite(hw)
     end
 
-    rho = fold.pole_ellipse
+    ρ = fold.pole_ellipse
     valid_rank = Vector{Bool}(undef, n_lvl)
     seeds_rank = Vector{ComplexF64}(undef, n_lvl)
     for r in 1:n_lvl
@@ -760,7 +760,7 @@ function _brune_pole_seeds(
         denom = max((g_lo_k[r] - g_hi_k[r]) / max(hi_k[r] - lo_k[r], 1.0e-12), 1.0)
         obs_hw = half_w[r] / denom
         x_scaled = clamp((2.0 * e_brune[r] - w_lo - w_hi) / (w_hi - w_lo), -0.99, 0.99)
-        ellipse_y = 0.5 * (rho - 1.0 / rho) * half * sqrt(1.0 - x_scaled^2)
+        ellipse_y = 0.5 * (ρ - 1.0 / ρ) * half * sqrt(1.0 - x_scaled^2)
         max_im = max(0.4 * ellipse_y, 1.0e-4)
         im_r = clamp(obs_hw, 1.0e-6, max_im) + 1.0e-9 * r
         seeds_rank[r] = ComplexF64(e_brune[r], -im_r)
@@ -783,7 +783,7 @@ function _sector_initial_poles(
     n_ch = length(sector_spec.ells)
     lo, hi = fold.window_mev[1], fold.window_mev[2]
     mid, half = 0.5 * (lo + hi), 0.5 * (hi - lo)
-    rho = fold.pole_ellipse
+    ρ = fold.pole_ellipse
 
     function eff_l_at(z::ComplexF64)
         sh, pv, _, _ = _clipped_shift_p_and_slope(fold, z)
@@ -805,8 +805,8 @@ function _sector_initial_poles(
         ds = transpose(g_j) * (leff * g_j)
         z0 = ej - ds - im * (1.0e-9 * j)
         diag_start[j] = z0
-        in_ellipse[j] = (_bernstein_complex(ComplexF64(_fold_scaled(lo, hi, ej))) < rho) &&
-            (_bernstein_complex(ComplexF64(_fold_scaled(lo, hi, z0))) < rho)
+        in_ellipse[j] = (_bernstein_complex(ComplexF64(_fold_scaled(lo, hi, ej))) < ρ) &&
+            (_bernstein_complex(ComplexF64(_fold_scaled(lo, hi, z0))) < ρ)
     end
 
     c_lo, c_hi = fold.coulomb_window_mev[1], fold.coulomb_window_mev[2]
@@ -822,7 +822,7 @@ function _sector_initial_poles(
         end
     end
 
-    reach = 0.5 * (rho + 1.0 / rho) * half
+    reach = 0.5 * (ρ + 1.0 / ρ) * half
     keep_diag = Vector{Bool}(undef, n_lvl)
     @inbounds for j in 1:n_lvl
         outside_gap = max(abs(energies_broad[j] - mid) - reach, 0.0)
@@ -940,9 +940,9 @@ end
 
 function _subtracted_poles(fold::AnalyticFold, poles::AbstractVector{ComplexF64})
     lo, hi = fold.window_mev[1], fold.window_mev[2]
-    rho = fold.pole_ellipse
+    ρ = fold.pole_ellipse
     return Bool[
-        (_bernstein_complex(ComplexF64(_fold_scaled(lo, hi, p))) < rho) &&
+        (_bernstein_complex(ComplexF64(_fold_scaled(lo, hi, p))) < ρ) &&
             (imag(p) < -0.25 * _WIDTH_FLOOR_MEV)
             for p in poles
     ]
@@ -1015,10 +1015,10 @@ function _kept_circles(fold::AnalyticFold, circles::_Circles)
     return _Circles(circles.centre[order], circles.radius[order], circles.weight[order])
 end
 
-function _fold_kernel(z::ComplexF64, energy::Float64, sigma::Float64)
-    if sigma > 0.0
-        arg = (energy - z) / (sqrt(2.0) * sigma)
-        return im * sqrt(0.5 * pi) / sigma * SpecialFunctions.erfcx(-im * arg)
+function _fold_kernel(z::ComplexF64, energy::Float64, σ::Float64)
+    if σ > 0.0
+        arg = (energy - z) / (sqrt(2.0) * σ)
+        return im * sqrt(0.5 * pi) / σ * SpecialFunctions.erfcx(-im * arg)
     end
     return inv(z - energy)
 end
@@ -1267,14 +1267,14 @@ function _winding_number(
     )
     lo, hi = fold.window_mev[1], fold.window_mev[2]
     mid, half = 0.5 * (lo + hi), 0.5 * (hi - lo)
-    rho = fold.pole_ellipse
-    a = 0.5 * (rho + 1.0 / rho) * half
-    b = 0.5 * (rho - 1.0 / rho) * half
+    ρ = fold.pole_ellipse
+    a = 0.5 * (ρ + 1.0 / ρ) * half
+    b = 0.5 * (ρ - 1.0 / ρ) * half
 
     if fold.piecewise_coulomb === nothing
         z = ComplexF64[
             let ang = 2.0 * pi * (j + 0.5) / n_points
-                x = 0.5 * (rho * cis(ang) + cis(-ang) / rho)
+                x = 0.5 * (ρ * cis(ang) + cis(-ang) / ρ)
                 ComplexF64(mid + half * x)
             end
                 for j in 0:(n_points - 1)
@@ -1420,8 +1420,8 @@ function fold_diagnostics(
     bstate = _build_broadened_state(spec, formal, fold)
 
     lo, hi = fold.window_mev[1], fold.window_mev[2]
-    rho = fold.pole_ellipse
-    near = Bool[_bernstein_complex(ComplexF64(_fold_scaled(lo, hi, p))) < rho for p in parts.poles]
+    ρ = fold.pole_ellipse
+    near = Bool[_bernstein_complex(ComplexF64(_fold_scaled(lo, hi, p))) < ρ for p in parts.poles]
     subtracted = Bool[w > 0.0 for w in parts.circles.weight]
 
     found_poles = ComplexF64[parts.poles[i] for i in eachindex(parts.poles) if near[i]]

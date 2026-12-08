@@ -140,9 +140,9 @@ function energy_convolution(sigma_mev::AbstractArray; n_points::Integer = 8)
     np = Int(n_points)
     np >= 1 || throw(ArgumentError("n_points must be positive"))
     nodes, weights = gauss_hermite_prob(np)
-    delta = s * transpose(nodes)
+    δ = s * transpose(nodes)
     w_mat = repeat(transpose(weights), length(s), 1)
-    return EnergyConvolution(delta, w_mat)
+    return EnergyConvolution(δ, w_mat)
 end
 
 """
@@ -192,8 +192,8 @@ function resolution_kernel_2d(
 
     sqrt_cov = _sqrt_cov_2x2(se, st, corr)
     uv = vcat(transpose(u), transpose(v))
-    delta = sqrt_cov * uv
-    return ResolutionKernel2D(vec(delta[1, :]), vec(delta[2, :]), w)
+    δ = sqrt_cov * uv
+    return ResolutionKernel2D(vec(δ[1, :]), vec(δ[2, :]), w)
 end
 
 function resolution_kernel_2d(
@@ -248,9 +248,9 @@ function resolution_kernel_2d(
     dt = Matrix{Float64}(undef, n_data, nq)
     w_mat = repeat(transpose(w_ref), n_data, 1)
     for idx in 1:n_data
-        delta = _sqrt_cov_2x2(se_arr[idx], st_arr[idx], c_arr[idx]) * uv
-        de[idx, :] = delta[1, :]
-        dt[idx, :] = delta[2, :]
+        δ = _sqrt_cov_2x2(se_arr[idx], st_arr[idx], c_arr[idx]) * uv
+        de[idx, :] = δ[1, :]
+        dt[idx, :] = δ[2, :]
     end
     return ResolutionKernel2D(de, dt, w_mat)
 end
@@ -297,29 +297,29 @@ function ttik_resolution(
     end
     bcast(v) = length(v) == 1 ? fill(v[1], n) : v
     e_cm = bcast(e_v)
-    theta_lab = bcast(th_v)
-    sigma_theta_lab = bcast(st_v)
+    θ_lab = bcast(th_v)
+    σ_θ_lab = bcast(st_v)
     rel = bcast(rel_v)
     extra = bcast(ext_v)
 
     any(x -> x < 0.0, e_cm) && throw(ArgumentError("e_cm_mev must be non-negative"))
-    any(x -> x < 0.0 || x >= 90.0, theta_lab) &&
+    any(x -> x < 0.0 || x >= 90.0, θ_lab) &&
         throw(ArgumentError("theta_lab_deg must be in [0, 90)"))
-    any(x -> x < 0.0, sigma_theta_lab) &&
+    any(x -> x < 0.0, σ_θ_lab) &&
         throw(ArgumentError("theta_lab_sigma_deg must be non-negative"))
     (any(x -> x < 0.0, rel) || any(x -> x < 0.0, extra)) &&
         throw(ArgumentError("energy sigma contributions must be non-negative"))
 
-    theta_lab_rad = deg2rad.(theta_lab)
-    sigma_theta_lab_rad = deg2rad.(sigma_theta_lab)
+    theta_lab_rad = deg2rad.(θ_lab)
+    sigma_theta_lab_rad = deg2rad.(σ_θ_lab)
 
     from_recoil = rel .* e_cm
     coupling = 2.0 .* e_cm .* tan.(theta_lab_rad)
     from_angle = coupling .* sigma_theta_lab_rad
-    sigma_energy = sqrt.(from_recoil .^ 2 .+ from_angle .^ 2 .+ extra .^ 2)
+    σ_energy = sqrt.(from_recoil .^ 2 .+ from_angle .^ 2 .+ extra .^ 2)
     sigma_theta_cm_deg = rad2deg.(2.0 .* sigma_theta_lab_rad)
 
-    corr = [se > 0.0 ? -fa / se : 0.0 for (se, fa) in zip(sigma_energy, from_angle)]
-    theta_cm = 180.0 .- 2.0 .* theta_lab
-    return TTIKResolution(sigma_energy, sigma_theta_cm_deg, corr, theta_cm)
+    corr = [se > 0.0 ? -fa / se : 0.0 for (se, fa) in zip(σ_energy, from_angle)]
+    θ_cm = 180.0 .- 2.0 .* θ_lab
+    return TTIKResolution(σ_energy, sigma_theta_cm_deg, corr, θ_cm)
 end

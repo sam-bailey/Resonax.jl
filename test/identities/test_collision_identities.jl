@@ -10,9 +10,9 @@ using Test
         p_all = [0.42, 0.31, 0.18]
         s_all = [0.12, -0.25, 0.08]
         b_all = [0.05, -0.1, 0.02]
-        phi = [0.35, -0.22, 0.48]
-        cphi = cos.(phi)
-        sphi = sin.(phi)
+        φ = [0.35, -0.22, 0.48]
+        cphi = cos.(φ)
+        sphi = sin.(φ)
 
         u = collision_matrix(energies, widths, p_all, s_all, b_all, 1.1; cos_phi = cphi, sin_phi = sphi)
         @test size(u) == (3, 3)
@@ -35,16 +35,16 @@ using Test
 
     @testset "Single-level Breit-Wigner limit" begin
         e0 = 1.25
-        gamma = [0.18, -0.11]
+        γ = [0.18, -0.11]
         p = [0.35, 0.22]
         b = [0.0, 0.0]
         s = [0.0, 0.0]
         E = 1.31
-        u = collision_matrix([e0], reshape(gamma, 2, 1), p, s, b, E)
-        gamma_c = 2.0 .* p .* (gamma .^ 2)
-        gamma_tot = sum(gamma_c)
-        denom = (e0 - E) - 0.5im * gamma_tot
-        @test isapprox(abs2(u[1, 2]), (gamma_c[1] * gamma_c[2]) / abs2(denom); rtol = 1.0e-14)
+        u = collision_matrix([e0], reshape(γ, 2, 1), p, s, b, E)
+        γ_c = 2.0 .* p .* (γ .^ 2)
+        γ_tot = sum(γ_c)
+        denom = (e0 - E) - 0.5im * γ_tot
+        @test isapprox(abs2(u[1, 2]), (γ_c[1] * γ_c[2]) / abs2(denom); rtol = 1.0e-14)
     end
 
     @testset "Rational Brune vs brune_to_formal parity under nested ForwardDiff" begin
@@ -85,9 +85,9 @@ using Test
         @test isapprox(resp_rational, resp_formal; rtol = 1.0e-13, atol = 1.0e-14)
 
         # Nested ForwardDiff.Dual{Dual{Float64}} HVP vs central finite difference.
-        function scalar_obs(theta)
-            T = eltype(theta)
-            sec_p = SectorParams{T}(theta[1:2], reshape(theta[3:6], 2, 2), T.(theta[7:9]), T.(theta[10:11]), true)
+        function scalar_obs(θ)
+            T = eltype(θ)
+            sec_p = SectorParams{T}(θ[1:2], reshape(θ[3:6], 2, 2), T.(θ[7:9]), T.(θ[10:11]), true)
             st_d = brune_sector_state(spec, sec_spec, sec_p)
             r_bg_d, _ = sector_background(sec_spec, sec_p, e_ex)
             res = brune_rmatrix_response(st_d.m_mat, st_d.n_mat, st_d.g_eff, l_minus_b, e_ex; r_bg = r_bg_d, decoupled = st_d.decoupled)

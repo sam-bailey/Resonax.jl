@@ -157,9 +157,9 @@ function resolution_from_dict(data::AbstractDict)
     )
 end
 
-function _broadcast_e_theta(energies_in, theta_in)
+function _broadcast_e_theta(energies_in, θ_in)
     e_vec = energies_in isa Real ? [Float64(energies_in)] : Float64.(collect(energies_in))
-    t_vec = theta_in isa Real ? [Float64(theta_in)] : Float64.(collect(theta_in))
+    t_vec = θ_in isa Real ? [Float64(θ_in)] : Float64.(collect(θ_in))
     if isempty(e_vec) || isempty(t_vec)
         throw(ArgumentError("energies_mev and theta_deg must give one non-empty 1-D shape"))
     end
@@ -243,7 +243,7 @@ function Dataset(
         energies_mev,
         theta_deg,
         values,
-        sigma,
+        σ,
         resolution = nothing,
         unit = :barn,
         exit_pair::Integer = 1,
@@ -253,7 +253,7 @@ function Dataset(
         energies_mev,
         theta_deg;
         values = values,
-        sigma = sigma,
+        sigma = σ,
         resolution = resolution,
         unit = unit,
         exit_pair = exit_pair,

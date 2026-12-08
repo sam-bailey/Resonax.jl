@@ -45,9 +45,9 @@ function _assemble_collision_from_response(
     end
     if cos_phi !== nothing && sin_phi !== nothing
         @inbounds for j in 1:n_ch, i in 1:n_ch
-            omega_i = cos_phi[i] - im * sin_phi[i]
-            omega_j = cos_phi[j] - im * sin_phi[j]
-            u[i, j] *= omega_i * omega_j
+            ω_i = cos_phi[i] - im * sin_phi[i]
+            ω_j = cos_phi[j] - im * sin_phi[j]
+            u[i, j] *= ω_i * ω_j
         end
     end
     return u

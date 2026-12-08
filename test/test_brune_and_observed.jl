@@ -20,7 +20,7 @@ function _obs_reaction(levels; conditions = nothing, channels = [_OBS_S, _OBS_P]
     return Reaction(3.6, _OBS_SEP; channels = channels, levels = levels, boundary_conditions = conditions, backgrounds = backgrounds)
 end
 
-function _barker_transform(rxn::Reaction, delta::Float64)
+function _barker_transform(rxn::Reaction, δ::Float64)
     new_lvls = Level[]
     conds = BoundaryConditions()
     bcs = rxn.boundary_conditions::BoundaryConditions
@@ -30,7 +30,7 @@ function _barker_transform(rxn::Reaction, delta::Float64)
         e = Float64[lvl.energy_mev for lvl in sec.levels]
         g = Float64[(lvl.widths[lab]::Amplitude).value_mev_sqrt for lab in labels, lvl in sec.levels]
         # B -> B + delta keeps the level matrix if e -> e - delta * g' g (levels x levels).
-        m = Matrix{Float64}(Diagonal(e)) .- delta .* (transpose(g) * g)
+        m = Matrix{Float64}(Diagonal(e)) .- δ .* (transpose(g) * g)
         eig = eigen(Symmetric(0.5 .* (m .+ transpose(m))))
         e2 = eig.values
         o = eig.vectors
@@ -40,7 +40,7 @@ function _barker_transform(rxn::Reaction, delta::Float64)
             push!(new_lvls, Level(jpi, e2[k], w))
         end
         for lab in labels
-            conds[(jpi, lab)] = bcs[(jpi, lab)] + delta
+            conds[(jpi, lab)] = bcs[(jpi, lab)] + δ
         end
     end
     return Reaction(
@@ -52,19 +52,19 @@ end
 @testset "Brune transformations, observed levels, and brune_log_det" begin
     @testset "Single level at B = S(E) is its own observed level" begin
         energy = _OBS_SEP + 1.5
-        gamma = 0.3
-        rxn0 = _obs_reaction([Level("1/2+", energy, Dict("s" => Amplitude(gamma)))])
+        γ = 0.3
+        rxn0 = _obs_reaction([Level("1/2+", energy, Dict("s" => Amplitude(γ)))])
         s, p = shift_and_penetrability(rxn0, "s", energy)
-        rxn = _obs_reaction([Level("1/2+", energy, Dict("s" => Amplitude(gamma)))]; conditions = Dict(("1/2+", "s") => s))
+        rxn = _obs_reaction([Level("1/2+", energy, Dict("s" => Amplitude(γ)))]; conditions = Dict(("1/2+", "s") => s))
         lvls = observed_levels(rxn)
         @test length(lvls) == 1
         lvl = lvls[1]
         @test lvl.converged
         @test isapprox(lvl.energy_mev, energy; atol = 1.0e-10)
-        @test isapprox(abs(lvl.amplitudes["s"]), gamma; rtol = 1.0e-12)
+        @test isapprox(abs(lvl.amplitudes["s"]), γ; rtol = 1.0e-12)
         h = 1.0e-4
         slope = (shift_and_penetrability(rxn, "s", energy + h)[1] - shift_and_penetrability(rxn, "s", energy - h)[1]) / (2.0 * h)
-        expected = 2.0 * p * gamma^2 / (1.0 + gamma^2 * slope) * 1.0e3
+        expected = 2.0 * p * γ^2 / (1.0 + γ^2 * slope) * 1.0e3
         @test isapprox(lvl.widths_kev["s"], expected; rtol = 1.0e-10)
         @test isapprox(lvl.total_width_kev, expected; rtol = 1.0e-10)
         @test isapprox(total_width_kev(lvl), expected; rtol = 1.0e-10)
@@ -163,9 +163,9 @@ end
         @test isfinite(val)
 
         # First and second ForwardDiff derivatives vs central finite differences.
-        function f_ld(theta)
-            T = eltype(theta)
-            s1 = SectorParams{T}(theta[1:2], reshape(theta[3:4], 1, 2), T[], T[], true)
+        function f_ld(θ)
+            T = eltype(θ)
+            s1 = SectorParams{T}(θ[1:2], reshape(θ[3:4], 1, 2), T[], T[], true)
             return brune_log_det(spec, Params([s1]))
         end
         x0 = vcat(params0.sectors[1].energies_mev, vec(params0.sectors[1].gammas))

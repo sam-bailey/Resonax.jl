@@ -90,7 +90,7 @@ end
         spec, params = _ff_compile(_FF_OVERLAPPING; energy_range_mev = (0.5, 2.5))
         e_cm = 1.35
         thetas_deg = collect(range(20.0, 165.0; length = 15))
-        sigma_b = Float64[forward(spec, params, e_cm, th; unit = :fm2) for th in thetas_deg]
+        σ_b = Float64[forward(spec, params, e_cm, th; unit = :fm2) for th in thetas_deg]
 
         # Build Route A prediction from exact transition U-elements and k, eta.
         brune_states = Resonax._build_brune_states(spec, params)
@@ -138,8 +138,8 @@ end
         fn = nuclear_scattering_amplitude(tens, u_route_a, st.k_in; eta = st.eta_in)
         fc = coulomb_scattering_amplitude(st.k_in, st.eta_in, deg2rad.(thetas_deg))
         ftot = total_scattering_amplitude(fn, fc, tens.is_diagonal_projection)
-        sigma_a = differential_cross_section(ftot, p_pair.twice_spin_proj, p_pair.twice_spin_target; unit = :fm2)
-        @test isapprox(sigma_b, sigma_a; rtol = 1.0e-13, atol = 1.0e-14)
+        σ_a = differential_cross_section(ftot, p_pair.twice_spin_proj, p_pair.twice_spin_target; unit = :fm2)
+        @test isapprox(σ_b, σ_a; rtol = 1.0e-13, atol = 1.0e-14)
     end
 
     @testset "Angular acceptance window vs Gauss-Legendre quadrature and unfolded batch" begin
@@ -265,10 +265,10 @@ end
         fold_o = build_analytic_fold(spec_o, collect(range(1.0, 1.9; length = 15)), 125.0, _FF_SIGMA)
         @test fold_diagnostics(spec_o, par_o0, fold_o).ok
 
-        function eval_fold_obs(theta)
-            T = eltype(theta)
-            s1 = SectorParams{T}(T[theta[1]], reshape(T[theta[2]], 1, 1), T[], T[], true)
-            s2 = SectorParams{T}(T[theta[3]], reshape(T[theta[4]], 1, 1), T[], T[], true)
+        function eval_fold_obs(θ)
+            T = eltype(θ)
+            s1 = SectorParams{T}(T[θ[1]], reshape(T[θ[2]], 1, 1), T[], T[], true)
+            s2 = SectorParams{T}(T[θ[3]], reshape(T[θ[4]], 1, 1), T[], T[], true)
             return sum(forward_analytic_fold(spec_o, Params{T}([s1, s2]), fold_o))
         end
 

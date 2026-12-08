@@ -80,14 +80,14 @@ function _sector_background_arrays(sector::Sector)
 end
 
 """
-    brune_from_formal(e, gamma, b, shift_of, ranks; r0=nothing, r1_diag=nothing, reference_energy_mev=0.0)
+    brune_from_formal(e, γ, b, shift_of, ranks; r0=nothing, r1_diag=nothing, reference_energy_mev=0.0)
 
 Solve the self-consistent Brune eigenvalue equations for levels at 1-based sorted
 energy ranks `ranks`. Returns a vector of `(energy_mev, amplitudes, converged)`.
 """
 function brune_from_formal(
         e::AbstractVector{Float64},
-        gamma::AbstractMatrix{Float64},
+        γ::AbstractMatrix{Float64},
         b::AbstractVector{Float64},
         shift_of::Function,
         ranks::AbstractVector{Int};
@@ -112,12 +112,12 @@ function brune_from_formal(
         s_minus_b = Float64.(shift_of(x)) .- b
         r_bg = background_matrix(x)
         if r_bg === nothing
-            cal = diag_e .- transpose(gamma) * (s_minus_b .* gamma)
+            cal = diag_e .- transpose(γ) * (s_minus_b .* γ)
             return 0.5 .* (cal .+ transpose(cal)), nothing
         end
         m_bg = eye_c .- r_bg .* transpose(s_minus_b)
-        dressed = m_bg \ gamma
-        cal = diag_e .- transpose(gamma) * (s_minus_b .* dressed)
+        dressed = m_bg \ γ
+        cal = diag_e .- transpose(γ) * (s_minus_b .* dressed)
         return 0.5 .* (cal .+ transpose(cal)), m_bg
     end
 
@@ -166,7 +166,7 @@ function brune_from_formal(
         vecs = eig.vectors
         sgn = vecs[order[rank], rank] >= 0.0 ? 1.0 : -1.0
         vec_r = vecs[:, rank] .* sgn
-        amp = Vector{Float64}(gamma * vec_r)
+        amp = Vector{Float64}(γ * vec_r)
         if m_bg !== nothing
             amp = Vector{Float64}(m_bg \ amp)
         end
@@ -271,7 +271,7 @@ function observed_levels(rxn::Reaction)
         keep = Int[j for j in 1:n_sec_lvl if any(!=(0.0), view(all_amps, :, j))]
         isempty(keep) && continue
         levels = sec.levels[keep]
-        gamma = all_amps[:, keep]
+        γ = all_amps[:, keep]
         e = Float64[lvl.energy_mev for lvl in levels]
         b = _boundary_vector(rxn, sec)
         r0, r1_diag, ref_e = _sector_background_arrays(sec)
@@ -282,7 +282,7 @@ function observed_levels(rxn::Reaction)
         n_keep = length(levels)
         solved = brune_from_formal(
             e,
-            gamma,
+            γ,
             b,
             shift_of,
             rank_of;
@@ -422,9 +422,9 @@ function to_observed(rxn::Reaction)
 
         n_ch = length(labels)
         n_lvl = length(sec.levels)
-        gamma = Matrix{Float64}(undef, n_ch, n_lvl)
+        γ = Matrix{Float64}(undef, n_ch, n_lvl)
         for (j, lvl) in enumerate(sec.levels), (i, ch) in enumerate(sec.channels)
-            gamma[i, j] = haskey(lvl.widths, ch.label) ?
+            γ[i, j] = haskey(lvl.widths, ch.label) ?
                 _resolve_width(
                     lvl.widths[ch.label],
                     lvl,
@@ -439,7 +439,7 @@ function to_observed(rxn::Reaction)
         shift_of(x::Float64) = Float64[channel_shift(rxn, ch, x) for ch in sec.channels]
         solved = brune_from_formal(
             e,
-            gamma,
+            γ,
             b,
             shift_of,
             collect(1:n_lvl);
