@@ -12,6 +12,7 @@ on:
 permissions:
   contents: write
   statuses: write
+  pull-requests: write
 
 concurrency:
   group: docs-${{ github.ref }}
@@ -35,3 +36,15 @@ jobs:
         run: |
           julia --project=docs -e 'using Pkg; Pkg.develop(PackageSpec(path=pwd())); Pkg.instantiate()'
           julia --project=docs docs/make.jl
+      - name: Comment the preview link on the pull request
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          url="https://sam-bailey.github.io/Resonax.jl/previews/PR${PR}/"
+          body="Docs preview for ${SHA::7}: ${url} (GitHub Pages updates about 1 min after this comment)."
+          # Edit the previous bot comment so that the pull request keeps only one preview comment.
+          gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --edit-last --body "$body" \
+            || gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body "$body"
