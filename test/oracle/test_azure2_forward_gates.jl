@@ -7,57 +7,55 @@ include(joinpath(@__DIR__, "azure2_fixtures.jl"))
 const _AZR_ROOT = joinpath(@__DIR__, "..", "fixtures", "azure2")
 
 @testset "AZURE2 and 18F forward gates" begin
+    # The forward gates compare with full-precision AZURE2 output (15 digits). Each row
+    # must agree to max(AZURE2_EXACT_RTOL, GSL Coulomb error of the row); see
+    # azure2_row_tolerances and tools/azure2/gsl/gsl_coulomb_check.jl.
+    u = AZURE2_AMU_MEV
+
     @testset "12c_pg elastic forward gate" begin
         fix_dir = joinpath(_AZR_ROOT, "12c_pg")
         rxn = load_12c_pg_reaction()
-        out_path = joinpath(fix_dir, "output", "AZUREOut_aa=1_R=1.out")
-        secs = _split_blank_sections(read(out_path, String))
+        file = "AZUREOut_aa=1_R=1.out"
+        secs = _split_blank_sections(read(joinpath(fix_dir, "output", file), String))
         mats = [_read_azr_matrix(s) for s in secs]
+        tols = azure2_row_tolerances(fix_dir, file)
         all_e = reduce(vcat, [m[:, 1] for m in mats])
         spec, params = compile_reaction(rxn; energy_range_mev = extrema(all_e))
 
         @test length(mats) == 3
         chi2_tot_jl = 0.0
         chi2_tot_az = 0.0
-        for (idx, (mat, exp_theta)) in enumerate(zip(mats, (89.1, 146.9, 166.9)))
-            e_cm = mat[:, 1]
-            thetas = mat[:, 3]
-            xs_az = mat[:, 4]
-            data = mat[:, 6]
-            err = mat[:, 7]
+        # Lab angles of the three elastic segments in 12c_pg.azr.
+        for (mat, tol, theta_lab) in zip(mats, tols, (84.3, 114.5, 144.1))
+            e_cm, thetas, xs_az, data, err = mat[:, 1], mat[:, 3], mat[:, 4], mat[:, 6], mat[:, 7]
+            @test all(isapprox.(thetas, lab_to_cm_deg(theta_lab, 1.00728u, 12u, 1.00728u, 12u, 1.0, 1.0); atol = 1.0e-6))
             xs_jl = forward(spec, params, e_cm, thetas; unit = :barn)
-            rel = abs.(xs_jl .- xs_az) ./ xs_az
-            @test isapprox(thetas[1], exp_theta; atol = 0.1)
-            @test sum(rel) / length(rel) < 1.5e-3
-            @test maximum(rel) < 1.0e-2
+            @test all(abs.(xs_jl ./ xs_az .- 1.0) .<= tol)
             chi2_jl = sum(((xs_jl .- data) ./ err) .^ 2)
             chi2_az = sum(((xs_az .- data) ./ err) .^ 2)
-            @test abs(chi2_jl - chi2_az) / chi2_az < 1.0e-2
+            @test isapprox(chi2_jl, chi2_az; rtol = 1.0e-4)
             chi2_tot_jl += chi2_jl
             chi2_tot_az += chi2_az
         end
-        @test abs(chi2_tot_jl - chi2_tot_az) / chi2_tot_az < 1.0e-2
+        @test isapprox(chi2_tot_jl, chi2_tot_az; rtol = 1.0e-4)
     end
 
     @testset "14n_p spin-1 target forward gate" begin
         fix_dir = joinpath(_AZR_ROOT, "14n_p")
         rxn = load_14n_p_reaction()
-        out_path = joinpath(fix_dir, "output", "AZUREOut_aa=1_R=1.extrap")
-        secs = _split_blank_sections(read(out_path, String))
+        file = "AZUREOut_aa=1_R=1.extrap"
+        secs = _split_blank_sections(read(joinpath(fix_dir, "output", file), String))
         mats = [_read_azr_matrix(s) for s in secs]
+        tols = azure2_row_tolerances(fix_dir, file)
         all_e = reduce(vcat, [m[:, 1] for m in mats])
         spec, params = compile_reaction(rxn; energy_range_mev = extrema(all_e))
 
         @test length(mats) == 3
-        for (mat, exp_theta) in zip(mats, (60.0, 120.0, 165.0))
-            e_cm = mat[:, 1]
-            thetas = mat[:, 3]
-            xs_az = mat[:, 4]
+        for (mat, tol, theta_lab) in zip(mats, tols, (45.0, 90.0, 135.0))
+            e_cm, thetas, xs_az = mat[:, 1], mat[:, 3], mat[:, 4]
+            @test all(isapprox.(thetas, lab_to_cm_deg(theta_lab, 1.00728u, 14.00307u, 1.00728u, 14.00307u, 1.0, 1.0); atol = 1.0e-6))
             xs_jl = forward(spec, params, e_cm, thetas; unit = :barn)
-            rel = abs.(xs_jl .- xs_az) ./ xs_az
-            @test isapprox(thetas[1], exp_theta; atol = 0.1)
-            @test sum(rel) / length(rel) < 2.0e-3
-            @test maximum(rel) < 1.0e-2
+            @test all(abs.(xs_jl ./ xs_az .- 1.0) .<= tol)
         end
     end
 
@@ -87,8 +85,9 @@ const _AZR_ROOT = joinpath(@__DIR__, "..", "fixtures", "azure2")
     @testset "multi_pair_synthetic forward gate" begin
         fix_dir = joinpath(_AZR_ROOT, "multi_pair_synthetic")
         rxn = load_multi_pair_synthetic_reaction()
-        files = [joinpath(fix_dir, "output", "AZUREOut_aa=1_R=$(r).extrap") for r in (1, 2)]
-        mats_by_ep = [[_read_azr_matrix(s) for s in _split_blank_sections(read(f, String))] for f in files]
+        files = ["AZUREOut_aa=1_R=$(r).extrap" for r in (1, 2)]
+        mats_by_ep = [[_read_azr_matrix(s) for s in _split_blank_sections(read(joinpath(fix_dir, "output", f), String))] for f in files]
+        tols_by_ep = [azure2_row_tolerances(fix_dir, f) for f in files]
         all_e = reduce(vcat, [m[:, 1] for mats in mats_by_ep for m in mats])
         spec, params = compile_reaction(rxn; energy_range_mev = extrema(all_e))
 
@@ -96,33 +95,27 @@ const _AZR_ROOT = joinpath(@__DIR__, "..", "fixtures", "azure2")
         @test length(spec.coulomb_expansions) == 2
         @test spec.sectors[1].pair_indices == [1, 2]
 
-        for (ep, expected_thetas, mean_tol) in (
-                (1, (48.403, 94.815, 138.4), 2.0e-3),
-                (2, (51.266, 98.879, 141.265), 5.0e-3),
-            )
-            mats = mats_by_ep[ep]
-            @test length(mats) == 3
-            for (mat, exp_theta) in zip(mats, expected_thetas)
-                e_cm = mat[:, 1]
-                th_rep = mat[:, 3]
-                xs_az = mat[:, 4]
-                finite_th = filter(isfinite, th_rep)
-                sort!(finite_th)
-                th_nom = finite_th[cld(length(finite_th), 2)]
-                thetas = [isfinite(t) ? t : th_nom for t in th_rep]
-                @test isapprox(th_nom, exp_theta; atol = 0.01)
+        # Exit pair 2 (p + 16O) opens 4.0 - 1.94351 MeV above the entrance threshold.
+        q_gap = 4.0 - 1.94351
+        exit_masses = ((1.00728u, 12u), (1.00728u, 15.9949u))
+        for ep in (1, 2)
+            @test length(mats_by_ep[ep]) == 3
+            for (mat, tol, theta_lab) in zip(mats_by_ep[ep], tols_by_ep[ep], (45.0, 90.0, 135.0))
+                e_cm, th_az, xs_az = mat[:, 1], mat[:, 3], mat[:, 4]
+                open_rows = isfinite.(th_az)
+                e_out = ep == 1 ? e_cm : e_cm .- q_gap
+                @test open_rows == (e_out .> 0.0)
+                th_kin = [
+                    open_rows[i] ? lab_to_cm_deg(theta_lab, 1.00728u, 12u, exit_masses[ep]..., e_cm[i], e_out[i]) : theta_lab
+                        for i in eachindex(e_cm)
+                ]
+                @test all(isapprox.(th_az[open_rows], th_kin[open_rows]; atol = 1.0e-6))
 
-                xs_jl = forward(spec, params, e_cm, thetas; exit_pair_index = ep, unit = :barn)
-                open_mask = xs_az .>= 1.0e-9
-                rel = abs.(xs_jl[open_mask] .- xs_az[open_mask]) ./ xs_az[open_mask]
-                @test sum(rel) / length(rel) < mean_tol
-                @test maximum(rel) < 1.0e-2
-                closed_mask = .!open_mask
-                if any(closed_mask)
-                    @test maximum(abs, xs_jl[closed_mask]) < 1.0e-8
-                else
-                    @test ep == 1
-                end
+                xs_jl = forward(spec, params, e_cm, th_kin; exit_pair_index = ep, unit = :barn)
+                @test all(abs.(xs_jl[open_rows] ./ xs_az[open_rows] .- 1.0) .<= tol[open_rows])
+                # Below the exit threshold, both codes give zero.
+                @test all(xs_az[.!open_rows] .== 0.0)
+                @test all(abs.(xs_jl[.!open_rows]) .< 1.0e-12)
             end
         end
     end
@@ -245,16 +238,19 @@ const _AZR_ROOT = joinpath(@__DIR__, "..", "fixtures", "azure2")
         x_3m = [sp3.energies_mev[idx_3m_lvl], sp3.gammas[ch3_nz, idx_3m_lvl]]
         v_3m = [1.0, 0.5]
 
-        # Inner Tag on inner derivative, Outer Dual along v_3m.
-        t_out = ForwardDiff.Dual{Nothing}(0.0, 1.0)
-        g_dual = ForwardDiff.gradient(f18_chi2_on_3m, x_3m .+ t_out .* v_3m)
-        hvp_ad = [ForwardDiff.partials(gi, 1) for gi in g_dual]
+        # Exact HVP: forward-over-forward, with ForwardDiff tags on both levels.
+        hvp_ad = ForwardDiff.derivative(t -> ForwardDiff.gradient(f18_chi2_on_3m, x_3m .+ t .* v_3m), 0.0)
 
-        eps_fd = 1.0e-7
-        hvp_fd = (
-            ForwardDiff.gradient(f18_chi2_on_3m, x_3m .+ eps_fd .* v_3m) .-
-                ForwardDiff.gradient(f18_chi2_on_3m, x_3m .- eps_fd .* v_3m)
-        ) ./ (2.0 * eps_fd)
+        # Reference: Richardson-extrapolated central difference of the exact gradient.
+        # The truncation error of one central difference is O(h^2): 6e-6 at h = 1e-5.
+        # The fold noise (about 1e-11 relative) gives 3e-5 at h = 1e-7. With h = 1e-5,
+        # Richardson removes the h^2 term and the result agrees to about 1e-7.
+        central(h) = (
+            ForwardDiff.gradient(f18_chi2_on_3m, x_3m .+ h .* v_3m) .-
+                ForwardDiff.gradient(f18_chi2_on_3m, x_3m .- h .* v_3m)
+        ) ./ (2.0 * h)
+        h_fd = 1.0e-5
+        hvp_fd = (4.0 .* central(h_fd / 2) .- central(h_fd)) ./ 3.0
         @test all(isfinite, hvp_ad)
         @test isapprox(hvp_ad, hvp_fd; rtol = 1.0e-6, atol = 1.0e-6)
     end

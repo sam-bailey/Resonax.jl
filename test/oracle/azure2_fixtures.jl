@@ -65,9 +65,11 @@ function load_azr_reaction(project_dir::AbstractString)
 
     width_re = r"R =\s*(\d+)\s+l =\s*(\d+)\s+s =\s*([0-9.]+).*g_int =\s*(\S+)"
     params_text = read(joinpath(project_dir, "output", "parameters.out"), String)
-    printed = RegexMatch[
-        m for line in split(params_text, '\n') if (m = match(width_re, line)) !== nothing
-    ]
+    printed = RegexMatch[]
+    for line in split(params_text, '\n')
+        found = match(width_re, line)
+        found === nothing || push!(printed, found)
+    end
     length(printed) == length(rows) || error("parameters.out width count differs from .azr rows")
 
     pairs = Dict{Int, ChannelPair}()
@@ -209,9 +211,10 @@ function azure2_convolution_of_grid(grid_mev::Vector{Float64}, values::Vector{Fl
     return out
 end
 
+# Masses are the .azr values in u, so that the comparison with AZURE2 is exact.
 function load_12c_pg_reaction()
-    p = Particle("p", 1, 938.272, "1/2+")
-    c12 = Particle("12C", 6, 11177.9, "0+")
+    p = Particle("p", 1, 1.00728 * AZURE2_AMU_MEV, "1/2+")
+    c12 = Particle("12C", 6, 12.0 * AZURE2_AMU_MEV, "0+")
     pair = ChannelPair(p, c12; threshold_mev = 0.0)
     channels = [ReactionChannel("ell$(ell)", pair, ell, "1/2") for ell in 0:4]
     levels = [
@@ -228,12 +231,13 @@ function load_12c_pg_reaction()
         Level("7/2-", 20.0, Dict("ell3" => Amplitude(0.0)); fixed = true),
         Level("7/2+", 20.0, Dict("ell4" => Amplitude(0.0)); fixed = true),
     ]
-    return Reaction(3.6, 1.94351; channels = channels, levels = levels)
+    # The fixture ran with --use-brune, so the level energies and amplitudes are Brune (observed) parameters.
+    return Reaction(3.6, 1.94351; channels = channels, levels = levels, parameters = :observed)
 end
 
 function load_14n_p_reaction()
-    p = Particle("p", 1, 938.272, "1/2+")
-    n14 = Particle("14N", 7, 14.00307 * 931.494, "1+")
+    p = Particle("p", 1, 1.00728 * AZURE2_AMU_MEV, "1/2+")
+    n14 = Particle("14N", 7, 14.00307 * AZURE2_AMU_MEV, "1+")
     pair = ChannelPair(p, n14; threshold_mev = 0.0)
     channels = [
         ReactionChannel("s0_12", pair, 0, "1/2"),
@@ -248,9 +252,9 @@ function load_14n_p_reaction()
 end
 
 function load_multi_pair_synthetic_reaction()
-    p = Particle("p", 1, 938.272, "1/2+")
-    c12 = Particle("12C", 6, 11177.9, "0+")
-    o16 = Particle("16O", 8, 14895.79, "0+")
+    p = Particle("p", 1, 1.00728 * AZURE2_AMU_MEV, "1/2+")
+    c12 = Particle("12C", 6, 12.0 * AZURE2_AMU_MEV, "0+")
+    o16 = Particle("16O", 8, 15.9949 * AZURE2_AMU_MEV, "0+")
     pair1 = ChannelPair(p, c12; separation_energy_mev = 1.94351, channel_radius_fm = 3.6)
     pair2 = ChannelPair(p, o16; separation_energy_mev = 4.0, channel_radius_fm = 4.5)
     channels = [
@@ -313,7 +317,7 @@ function load_azr_best_fit(fixture_dir::AbstractString, start::Reaction)
         widths = Dict{String, Width}()
         for lbl in keys(lvl.widths)
             ch = find_channel(start, lbl)
-            ckey = (pair_keys[ch.pair], ch.ell, twice_channel_spin(ch))
+            ckey = (pair_keys[ch.pair], ch.ell, Resonax.twice_channel_spin(ch))
             widths[lbl] = Amplitude(by_ch[ckey])
         end
         push!(new_levels, Level(lvl.jpi, parse(Float64, hm.captures[1]), widths; fixed = lvl.fixed, kind = lvl.kind))
@@ -466,4 +470,37 @@ function f18_load_datasets(; in_fit::Bool = true)
         )
     end
     return out
+end
+
+"""
+    lab_to_cm_deg(theta_lab, m_a, m_A, m_b, m_B, e_in, e_out)
+
+Centre-of-mass angle of ejectile `b` for `a + A -> b + B` (non-relativistic), with
+entrance and exit centre-of-mass energies `e_in` and `e_out`. AZURE2 uses the same
+kinematics: the fixtures agree to 2e-7 degrees.
+"""
+function lab_to_cm_deg(theta_lab, m_a, m_A, m_b, m_B, e_in, e_out)
+    x = sqrt(m_a * m_b * e_in / (m_A * m_B * e_out))
+    t = deg2rad(theta_lab)
+    return rad2deg(t + asin(x * sin(t)))
+end
+
+"""
+Relative tolerance for a Resonax prediction against full-precision AZURE2 output at
+rows where GSL Coulomb functions are accurate. The measured agreement is 3e-6 at most
+and 2e-7 at the median. The remainder comes from physical constants and the 8-digit
+amplitudes of the 12C loader.
+"""
+const AZURE2_EXACT_RTOL = 1.0e-5
+
+"""
+    azure2_row_tolerances(fixture_dir, file) -> Vector{Vector{Float64}}
+
+Per-row relative tolerances for one AZUREOut file: `max(AZURE2_EXACT_RTOL, d)`, where
+`d` is the GSL Coulomb error of that row from `gsl_coulomb_check.json`. Where GSL is
+inaccurate, AZURE2 itself is off by about `d`, so the gate cannot be tighter.
+"""
+function azure2_row_tolerances(fixture_dir::AbstractString, file::AbstractString)
+    check = JSON.parsefile(joinpath(fixture_dir, "gsl_coulomb_check.json"))
+    return [Float64[max(AZURE2_EXACT_RTOL, d) for d in sec] for sec in check["deviation_by_file"][file]]
 end
