@@ -59,11 +59,11 @@ struct ChannelSpinTransition
 end
 
 function enumerate_allowed_transitions(
-    pair_in::ParticlePairSpec,
-    pair_out::ParticlePairSpec,
-    sectors::AbstractVector{SpinParity};
-    max_ell::Int=10,
-)
+        pair_in::ParticlePairSpec,
+        pair_out::ParticlePairSpec,
+        sectors::AbstractVector{SpinParity};
+        max_ell::Int = 10,
+    )
     p_in, t_in = pair_in.projectile, pair_in.target
     p_out, t_out = pair_out.projectile, pair_out.target
     allowed_s_in = coupled_twice_j(p_in.twice_spin, t_in.twice_spin)
@@ -74,16 +74,16 @@ function enumerate_allowed_transitions(
         in_chs = Tuple{Int, Int}[]
         for s_in in allowed_s_in, l_in in 0:max_ell
             if is_allowed_channel(
-                p_in.twice_spin, t_in.twice_spin, p_in.parity, t_in.parity, s_in, l_in, sector
-            )
+                    p_in.twice_spin, t_in.twice_spin, p_in.parity, t_in.parity, s_in, l_in, sector
+                )
                 push!(in_chs, (s_in, l_in))
             end
         end
         out_chs = Tuple{Int, Int}[]
         for s_out in allowed_s_out, l_out in 0:max_ell
             if is_allowed_channel(
-                p_out.twice_spin, t_out.twice_spin, p_out.parity, t_out.parity, s_out, l_out, sector
-            )
+                    p_out.twice_spin, t_out.twice_spin, p_out.parity, t_out.parity, s_out, l_out, sector
+                )
                 push!(out_chs, (s_out, l_out))
             end
         end
@@ -120,12 +120,12 @@ struct AngularCouplingTable
 end
 
 function build_angular_coupling_table(
-    pair_in::ParticlePairSpec,
-    pair_out::ParticlePairSpec,
-    sectors::AbstractVector{SpinParity};
-    max_ell::Int=10,
-)
-    transitions = enumerate_allowed_transitions(pair_in, pair_out, sectors; max_ell=max_ell)
+        pair_in::ParticlePairSpec,
+        pair_out::ParticlePairSpec,
+        sectors::AbstractVector{SpinParity};
+        max_ell::Int = 10,
+    )
+    transitions = enumerate_allowed_transitions(pair_in, pair_out, sectors; max_ell = max_ell)
     route_a = RouteAGeometricCoefficient[]
     for (idx, tr) in enumerate(transitions)
         s_in = tr.twice_channel_spin_in

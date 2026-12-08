@@ -103,34 +103,34 @@ end
                 n_real += 1
                 fc, gc, fcp, gcp = coulomb_functions(real(c.x), real(c.eta), zl_real, 1)
                 rel = (real(c.x) == 1920.0 && real(c.eta) == 1000.0) ? 2.0e-5 : 1.0e-9
-                @test isapprox(fc[1], real(expected.fc); rtol=rel, atol=1e-300)
-                @test isapprox(gc[1], real(expected.gc); rtol=rel, atol=1e-300)
+                @test isapprox(fc[1], real(expected.fc); rtol = rel, atol = 1.0e-300)
+                @test isapprox(gc[1], real(expected.gc); rtol = rel, atol = 1.0e-300)
                 if expected.fcp !== nothing
-                    @test isapprox(fcp[1], real(expected.fcp); rtol=rel, atol=1e-300)
+                    @test isapprox(fcp[1], real(expected.fcp); rtol = rel, atol = 1.0e-300)
                 end
                 if expected.gcp !== nothing
-                    @test isapprox(gcp[1], real(expected.gcp); rtol=rel, atol=1e-300)
+                    @test isapprox(gcp[1], real(expected.gcp); rtol = rel, atol = 1.0e-300)
                 end
                 # Arblib resolves (1920, 1000) to full 50-digit mpmath truth.
                 if real(c.x) == 1920.0 && real(c.eta) == 1000.0
-                    @test isapprox(fc[1], 2.24933065844072e-5; rtol=1e-12)
+                    @test isapprox(fc[1], 2.24933065844072e-5; rtol = 1.0e-12)
                 end
             else
                 n_complex += 1
                 fc, gc, fcp, gcp = coulomb_functions_complex(c.x, c.eta, l_val)
                 # COULCC itself prints RERR = 5.6E-07 on TAKEMASA 1.6.
                 rel_c = (c.note == "TAKEMASA 1.6") ? 5.0e-6 : 1.0e-9
-                @test isapprox(fc, expected.fc; rtol=rel_c, atol=1e-300)
-                @test isapprox(gc, expected.gc; rtol=rel_c, atol=1e-300)
+                @test isapprox(fc, expected.fc; rtol = rel_c, atol = 1.0e-300)
+                @test isapprox(gc, expected.gc; rtol = rel_c, atol = 1.0e-300)
                 if expected.fcp !== nothing
-                    @test isapprox(fcp, expected.fcp; rtol=rel_c, atol=1e-300)
+                    @test isapprox(fcp, expected.fcp; rtol = rel_c, atol = 1.0e-300)
                 end
                 if expected.gcp !== nothing
-                    @test isapprox(gcp, expected.gcp; rtol=rel_c, atol=1e-300)
+                    @test isapprox(gcp, expected.gcp; rtol = rel_c, atol = 1.0e-300)
                 end
                 if c.note == "TAKEMASA 1.6"
-                    @test isapprox(fc, -15.99773815035187 + 15.167520218369397im; rtol=1e-12)
-                    @test isapprox(gc, -15.188363178273754 - 15.977338407310224im; rtol=1e-12)
+                    @test isapprox(fc, -15.99773815035187 + 15.167520218369397im; rtol = 1.0e-12)
+                    @test isapprox(gc, -15.188363178273754 - 15.977338407310224im; rtol = 1.0e-12)
                 end
             end
         end

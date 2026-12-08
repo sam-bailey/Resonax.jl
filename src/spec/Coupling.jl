@@ -29,13 +29,13 @@ end
 Exact Clebsch-Gordan coefficient `<j1 m1 j2 m2 | j3 m3>` from doubled integers.
 """
 function clebsch_gordan_exact(
-    twice_j1::Integer,
-    twice_j2::Integer,
-    twice_j3::Integer,
-    twice_m1::Integer,
-    twice_m2::Integer,
-    twice_m3::Integer,
-)
+        twice_j1::Integer,
+        twice_j2::Integer,
+        twice_j3::Integer,
+        twice_m1::Integer,
+        twice_m2::Integer,
+        twice_m3::Integer,
+    )
     j1 = _validate_twice_angular_momentum("twice_j1", twice_j1)
     j2 = _validate_twice_angular_momentum("twice_j2", twice_j2)
     j3 = _validate_twice_angular_momentum("twice_j3", twice_j3)
@@ -56,13 +56,13 @@ end
 Exact Wigner 3j symbol `(j1 j2 j3 / m1 m2 m3)` from doubled integers.
 """
 function wigner_3j_exact(
-    twice_j1::Integer,
-    twice_j2::Integer,
-    twice_j3::Integer,
-    twice_m1::Integer,
-    twice_m2::Integer,
-    twice_m3::Integer,
-)
+        twice_j1::Integer,
+        twice_j2::Integer,
+        twice_j3::Integer,
+        twice_m1::Integer,
+        twice_m2::Integer,
+        twice_m3::Integer,
+    )
     j1 = _validate_twice_angular_momentum("twice_j1", twice_j1)
     j2 = _validate_twice_angular_momentum("twice_j2", twice_j2)
     j3 = _validate_twice_angular_momentum("twice_j3", twice_j3)
@@ -82,13 +82,13 @@ end
 Exact Wigner 6j symbol `{j1 j2 j3 / j4 j5 j6}` from doubled integers.
 """
 function wigner_6j_exact(
-    twice_j1::Integer,
-    twice_j2::Integer,
-    twice_j3::Integer,
-    twice_j4::Integer,
-    twice_j5::Integer,
-    twice_j6::Integer,
-)
+        twice_j1::Integer,
+        twice_j2::Integer,
+        twice_j3::Integer,
+        twice_j4::Integer,
+        twice_j5::Integer,
+        twice_j6::Integer,
+    )
     j1 = _validate_twice_angular_momentum("twice_j1", twice_j1)
     j2 = _validate_twice_angular_momentum("twice_j2", twice_j2)
     j3 = _validate_twice_angular_momentum("twice_j3", twice_j3)
@@ -97,11 +97,11 @@ function wigner_6j_exact(
     j6 = _validate_twice_angular_momentum("twice_j6", twice_j6)
 
     if !(
-        _triangle_ok(j1, j2, j3) &&
-        _triangle_ok(j1, j5, j6) &&
-        _triangle_ok(j4, j2, j6) &&
-        _triangle_ok(j4, j5, j3)
-    )
+            _triangle_ok(j1, j2, j3) &&
+                _triangle_ok(j1, j5, j6) &&
+                _triangle_ok(j4, j2, j6) &&
+                _triangle_ok(j4, j5, j3)
+        )
         return 0.0
     end
     return Float64(WignerSymbols.wigner6j(j1 // 2, j2 // 2, j3 // 2, j4 // 2, j5 // 2, j6 // 2))
@@ -113,16 +113,16 @@ end
 Exact Wigner 9j symbol from doubled integers via exact 6j contraction.
 """
 function wigner_9j_exact(
-    twice_j1::Integer,
-    twice_j2::Integer,
-    twice_j3::Integer,
-    twice_j4::Integer,
-    twice_j5::Integer,
-    twice_j6::Integer,
-    twice_j7::Integer,
-    twice_j8::Integer,
-    twice_j9::Integer,
-)
+        twice_j1::Integer,
+        twice_j2::Integer,
+        twice_j3::Integer,
+        twice_j4::Integer,
+        twice_j5::Integer,
+        twice_j6::Integer,
+        twice_j7::Integer,
+        twice_j8::Integer,
+        twice_j9::Integer,
+    )
     j1 = _validate_twice_angular_momentum("twice_j1", twice_j1)
     j2 = _validate_twice_angular_momentum("twice_j2", twice_j2)
     j3 = _validate_twice_angular_momentum("twice_j3", twice_j3)
@@ -134,13 +134,13 @@ function wigner_9j_exact(
     j9 = _validate_twice_angular_momentum("twice_j9", twice_j9)
 
     if !(
-        _triangle_ok(j1, j2, j3) &&
-        _triangle_ok(j4, j5, j6) &&
-        _triangle_ok(j7, j8, j9) &&
-        _triangle_ok(j1, j4, j7) &&
-        _triangle_ok(j2, j5, j8) &&
-        _triangle_ok(j3, j6, j9)
-    )
+            _triangle_ok(j1, j2, j3) &&
+                _triangle_ok(j4, j5, j6) &&
+                _triangle_ok(j7, j8, j9) &&
+                _triangle_ok(j1, j4, j7) &&
+                _triangle_ok(j2, j5, j8) &&
+                _triangle_ok(j3, j6, j9)
+        )
         return 0.0
     end
 
@@ -166,13 +166,13 @@ end
 Exact Racah coefficient `W(a b c d; e f)` from doubled integers.
 """
 function racah_w_exact(
-    twice_a::Integer,
-    twice_b::Integer,
-    twice_c::Integer,
-    twice_d::Integer,
-    twice_e::Integer,
-    twice_f::Integer,
-)
+        twice_a::Integer,
+        twice_b::Integer,
+        twice_c::Integer,
+        twice_d::Integer,
+        twice_e::Integer,
+        twice_f::Integer,
+    )
     a = _validate_twice_angular_momentum("twice_a", twice_a)
     b = _validate_twice_angular_momentum("twice_b", twice_b)
     c = _validate_twice_angular_momentum("twice_c", twice_c)
@@ -181,11 +181,11 @@ function racah_w_exact(
     f = _validate_twice_angular_momentum("twice_f", twice_f)
 
     if !(
-        _triangle_ok(a, b, e) &&
-        _triangle_ok(a, c, f) &&
-        _triangle_ok(d, b, f) &&
-        _triangle_ok(d, c, e)
-    )
+            _triangle_ok(a, b, e) &&
+                _triangle_ok(a, c, f) &&
+                _triangle_ok(d, b, f) &&
+                _triangle_ok(d, c, e)
+        )
         return 0.0
     end
     return Float64(WignerSymbols.racahW(a // 2, b // 2, c // 2, d // 2, e // 2, f // 2))
@@ -197,13 +197,13 @@ end
 Exact Huby (1954) `Z_bar(l1, J1, l2, J2; s, L)` coefficient from Lane & Thomas Eq. (VIII, 2.11).
 """
 function huby_z_bar_exact(
-    ell1::Integer,
-    twice_j1::Integer,
-    ell2::Integer,
-    twice_j2::Integer,
-    twice_s::Integer,
-    l_rank::Integer,
-)
+        ell1::Integer,
+        twice_j1::Integer,
+        ell2::Integer,
+        twice_j2::Integer,
+        twice_s::Integer,
+        l_rank::Integer,
+    )
     l1 = _validate_ell(ell1)
     j1 = _validate_twice_angular_momentum("twice_j1", twice_j1)
     l2 = _validate_ell(ell2)
@@ -221,11 +221,11 @@ function huby_z_bar_exact(
     iszero(cg) && return 0.0
 
     if !(
-        _triangle_ok(2 * l1, j1, s) &&
-        _triangle_ok(2 * l1, 2 * l2, 2 * rk) &&
-        _triangle_ok(j2, j1, 2 * rk) &&
-        _triangle_ok(j2, 2 * l2, s)
-    )
+            _triangle_ok(2 * l1, j1, s) &&
+                _triangle_ok(2 * l1, 2 * l2, 2 * rk) &&
+                _triangle_ok(j2, j1, 2 * rk) &&
+                _triangle_ok(j2, 2 * l2, s)
+        )
         return 0.0
     end
     w = WignerSymbols.racahW(l1, j1 // 2, l2, j2 // 2, s // 2, rk)
@@ -241,13 +241,13 @@ end
 Exact Blatt & Biedenharn (1952) `Z(l1, J1, l2, J2; s, L)` coefficient.
 """
 function blatt_biedenharn_z_exact(
-    ell1::Integer,
-    twice_j1::Integer,
-    ell2::Integer,
-    twice_j2::Integer,
-    twice_s::Integer,
-    l_rank::Integer,
-)
+        ell1::Integer,
+        twice_j1::Integer,
+        ell2::Integer,
+        twice_j2::Integer,
+        twice_s::Integer,
+        l_rank::Integer,
+    )
     l1 = _validate_ell(ell1)
     l2 = _validate_ell(ell2)
     rk = _validate_ell(l_rank)

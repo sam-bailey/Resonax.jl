@@ -74,14 +74,14 @@ end
 Check whether a channel obeys spin triangles and parity for `sector`.
 """
 function is_allowed_channel(
-    projectile_twice_spin::Integer,
-    target_twice_spin::Integer,
-    projectile_parity::Parity,
-    target_parity::Parity,
-    twice_channel_spin::Integer,
-    ell::Integer,
-    sector::SpinParity,
-)
+        projectile_twice_spin::Integer,
+        target_twice_spin::Integer,
+        projectile_parity::Parity,
+        target_parity::Parity,
+        twice_channel_spin::Integer,
+        ell::Integer,
+        sector::SpinParity,
+    )
     p2s = _validate_twice_angular_momentum("projectile_twice_spin", projectile_twice_spin)
     t2s = _validate_twice_angular_momentum("target_twice_spin", target_twice_spin)
     c2s = _validate_twice_angular_momentum("twice_channel_spin", twice_channel_spin)
@@ -99,7 +99,7 @@ end
 function _parse_twice(value::AbstractString, name::AbstractString)
     text = strip(value)
     if occursin('/', text)
-        parts = split(text, '/'; limit=2)
+        parts = split(text, '/'; limit = 2)
         numerator = tryparse(Int, parts[1])
         denominator = tryparse(Int, parts[2])
         if numerator === nothing || denominator === nothing

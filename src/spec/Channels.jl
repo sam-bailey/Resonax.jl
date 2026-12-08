@@ -13,12 +13,12 @@ struct ParticleSpec
     parity::Parity
 
     function ParticleSpec(
-        label::AbstractString,
-        charge_number::Integer,
-        mass_mev_c2::Real,
-        twice_spin::Integer,
-        parity::Parity,
-    )
+            label::AbstractString,
+            charge_number::Integer,
+            mass_mev_c2::Real,
+            twice_spin::Integer,
+            parity::Parity,
+        )
         lbl = String(label)
         if isempty(strip(lbl))
             throw(ArgumentError("label must not be empty"))
@@ -53,8 +53,8 @@ struct ParticlePairSpec
     threshold_mev::Float64
 
     function ParticlePairSpec(
-        projectile::ParticleSpec, target::ParticleSpec, threshold_mev::Real
-    )
+            projectile::ParticleSpec, target::ParticleSpec, threshold_mev::Real
+        )
         if threshold_mev isa Bool
             throw(TypeError(:ParticlePairSpec, "threshold_mev", Real, threshold_mev))
         end
@@ -89,22 +89,22 @@ struct ChannelSpec
     sector::SpinParity
 
     function ChannelSpec(
-        pair::ParticlePairSpec,
-        twice_channel_spin::Integer,
-        ell::Integer,
-        sector::SpinParity,
-    )
+            pair::ParticlePairSpec,
+            twice_channel_spin::Integer,
+            ell::Integer,
+            sector::SpinParity,
+        )
         ts = _validate_twice_angular_momentum("twice_channel_spin", twice_channel_spin)
         l = _validate_ell(ell)
         if !is_allowed_channel(
-            pair.projectile.twice_spin,
-            pair.target.twice_spin,
-            pair.projectile.parity,
-            pair.target.parity,
-            ts,
-            l,
-            sector,
-        )
+                pair.projectile.twice_spin,
+                pair.target.twice_spin,
+                pair.projectile.parity,
+                pair.target.parity,
+                ts,
+                l,
+                sector,
+            )
             throw(ArgumentError("channel spin, orbital momentum, parity, and sector disagree"))
         end
         return new(pair, ts, l, sector)
@@ -205,8 +205,8 @@ end
 Map strictly above-threshold energies and radii to `(k, eta, rho)`.
 """
 function open_channel_coordinates(
-    pair::ParticlePairSpec, energies_mev::AbstractArray, radii_fm::AbstractArray
-)
+        pair::ParticlePairSpec, energies_mev::AbstractArray, radii_fm::AbstractArray
+    )
     cls = classify_channel_energies(pair, energies_mev)
     if !all(cls.open)
         throw(ArgumentError("open-channel energies must be strictly above threshold"))
@@ -226,8 +226,8 @@ end
 Map strictly below-threshold energies and radii to `(kappa, eta, kappa * a)`.
 """
 function closed_channel_coordinates(
-    pair::ParticlePairSpec, energies_mev::AbstractArray, radii_fm::AbstractArray
-)
+        pair::ParticlePairSpec, energies_mev::AbstractArray, radii_fm::AbstractArray
+    )
     cls = classify_channel_energies(pair, energies_mev)
     if !all(cls.closed)
         throw(ArgumentError("closed-channel energies must be strictly below threshold"))

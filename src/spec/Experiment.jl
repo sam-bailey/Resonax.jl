@@ -97,9 +97,11 @@ function check_acceptance_window(theta_deg, half_width_deg)
     th, wd = _broadcast_pair(theta_deg, half_width_deg)
     for i in eachindex(th)
         if wd[i] > 0.0 && (th[i] - wd[i] <= 0.0 || th[i] + wd[i] > 180.0)
-            throw(ArgumentError(
-                "acceptance window $(th[i]) +- $(wd[i]) deg is not inside (0, 180] deg"
-            ))
+            throw(
+                ArgumentError(
+                    "acceptance window $(th[i]) +- $(wd[i]) deg is not inside (0, 180] deg"
+                )
+            )
         end
     end
     return nothing
@@ -120,7 +122,7 @@ end
 
 Build Gauss-Hermite quadrature nodes and weights for Gaussian energy spread `sigma_mev`.
 """
-function energy_convolution(sigma_mev::Real; n_points::Integer=8)
+function energy_convolution(sigma_mev::Real; n_points::Integer = 8)
     s = Float64(sigma_mev)
     s >= 0.0 || throw(ArgumentError("sigma_mev must be non-negative"))
     s == 0.0 && return EnergyConvolution([0.0], [1.0])
@@ -130,8 +132,8 @@ function energy_convolution(sigma_mev::Real; n_points::Integer=8)
     return EnergyConvolution(s .* nodes, weights)
 end
 
-function energy_convolution(sigma_mev::AbstractArray; n_points::Integer=8)
-    ndims(sigma_mev) == 0 && return energy_convolution(sigma_mev[]; n_points=n_points)
+function energy_convolution(sigma_mev::AbstractArray; n_points::Integer = 8)
+    ndims(sigma_mev) == 0 && return energy_convolution(sigma_mev[]; n_points = n_points)
     ndims(sigma_mev) == 1 || throw(ArgumentError("sigma_mev must be a scalar or 1-D array"))
     s = Float64.(collect(sigma_mev))
     any(x -> x < 0.0, s) && throw(ArgumentError("sigma_mev must be non-negative"))
@@ -167,11 +169,11 @@ end
 Build tensor-product Gauss-Hermite quadrature for the correlated bivariate normal kernel.
 """
 function resolution_kernel_2d(
-    sigma_energy_mev::Real,
-    sigma_theta_deg::Real,
-    correlation::Real;
-    n_points::Integer=5,
-)
+        sigma_energy_mev::Real,
+        sigma_theta_deg::Real,
+        correlation::Real;
+        n_points::Integer = 5,
+    )
     se = Float64(sigma_energy_mev)
     st = Float64(sigma_theta_deg)
     corr = Float64(correlation)
@@ -195,25 +197,25 @@ function resolution_kernel_2d(
 end
 
 function resolution_kernel_2d(
-    sigma_energy_mev,
-    sigma_theta_deg,
-    correlation;
-    n_points::Integer=5,
-)
+        sigma_energy_mev,
+        sigma_theta_deg,
+        correlation;
+        n_points::Integer = 5,
+    )
     if sigma_energy_mev isa Real && sigma_theta_deg isa Real && correlation isa Real
         return resolution_kernel_2d(
             Float64(sigma_energy_mev),
             Float64(sigma_theta_deg),
             Float64(correlation);
-            n_points=n_points,
+            n_points = n_points,
         )
     end
     to_vec(x) = x isa Real ? [Float64(x)] : (ndims(x) == 0 ? [Float64(x[])] : Float64.(collect(x)))
     for (name, arr) in (
-        ("sigma_energy_mev", sigma_energy_mev),
-        ("sigma_theta_deg", sigma_theta_deg),
-        ("correlation", correlation),
-    )
+            ("sigma_energy_mev", sigma_energy_mev),
+            ("sigma_theta_deg", sigma_theta_deg),
+            ("correlation", correlation),
+        )
         arr isa AbstractArray && ndims(arr) > 1 && throw(ArgumentError("$(name) must be a scalar or 1-D array"))
     end
     se_v = to_vec(sigma_energy_mev)
@@ -272,14 +274,14 @@ Derive correlated `(sigma_E, sigma_theta, correlation)` parameters for
 thick-target inverse kinematics from laboratory measurement uncertainties.
 """
 function ttik_resolution(
-    e_cm_mev,
-    theta_lab_deg;
-    beam_mass_amu::Real,
-    target_mass_amu::Real,
-    theta_lab_sigma_deg,
-    recoil_energy_sigma_rel=0.0,
-    extra_energy_sigma_mev=0.0,
-)
+        e_cm_mev,
+        theta_lab_deg;
+        beam_mass_amu::Real,
+        target_mass_amu::Real,
+        theta_lab_sigma_deg,
+        recoil_energy_sigma_rel = 0.0,
+        extra_energy_sigma_mev = 0.0,
+    )
     (Float64(beam_mass_amu) > 0.0 && Float64(target_mass_amu) > 0.0) ||
         throw(ArgumentError("beam_mass_amu and target_mass_amu must be positive"))
     to_vec(x) = x isa Real ? [Float64(x)] : Float64.(collect(x))
