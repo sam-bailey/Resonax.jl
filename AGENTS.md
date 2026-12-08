@@ -16,6 +16,19 @@
 - `containers/` and `tools/azure2/` regenerate AZURE2 fixtures. Tests never run
   AZURE2. Regenerate fixtures only on purpose.
 
+## Code style
+
+- Follow the [SciML style guide](https://docs.sciml.ai/SciMLStyle/stable/). Its
+  rules on names, generic code and APIs also apply.
+- Runic.jl sets the format. CI rejects unformatted code. Before each commit, run:
+
+  ```bash
+  julia --project=@runic -e 'using Runic; exit(Runic.main(ARGS))' -- --inplace .
+  ```
+
+  If Runic is not installed, run
+  `julia --project=@runic -e 'using Pkg; Pkg.add("Runic")'` first.
+
 ## Tests
 
 Run the tests with this exact command, so that the output is easy to read:
