@@ -28,7 +28,11 @@ CI=true julia --project=. --color=no -e 'using Pkg; Pkg.test()' 2>&1 | cat
 - New behaviour needs focused unit tests. Include boundary and regression inputs.
 - Compare floating-point results with explicit tolerances (`isapprox` with `rtol`
   or `atol`). Write down why each tolerance has its value.
-- Do not loosen an accuracy test to make code faster.
+- Accuracy and speed both matter. A change can trade some accuracy for speed if
+  the results stay well inside the uncertainties of the data and the physics.
+- If you loosen a tolerance, give the old and new values, the reason and the
+  measured speed-up in the commit message. Never loosen a tolerance only to make
+  a failing test pass.
 - A change to numerical code must keep the identity tests and the AZURE2 gates
   passing. Read them before you change numerical code.
 
