@@ -14,4 +14,4 @@ This file records the notable changes to `Resonax.jl` in [Keep a Changelog](http
 - Add Phase 1 identity, CPC COULCC oracle, Route A vs Route B, and fold setup tests (`587` assertions total).
 - Bootstrap the `Resonax.jl` package at Phase 0 from an earlier Python/JAX prototype.
 - Copy the 108 reference fixture files from the prototype (`azure2/`, `coulomb/`, `ci_roundoff/`, `f18_thesis/`) into `test/fixtures/`.
-- Add `Documenter.jl` setup in `docs/` and GitHub Actions workflows for Linux and macOS CI and docs deployment.
+- Add `Documenter.jl` setup in `docs/` and GitHub Actions workflows for Linux CI and docs deployment. CI does not test macOS until release, to keep the number of Actions minutes low.
