@@ -3,7 +3,7 @@
 """Supported differential cross-section units per steradian."""
 const UNITS = (:barn, :millibarn, :fm2)
 
-function _normalize_res_field(value, name::AbstractString; allow_nothing::Bool=true)
+function _normalize_res_field(value, name::AbstractString; allow_nothing::Bool = true)
     if value === nothing
         allow_nothing || throw(ArgumentError("$(name) must not be nothing"))
         return nothing
@@ -51,21 +51,21 @@ struct Resolution
     correlation::Union{Float64, Vector{Float64}}
 
     function Resolution(;
-        energy_sigma_mev=0.0,
-        angle_half_width_deg=nothing,
-        angle_sigma_deg=nothing,
-        correlation=0.0,
-    )
-        e_sig = _normalize_res_field(energy_sigma_mev, "energy_sigma_mev"; allow_nothing=false)
+            energy_sigma_mev = 0.0,
+            angle_half_width_deg = nothing,
+            angle_sigma_deg = nothing,
+            correlation = 0.0,
+        )
+        e_sig = _normalize_res_field(energy_sigma_mev, "energy_sigma_mev"; allow_nothing = false)
         a_hw = _normalize_res_field(angle_half_width_deg, "angle_half_width_deg")
         a_sig = _normalize_res_field(angle_sigma_deg, "angle_sigma_deg")
-        corr = _normalize_res_field(correlation, "correlation"; allow_nothing=false)
+        corr = _normalize_res_field(correlation, "correlation"; allow_nothing = false)
 
         for (name, val) in (
-            ("energy_sigma_mev", e_sig),
-            ("angle_half_width_deg", a_hw),
-            ("angle_sigma_deg", a_sig),
-        )
+                ("energy_sigma_mev", e_sig),
+                ("angle_half_width_deg", a_hw),
+                ("angle_sigma_deg", a_sig),
+            )
             if val !== nothing && any(x -> x < 0.0, val)
                 throw(ArgumentError("$(name) must be non-negative"))
             end
@@ -81,16 +81,16 @@ struct Resolution
 end
 
 function Resolution(
-    energy_sigma_mev,
-    angle_half_width_deg=nothing,
-    angle_sigma_deg=nothing,
-    correlation=0.0,
-)
+        energy_sigma_mev,
+        angle_half_width_deg = nothing,
+        angle_sigma_deg = nothing,
+        correlation = 0.0,
+    )
     return Resolution(;
-        energy_sigma_mev=energy_sigma_mev,
-        angle_half_width_deg=angle_half_width_deg,
-        angle_sigma_deg=angle_sigma_deg,
-        correlation=correlation,
+        energy_sigma_mev = energy_sigma_mev,
+        angle_half_width_deg = angle_half_width_deg,
+        angle_sigma_deg = angle_sigma_deg,
+        correlation = correlation,
     )
 end
 
@@ -101,12 +101,14 @@ Base.:(==)(a::Resolution, b::Resolution) =
     a.correlation == b.correlation
 
 function Base.hash(r::Resolution, h::UInt)
-    return hash((
-        r.energy_sigma_mev,
-        r.angle_half_width_deg,
-        r.angle_sigma_deg,
-        r.correlation,
-    ), h)
+    return hash(
+        (
+            r.energy_sigma_mev,
+            r.angle_half_width_deg,
+            r.angle_sigma_deg,
+            r.correlation,
+        ), h
+    )
 end
 
 """
@@ -123,16 +125,16 @@ Broadcast each field of `r` to `n` points (`nothing` stays `nothing`).
 """
 function per_point(r::Resolution, n::Int)
     return (
-        energy_sigma_mev=_broadcast_1d(r.energy_sigma_mev, n, "energy_sigma_mev"),
-        angle_half_width_deg=(
+        energy_sigma_mev = _broadcast_1d(r.energy_sigma_mev, n, "energy_sigma_mev"),
+        angle_half_width_deg = (
             r.angle_half_width_deg === nothing ? nothing :
-            _broadcast_1d(r.angle_half_width_deg, n, "angle_half_width_deg")
+                _broadcast_1d(r.angle_half_width_deg, n, "angle_half_width_deg")
         ),
-        angle_sigma_deg=(
+        angle_sigma_deg = (
             r.angle_sigma_deg === nothing ? nothing :
-            _broadcast_1d(r.angle_sigma_deg, n, "angle_sigma_deg")
+                _broadcast_1d(r.angle_sigma_deg, n, "angle_sigma_deg")
         ),
-        correlation=_broadcast_1d(r.correlation, n, "correlation"),
+        correlation = _broadcast_1d(r.correlation, n, "correlation"),
     )
 end
 
@@ -148,10 +150,10 @@ end
 
 function resolution_from_dict(data::AbstractDict)
     return Resolution(;
-        energy_sigma_mev=get(data, "energy_sigma_mev", 0.0),
-        angle_half_width_deg=get(data, "angle_half_width_deg", nothing),
-        angle_sigma_deg=get(data, "angle_sigma_deg", nothing),
-        correlation=get(data, "correlation", 0.0),
+        energy_sigma_mev = get(data, "energy_sigma_mev", 0.0),
+        angle_half_width_deg = get(data, "angle_half_width_deg", nothing),
+        angle_sigma_deg = get(data, "angle_sigma_deg", nothing),
+        correlation = get(data, "correlation", 0.0),
     )
 end
 
@@ -188,15 +190,15 @@ struct Dataset
     label::String
 
     function Dataset(
-        energies_mev,
-        theta_deg;
-        values=nothing,
-        sigma=nothing,
-        resolution::Union{Nothing, Resolution}=nothing,
-        unit::Union{Symbol, AbstractString}=:barn,
-        exit_pair::Integer=1,
-        label::AbstractString="",
-    )
+            energies_mev,
+            theta_deg;
+            values = nothing,
+            sigma = nothing,
+            resolution::Union{Nothing, Resolution} = nothing,
+            unit::Union{Symbol, AbstractString} = :barn,
+            exit_pair::Integer = 1,
+            label::AbstractString = "",
+        )
         e_vec, t_vec = _broadcast_e_theta(energies_mev, theta_deg)
         n = length(e_vec)
 
@@ -209,9 +211,11 @@ struct Dataset
             vals_out = values isa Real ? [Float64(values)] : Float64.(collect(values))
             sig_out = sigma isa Real ? [Float64(sigma)] : Float64.(collect(sigma))
             if length(vals_out) != n || length(sig_out) != n
-                throw(ArgumentError(
-                    "values and sigma must match energies_mev length $(n); got $(length(vals_out)), $(length(sig_out))"
-                ))
+                throw(
+                    ArgumentError(
+                        "values and sigma must match energies_mev length $(n); got $(length(vals_out)), $(length(sig_out))"
+                    )
+                )
             end
             if any(s -> s <= 0.0, sig_out)
                 throw(ArgumentError("sigma must be positive everywhere"))
@@ -236,24 +240,24 @@ struct Dataset
 end
 
 function Dataset(
-    energies_mev,
-    theta_deg,
-    values,
-    sigma,
-    resolution=nothing,
-    unit=:barn,
-    exit_pair::Integer=1,
-    label::AbstractString="",
-)
+        energies_mev,
+        theta_deg,
+        values,
+        sigma,
+        resolution = nothing,
+        unit = :barn,
+        exit_pair::Integer = 1,
+        label::AbstractString = "",
+    )
     return Dataset(
         energies_mev,
         theta_deg;
-        values=values,
-        sigma=sigma,
-        resolution=resolution,
-        unit=unit,
-        exit_pair=exit_pair,
-        label=label,
+        values = values,
+        sigma = sigma,
+        resolution = resolution,
+        unit = unit,
+        exit_pair = exit_pair,
+        label = label,
     )
 end
 
@@ -286,7 +290,7 @@ function to_dict(d::Dataset)
     )
 end
 
-function dataset_from_dict(data::AbstractDict; zero_based::Bool=false)
+function dataset_from_dict(data::AbstractDict; zero_based::Bool = false)
     res_raw = get(data, "resolution", nothing)
     res = res_raw === nothing ? nothing : resolution_from_dict(res_raw)
     raw_ep = Int(get(data, "exit_pair", zero_based ? 0 : 1))
@@ -294,12 +298,12 @@ function dataset_from_dict(data::AbstractDict; zero_based::Bool=false)
     return Dataset(
         data["energies_mev"],
         data["theta_deg"];
-        values=get(data, "values", nothing),
-        sigma=get(data, "sigma", nothing),
-        resolution=res,
-        unit=Symbol(get(data, "unit", "barn")),
-        exit_pair=ep,
-        label=get(data, "label", ""),
+        values = get(data, "values", nothing),
+        sigma = get(data, "sigma", nothing),
+        resolution = res,
+        unit = Symbol(get(data, "unit", "barn")),
+        exit_pair = ep,
+        label = get(data, "label", ""),
     )
 end
 
@@ -311,6 +315,6 @@ function to_file(d::Union{Dataset, Any}, path::AbstractString)
     return nothing
 end
 
-function dataset_from_file(path::AbstractString; zero_based::Bool=false)
-    return dataset_from_dict(JSON.parsefile(path); zero_based=zero_based)
+function dataset_from_file(path::AbstractString; zero_based::Bool = false)
+    return dataset_from_dict(JSON.parsefile(path); zero_based = zero_based)
 end

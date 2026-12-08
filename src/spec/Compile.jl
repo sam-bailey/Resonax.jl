@@ -7,8 +7,8 @@ const SLOPE_STEP_MEV = 1.0e-4
 const OBSERVED_ENERGY_REACH_MEV = 5.0
 
 function _open_channel_p_and_s(
-    pair_spec::ParticlePairSpec, ecm::Float64, radius_fm::Float64, ell::Int
-)
+        pair_spec::ParticlePairSpec, ecm::Float64, radius_fm::Float64, ell::Int
+    )
     coords = open_channel_coordinates(pair_spec, [ecm], [radius_fm])
     rho = coords.rho[1, 1]
     eta = coords.eta[1]
@@ -19,8 +19,8 @@ function _open_channel_p_and_s(
 end
 
 function _closed_channel_s(
-    pair_spec::ParticlePairSpec, ecm::Float64, radius_fm::Float64, ell::Int
-)
+        pair_spec::ParticlePairSpec, ecm::Float64, radius_fm::Float64, ell::Int
+    )
     coords = closed_channel_coordinates(pair_spec, [ecm], [radius_fm])
     return closed_channel_shift_function(coords.kappa_a[1, 1], coords.eta[1], ell)
 end
@@ -55,9 +55,11 @@ end
 function _penetrability(lvl::Level, ch::ReactionChannel, rxn::Reaction)
     ecm = lvl.energy_mev - effective_separation_energy(ch.pair, rxn)
     if ecm <= 0.0
-        throw(ArgumentError(
-            "Gamma width given for level at $(lvl.energy_mev) MeV, channel $(repr(ch.label)), which is at or below threshold; use an Amplitude"
-        ))
+        throw(
+            ArgumentError(
+                "Gamma width given for level at $(lvl.energy_mev) MeV, channel $(repr(ch.label)), which is at or below threshold; use an Amplitude"
+            )
+        )
     end
     return _open_channel_p_and_s(
         to_spec(ch.pair), ecm, effective_channel_radius(ch.pair, rxn), ch.ell
@@ -85,14 +87,16 @@ function _derive_boundary_condition(rxn::Reaction, ch::ReactionChannel, sector::
     elseif ecm0 < 0.0
         return _closed_channel_s(ps, ecm0, rad, ch.ell)
     end
-    throw(ArgumentError(
-        "cannot derive boundary condition for channel $(repr(ch.label)): first level of Jpi $(format_jpi(sector.jpi)) sits at threshold"
-    ))
+    throw(
+        ArgumentError(
+            "cannot derive boundary condition for channel $(repr(ch.label)): first level of Jpi $(format_jpi(sector.jpi)) sits at threshold"
+        )
+    )
 end
 
 function _background_r1_slope_term(
-    rxn::Reaction, lvl::Level, ch::ReactionChannel, shift::Float64
-)
+        rxn::Reaction, lvl::Level, ch::ReactionChannel, shift::Float64
+    )
     jpi = spin_parity(lvl)
     bg = nothing
     for b in rxn.backgrounds
@@ -136,9 +140,11 @@ function observed_amplitudes(lvl::Level, rxn::Reaction)
         end
     end
     if !isempty(ratios) && denominator <= 0.0
-        throw(ArgumentError(
-            "no observed amplitudes give the widths of level at $(lvl.energy_mev) MeV: widths are too large for shift slopes"
-        ))
+        throw(
+            ArgumentError(
+                "no observed amplitudes give the widths of level at $(lvl.energy_mev) MeV: widths are too large for shift slopes"
+            )
+        )
     end
     for (lbl, rat) in ratios
         signed = (lvl.widths[lbl]::Gamma).value_kev
@@ -148,21 +154,23 @@ function observed_amplitudes(lvl::Level, rxn::Reaction)
 end
 
 function _resolve_width(
-    width::Width,
-    lvl::Level,
-    ch::ReactionChannel,
-    pair_spec::ParticlePairSpec,
-    separation_energy_mev::Float64,
-    radius_fm::Float64,
-)
+        width::Width,
+        lvl::Level,
+        ch::ReactionChannel,
+        pair_spec::ParticlePairSpec,
+        separation_energy_mev::Float64,
+        radius_fm::Float64,
+    )
     if width isa Amplitude
         return width.value_mev_sqrt
     end
     ecm = lvl.energy_mev - separation_energy_mev
     if ecm <= 0.0
-        throw(ArgumentError(
-            "Gamma width given for level at $(lvl.energy_mev) MeV, channel $(repr(ch.label)), which is at or below threshold; use an Amplitude"
-        ))
+        throw(
+            ArgumentError(
+                "Gamma width given for level at $(lvl.energy_mev) MeV, channel $(repr(ch.label)), which is at or below threshold; use an Amplitude"
+            )
+        )
     end
     p_c, _ = _open_channel_p_and_s(pair_spec, ecm, radius_fm, ch.ell)
     gamma_mev = width.value_kev * KEV_TO_MEV
@@ -184,14 +192,16 @@ function _amplitude_bound(lvl::Level, ch::ReactionChannel, rxn::Reaction)
         rest = 1.0 - rat * slope
         return rest > 0.0 ? sqrt(rat / rest) : Inf
     end
-    return abs(_resolve_width(
-        bound,
-        lvl,
-        ch,
-        to_spec(ch.pair),
-        effective_separation_energy(ch.pair, rxn),
-        effective_channel_radius(ch.pair, rxn),
-    ))
+    return abs(
+        _resolve_width(
+            bound,
+            lvl,
+            ch,
+            to_spec(ch.pair),
+            effective_separation_energy(ch.pair, rxn),
+            effective_channel_radius(ch.pair, rxn),
+        )
+    )
 end
 
 # --- Compiled metadata structures ------------------------------------------
@@ -378,21 +388,21 @@ end
 const _EXPANSION_CACHE = Dict{Tuple{Int, Float64, Float64, Float64, Float64, Int, Float64}, CoulombExpansion}()
 
 function _cached_expansion(
-    charge_product::Int,
-    reduced_mass_mev::Float64,
-    radius_fm::Float64,
-    lo::Float64,
-    hi::Float64,
-    n_ell::Int,
-    tolerance::Float64,
-)
+        charge_product::Int,
+        reduced_mass_mev::Float64,
+        radius_fm::Float64,
+        lo::Float64,
+        hi::Float64,
+        n_ell::Int,
+        tolerance::Float64,
+    )
     key = (charge_product, reduced_mass_mev, radius_fm, lo, hi, n_ell, tolerance)
     if !haskey(_EXPANSION_CACHE, key)
         if length(_EXPANSION_CACHE) >= 256
             empty!(_EXPANSION_CACHE)
         end
         _EXPANSION_CACHE[key] = build_coulomb_expansion(
-            charge_product, reduced_mass_mev, radius_fm, (lo, hi), n_ell; tolerance=tolerance
+            charge_product, reduced_mass_mev, radius_fm, (lo, hi), n_ell; tolerance = tolerance
         )
     end
     return _EXPANSION_CACHE[key]
@@ -406,9 +416,11 @@ expansions for `rxn`, leaving dataset `coulomb_expansions` empty.
 """
 function compile_structure(rxn::Reaction)
     if isempty(rxn.levels) && isempty(rxn.backgrounds)
-        throw(ArgumentError(
-            "the reaction has no levels or backgrounds, so it has no scattering to compute"
-        ))
+        throw(
+            ArgumentError(
+                "the reaction has no levels or backgrounds, so it has no scattering to compute"
+            )
+        )
     end
 
     pairs = reaction_pairs(rxn)
@@ -440,7 +452,7 @@ function compile_structure(rxn::Reaction)
 
         e_bounds = [
             lvl.energy_range === nothing ? (-Inf, Inf) : lvl.energy_range
-            for lvl in sector.levels
+                for lvl in sector.levels
         ]
 
         for (l_idx, lvl) in enumerate(sector.levels)
@@ -629,7 +641,7 @@ function default_energy_range(rxn::Reaction)
     for lvl in rxn.levels
         for ch in rxn.channels
             if haskey(lvl.widths, ch.label) &&
-               lvl.energy_mev - effective_separation_energy(ch.pair, rxn) > 0.0
+                    lvl.energy_mev - effective_separation_energy(ch.pair, rxn) > 0.0
                 e_cm = lvl.energy_mev - ent_sep
                 e_cm > 0.0 && push!(positive, e_cm)
             end
@@ -651,14 +663,16 @@ end
 Return `spec` populated with Coulomb expansions over `energy_range_mev` (entrance c.m. MeV).
 """
 function with_coulomb_expansions(
-    spec::ProblemSpec,
-    energy_range_mev::Tuple{Real, Real};
-    tolerance::Real=DEFAULT_TOLERANCE,
-)
+        spec::ProblemSpec,
+        energy_range_mev::Tuple{Real, Real};
+        tolerance::Real = DEFAULT_TOLERANCE,
+    )
     lo, hi = Float64(energy_range_mev[1]), Float64(energy_range_mev[2])
-    (0.0 < lo < hi) || throw(ArgumentError(
-        "energy_range_mev must be increasing and above the entrance threshold, got $(energy_range_mev)"
-    ))
+    (0.0 < lo < hi) || throw(
+        ArgumentError(
+            "energy_range_mev must be increasing and above the entrance threshold, got $(energy_range_mev)"
+        )
+    )
     tol = Float64(tolerance)
     n_ell_by_pair = ones(Int, length(spec.pairs))
     for sector in spec.sectors
@@ -701,22 +715,22 @@ end
 Compile `rxn` into `(ProblemSpec, Params)` with Coulomb expansions.
 """
 function compile_reaction(
-    rxn::Reaction;
-    energy_range_mev::Union{Nothing, Tuple{Real, Real}}=nothing,
-    coulomb_tolerance::Real=DEFAULT_TOLERANCE,
-)
+        rxn::Reaction;
+        energy_range_mev::Union{Nothing, Tuple{Real, Real}} = nothing,
+        coulomb_tolerance::Real = DEFAULT_TOLERANCE,
+    )
     spec, params = compile_structure(rxn)
     er = energy_range_mev === nothing ? default_energy_range(rxn) : energy_range_mev
-    return with_coulomb_expansions(spec, er; tolerance=coulomb_tolerance), params
+    return with_coulomb_expansions(spec, er; tolerance = coulomb_tolerance), params
 end
 
 function _channel_l_and_slope(
-    pair_spec::ParticlePairSpec,
-    ecm::Float64,
-    radius_fm::Float64,
-    ell::Int;
-    step::Float64=SLOPE_STEP_MEV,
-)
+        pair_spec::ParticlePairSpec,
+        ecm::Float64,
+        radius_fm::Float64,
+        ell::Int;
+        step::Float64 = SLOPE_STEP_MEV,
+    )
     function eval_l(e::Float64)
         if e > 0.0
             p, s = _open_channel_p_and_s(pair_spec, e, radius_fm, ell)
@@ -749,14 +763,14 @@ Precompute real-axis `(L(E) - B, dL/dE)` smoothness grids for every active
 smooth background sector.
 """
 function build_background_smoothness(
-    rxn::Reaction,
-    spec::ProblemSpec,
-    window_cm_mev::Tuple{Real, Real};
-    margin::Real=0.10,
-    soft_fraction::Real=0.65,
-    wall_factor::Real=1.5,
-    phase_step_max::Real=1.2,
-)
+        rxn::Reaction,
+        spec::ProblemSpec,
+        window_cm_mev::Tuple{Real, Real};
+        margin::Real = 0.1,
+        soft_fraction::Real = 0.65,
+        wall_factor::Real = 1.5,
+        phase_step_max::Real = 1.2,
+    )
     lo = Float64(window_cm_mev[1])
     hi = Float64(window_cm_mev[2])
     span = hi - lo
@@ -774,12 +788,12 @@ function build_background_smoothness(
     for (s_idx, (sector, sector_spec)) in enumerate(zip(reaction_sectors(rxn), spec.sectors))
         gamma_min = sector_spec.background_min_width_mev
         if !sector_spec.has_background ||
-           gamma_min === nothing ||
-           !(any(sector_spec.free_r0_triu) || any(sector_spec.free_r1_diag))
+                gamma_min === nothing ||
+                !(any(sector_spec.free_r0_triu) || any(sector_spec.free_r1_diag))
             continue
         end
         n_grid = max(25, min(101, ceil(Int, 4.0 * grid_span / gamma_min) + 1))
-        e_ex = collect(range(g_lo + sep0, g_hi + sep0; length=n_grid))
+        e_ex = collect(range(g_lo + sep0, g_hi + sep0; length = n_grid))
         bg = sector.background::Background
         bg_labels = Set(bg.channels)
         ch_indices = [i for (i, ch) in enumerate(sector.channels) if ch.label in bg_labels]

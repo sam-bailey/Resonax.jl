@@ -12,7 +12,7 @@ struct Particle
     mass_mev::Float64
     jpi::String
 
-    function Particle(label::AbstractString, z::Integer, mass_mev::Real, jpi::AbstractString="0+")
+    function Particle(label::AbstractString, z::Integer, mass_mev::Real, jpi::AbstractString = "0+")
         parse_jpi(jpi)
         lbl = String(label)
         if isempty(strip(lbl))
@@ -33,7 +33,7 @@ struct Particle
     end
 end
 
-Particle(label::AbstractString; z::Integer, mass_mev::Real, jpi::AbstractString="0+") =
+Particle(label::AbstractString; z::Integer, mass_mev::Real, jpi::AbstractString = "0+") =
     Particle(label, z, mass_mev, jpi)
 
 twice_spin(p::Particle) = parse_jpi(p.jpi).twice_j
@@ -57,12 +57,12 @@ struct ChannelPair
     separation_energy_mev::Union{Nothing, Float64}
 
     function ChannelPair(
-        projectile::Particle,
-        target::Particle;
-        threshold_mev::Real=0.0,
-        channel_radius_fm::Union{Nothing, Real}=nothing,
-        separation_energy_mev::Union{Nothing, Real}=nothing,
-    )
+            projectile::Particle,
+            target::Particle;
+            threshold_mev::Real = 0.0,
+            channel_radius_fm::Union{Nothing, Real} = nothing,
+            separation_energy_mev::Union{Nothing, Real} = nothing,
+        )
         thr = Float64(threshold_mev)
         rad = channel_radius_fm === nothing ? nothing : Float64(channel_radius_fm)
         sep = separation_energy_mev === nothing ? nothing : Float64(separation_energy_mev)
@@ -80,14 +80,14 @@ ChannelPair(
     projectile::Particle,
     target::Particle,
     threshold_mev::Real,
-    channel_radius_fm::Union{Nothing, Real}=nothing,
-    separation_energy_mev::Union{Nothing, Real}=nothing,
+    channel_radius_fm::Union{Nothing, Real} = nothing,
+    separation_energy_mev::Union{Nothing, Real} = nothing,
 ) = ChannelPair(
     projectile,
     target;
-    threshold_mev=threshold_mev,
-    channel_radius_fm=channel_radius_fm,
-    separation_energy_mev=separation_energy_mev,
+    threshold_mev = threshold_mev,
+    channel_radius_fm = channel_radius_fm,
+    separation_energy_mev = separation_energy_mev,
 )
 
 to_spec(pair::ChannelPair) =
@@ -164,14 +164,14 @@ struct Level
     width_max::Union{Nothing, Dict{String, Width}}
 
     function Level(
-        jpi::AbstractString,
-        energy_mev::Real,
-        widths::AbstractDict;
-        fixed::Union{Bool, AbstractVector, AbstractSet}=false,
-        kind::Union{Symbol, AbstractString}=:resonance,
-        energy_range::Union{Nothing, Tuple{Real, Real}}=nothing,
-        width_max::Union{Nothing, AbstractDict}=nothing,
-    )
+            jpi::AbstractString,
+            energy_mev::Real,
+            widths::AbstractDict;
+            fixed::Union{Bool, AbstractVector, AbstractSet} = false,
+            kind::Union{Symbol, AbstractString} = :resonance,
+            energy_range::Union{Nothing, Tuple{Real, Real}} = nothing,
+            width_max::Union{Nothing, AbstractDict} = nothing,
+        )
         parse_jpi(jpi)
         e_mev = Float64(energy_mev)
         if isempty(widths)
@@ -192,9 +192,11 @@ struct Level
             allowed = Set{String}(["energy"; collect(keys(w_dict))])
             unknown = setdiff(names, allowed)
             if !isempty(unknown)
-                throw(ArgumentError(
-                    "fixed names parameters the level does not have: $(sort!(collect(unknown)))"
-                ))
+                throw(
+                    ArgumentError(
+                        "fixed names parameters the level does not have: $(sort!(collect(unknown)))"
+                    )
+                )
             end
             names
         end
@@ -219,9 +221,11 @@ struct Level
         else
             extra = setdiff(Set{String}(String.(collect(keys(width_max)))), Set{String}(keys(w_dict)))
             if !isempty(extra)
-                throw(ArgumentError(
-                    "width_max names channels the level has no width in: $(sort!(collect(extra)))"
-                ))
+                throw(
+                    ArgumentError(
+                        "width_max names channels the level has no width in: $(sort!(collect(extra)))"
+                    )
+                )
             end
             Dict{String, Width}(String(k) => v for (k, v) in width_max)
         end
@@ -269,16 +273,16 @@ struct Background
     min_width_mev::Union{Nothing, Float64}
 
     function Background(
-        jpi::AbstractString,
-        channels::AbstractVector{<:AbstractString},
-        r0::AbstractMatrix{<:Real};
-        r1::Union{Nothing, AbstractVector{<:Real}}=nothing,
-        reference_energy_mev::Real=0.0,
-        fixed::Bool=false,
-        r0_max::Union{Nothing, AbstractMatrix{<:Real}}=nothing,
-        r1_max::Union{Nothing, AbstractVector{<:Real}}=nothing,
-        min_width_mev::Union{Nothing, Real}=nothing,
-    )
+            jpi::AbstractString,
+            channels::AbstractVector{<:AbstractString},
+            r0::AbstractMatrix{<:Real};
+            r1::Union{Nothing, AbstractVector{<:Real}} = nothing,
+            reference_energy_mev::Real = 0.0,
+            fixed::Bool = false,
+            r0_max::Union{Nothing, AbstractMatrix{<:Real}} = nothing,
+            r1_max::Union{Nothing, AbstractVector{<:Real}} = nothing,
+            min_width_mev::Union{Nothing, Real} = nothing,
+        )
         parse_jpi(jpi)
         ch = String.(collect(channels))
         if isempty(ch) || any(c -> isempty(strip(c)), ch)
@@ -296,7 +300,7 @@ struct Background
         if !all(isfinite, r0_arr)
             throw(ArgumentError("r0 must be finite"))
         end
-        if !isapprox(r0_arr, transpose(r0_arr); rtol=0.0, atol=1.0e-12)
+        if !isapprox(r0_arr, transpose(r0_arr); rtol = 0.0, atol = 1.0e-12)
             throw(ArgumentError("r0 must be symmetric"))
         end
         r0_sym = 0.5 .* (r0_arr .+ transpose(r0_arr))
@@ -334,11 +338,11 @@ struct Background
             end
             finite = isfinite.(m0) .& isfinite.(transpose(m0))
             if (isinf.(m0) != isinf.(transpose(m0))) || !isapprox(
-                ifelse.(finite, m0, 0.0),
-                ifelse.(finite, transpose(m0), 0.0);
-                rtol=0.0,
-                atol=1.0e-12,
-            )
+                    ifelse.(finite, m0, 0.0),
+                    ifelse.(finite, transpose(m0), 0.0);
+                    rtol = 0.0,
+                    atol = 1.0e-12,
+                )
                 throw(ArgumentError("r0_max must be symmetric"))
             end
             ifelse.(finite, 0.5 .* (m0 .+ transpose(m0)), m0)
@@ -375,11 +379,11 @@ struct Background
 end
 
 function Background(
-    jpi::AbstractString,
-    channels::AbstractVector{<:AbstractString},
-    r0::AbstractVector{<:AbstractVector{<:Real}};
-    kwargs...,
-)
+        jpi::AbstractString,
+        channels::AbstractVector{<:AbstractString},
+        r0::AbstractVector{<:AbstractVector{<:Real}};
+        kwargs...,
+    )
     n = length(channels)
     mat = Matrix{Float64}(undef, n, length(r0) == n ? length(r0[1]) : 0)
     if length(r0) != n
@@ -407,17 +411,19 @@ Base.:(==)(a::Background, b::Background) =
     a.r1_max == b.r1_max &&
     a.min_width_mev == b.min_width_mev
 
-Base.hash(b::Background, h::UInt) = hash((
-    b.jpi,
-    b.channels,
-    b.r0,
-    b.r1,
-    b.reference_energy_mev,
-    b.fixed,
-    b.r0_max,
-    b.r1_max,
-    b.min_width_mev,
-), h)
+Base.hash(b::Background, h::UInt) = hash(
+    (
+        b.jpi,
+        b.channels,
+        b.r0,
+        b.r1,
+        b.reference_energy_mev,
+        b.fixed,
+        b.r0_max,
+        b.r1_max,
+        b.min_width_mev,
+    ), h
+)
 
 spin_parity(bg::Background) = parse_jpi(bg.jpi)
 background_order(bg::Background) = bg.r1 === nothing ? :constant : :linear
@@ -428,13 +434,13 @@ background_order(bg::Background) = bg.r1 === nothing ? :constant : :linear
 Create a zero-initialized smooth `Background` for one `J^pi` sector.
 """
 function zero_background(
-    jpi::AbstractString,
-    channels::AbstractVector{<:AbstractString};
-    order::Union{Symbol, AbstractString}=:constant,
-    reference_energy_mev::Real=0.0,
-    fixed::Bool=false,
-    min_width_mev::Union{Nothing, Real}=nothing,
-)
+        jpi::AbstractString,
+        channels::AbstractVector{<:AbstractString};
+        order::Union{Symbol, AbstractString} = :constant,
+        reference_energy_mev::Real = 0.0,
+        fixed::Bool = false,
+        min_width_mev::Union{Nothing, Real} = nothing,
+    )
     ord = order isa Symbol ? order : Symbol(order)
     if !(ord in _BACKGROUND_ORDERS)
         throw(ArgumentError("order must be one of $(_BACKGROUND_ORDERS), got $(repr(order))"))
@@ -446,10 +452,10 @@ function zero_background(
         jpi,
         channels,
         r0;
-        r1=r1,
-        reference_energy_mev=reference_energy_mev,
-        fixed=fixed,
-        min_width_mev=min_width_mev,
+        r1 = r1,
+        reference_energy_mev = reference_energy_mev,
+        fixed = fixed,
+        min_width_mev = min_width_mev,
     )
 end
 
@@ -483,14 +489,14 @@ struct Reaction
     backgrounds::Vector{Background}
 
     function Reaction(
-        channel_radius_fm::Real,
-        separation_energy_mev::Real;
-        channels::AbstractVector{ReactionChannel},
-        levels::AbstractVector{Level}=Level[],
-        boundary_conditions::Union{Nothing, AbstractDict}=nothing,
-        parameters::Union{Symbol, AbstractString}=:formal,
-        backgrounds::AbstractVector{Background}=Background[],
-    )
+            channel_radius_fm::Real,
+            separation_energy_mev::Real;
+            channels::AbstractVector{ReactionChannel},
+            levels::AbstractVector{Level} = Level[],
+            boundary_conditions::Union{Nothing, AbstractDict} = nothing,
+            parameters::Union{Symbol, AbstractString} = :formal,
+            backgrounds::AbstractVector{Background} = Background[],
+        )
         pform = parameters isa Symbol ? parameters : Symbol(parameters)
         if !(pform in _PARAMETER_FORMS)
             throw(ArgumentError("parameters must be one of $(_PARAMETER_FORMS), got $(repr(parameters))"))
@@ -516,9 +522,11 @@ struct Reaction
         for lvl in lvl_vec
             for lbl in keys(lvl.widths)
                 if !(lbl in label_set)
-                    throw(ArgumentError(
-                        "level at $(lvl.energy_mev) MeV references unknown channel $(repr(lbl))"
-                    ))
+                    throw(
+                        ArgumentError(
+                            "level at $(lvl.energy_mev) MeV references unknown channel $(repr(lbl))"
+                        )
+                    )
                 end
             end
         end
@@ -532,9 +540,11 @@ struct Reaction
             push!(seen_bg, jpi)
             for lbl in bg.channels
                 if !(lbl in label_set)
-                    throw(ArgumentError(
-                        "background for $(bg.jpi) references unknown channel $(repr(lbl))"
-                    ))
+                    throw(
+                        ArgumentError(
+                            "background for $(bg.jpi) references unknown channel $(repr(lbl))"
+                        )
+                    )
                 end
             end
         end
@@ -556,22 +566,22 @@ struct Reaction
 end
 
 function Reaction(
-    channel_radius_fm::Real,
-    separation_energy_mev::Real,
-    channels::AbstractVector{ReactionChannel},
-    levels::AbstractVector{Level}=Level[];
-    boundary_conditions::Union{Nothing, AbstractDict}=nothing,
-    parameters::Union{Symbol, AbstractString}=:formal,
-    backgrounds::AbstractVector{Background}=Background[],
-)
+        channel_radius_fm::Real,
+        separation_energy_mev::Real,
+        channels::AbstractVector{ReactionChannel},
+        levels::AbstractVector{Level} = Level[];
+        boundary_conditions::Union{Nothing, AbstractDict} = nothing,
+        parameters::Union{Symbol, AbstractString} = :formal,
+        backgrounds::AbstractVector{Background} = Background[],
+    )
     return Reaction(
         channel_radius_fm,
         separation_energy_mev;
-        channels=channels,
-        levels=levels,
-        boundary_conditions=boundary_conditions,
-        parameters=parameters,
-        backgrounds=backgrounds,
+        channels = channels,
+        levels = levels,
+        boundary_conditions = boundary_conditions,
+        parameters = parameters,
+        backgrounds = backgrounds,
     )
 end
 
@@ -648,22 +658,24 @@ function reaction_sectors(rxn::Reaction)
         for ch in sector_channels
             ps = to_spec(ch.pair)
             if !is_allowed_channel(
-                ps.projectile.twice_spin,
-                ps.target.twice_spin,
-                ps.projectile.parity,
-                ps.target.parity,
-                twice_channel_spin(ch),
-                ch.ell,
-                jpi,
-            )
-                throw(ArgumentError(
-                    "channel $(repr(ch.label)) (ell=$(ch.ell), s=$(ch.channel_spin)) is not allowed for Jpi sector $(format_jpi(jpi))"
-                ))
+                    ps.projectile.twice_spin,
+                    ps.target.twice_spin,
+                    ps.projectile.parity,
+                    ps.target.parity,
+                    twice_channel_spin(ch),
+                    ch.ell,
+                    jpi,
+                )
+                throw(
+                    ArgumentError(
+                        "channel $(repr(ch.label)) (ell=$(ch.ell), s=$(ch.channel_spin)) is not allowed for Jpi sector $(format_jpi(jpi))"
+                    )
+                )
             end
         end
         push!(sectors, Sector(jpi, sector_channels, lvls, bg))
     end
-    sort!(sectors; by=s -> (s.jpi.twice_j, Int(s.jpi.parity)))
+    sort!(sectors; by = s -> (s.jpi.twice_j, Int(s.jpi.parity)))
     return sectors
 end
 
@@ -676,7 +688,7 @@ function _allowed_channels(channels::Vector{ReactionChannel})
             push!(get!(found, SpinParity(tj, par), ReactionChannel[]), ch)
         end
     end
-    ordered_keys = sort!(collect(keys(found)); by=jpi -> (jpi.twice_j, Int(jpi.parity)))
+    ordered_keys = sort!(collect(keys(found)); by = jpi -> (jpi.twice_j, Int(jpi.parity)))
     return [(jpi, found[jpi]) for jpi in ordered_keys]
 end
 
@@ -695,12 +707,12 @@ end
 Return `rxn` with a zero-initialized smooth background in each active `J^pi` sector.
 """
 function with_background(
-    rxn::Reaction,
-    datasets::AbstractVector{Dataset};
-    order::Union{Symbol, AbstractString}=:constant,
-    jpis::Union{Nothing, AbstractVector{<:AbstractString}}=nothing,
-    pairs=:measured,
-)
+        rxn::Reaction,
+        datasets::AbstractVector{Dataset};
+        order::Union{Symbol, AbstractString} = :constant,
+        jpis::Union{Nothing, AbstractVector{<:AbstractString}} = nothing,
+        pairs = :measured,
+    )
     ord = order isa Symbol ? order : Symbol(order)
     if !(ord in _BACKGROUND_ORDERS)
         throw(ArgumentError("order must be one of $(_BACKGROUND_ORDERS), got $(repr(order))"))
@@ -714,9 +726,11 @@ function with_background(
     elseif pairs === :measured || pairs == "measured"
         for d in datasets
             if !(1 <= d.exit_pair <= n_pairs)
-                throw(ArgumentError(
-                    "dataset $(repr(d.label)) has exit_pair=$(d.exit_pair); reaction has $(n_pairs) pairs"
-                ))
+                throw(
+                    ArgumentError(
+                        "dataset $(repr(d.label)) has exit_pair=$(d.exit_pair); reaction has $(n_pairs) pairs"
+                    )
+                )
             end
         end
         union(Set([1]), Set(d.exit_pair for d in datasets))
@@ -766,29 +780,29 @@ function with_background(
             zero_background(
                 format_jpi(jpi),
                 [c.label for c in chs];
-                order=ord,
-                reference_energy_mev=reference,
+                order = ord,
+                reference_energy_mev = reference,
             ),
         )
     end
     return Reaction(
         rxn.channel_radius_fm,
         rxn.separation_energy_mev;
-        channels=rxn.channels,
-        levels=rxn.levels,
-        boundary_conditions=rxn.boundary_conditions,
-        parameters=rxn.parameters,
-        backgrounds=[rxn.backgrounds; added],
+        channels = rxn.channels,
+        levels = rxn.levels,
+        boundary_conditions = rxn.boundary_conditions,
+        parameters = rxn.parameters,
+        backgrounds = [rxn.backgrounds; added],
     )
 end
 
 function _default_background_bounds(
-    rxn::Reaction,
-    lo::Float64,
-    hi::Float64;
-    min_width_mev::Union{Nothing, Float64},
-    cap::Float64,
-)
+        rxn::Reaction,
+        lo::Float64,
+        hi::Float64;
+        min_width_mev::Union{Nothing, Float64},
+        cap::Float64,
+    )
     span = hi - lo
     sep0 = effective_separation_energy(reaction_pairs(rxn)[1], rxn)
     data_lo_ex = lo + sep0
@@ -816,12 +830,12 @@ function _default_background_bounds(
                 bg.jpi,
                 bg.channels,
                 bg.r0;
-                r1=bg.r1,
-                reference_energy_mev=bg.reference_energy_mev,
-                fixed=bg.fixed,
-                r0_max=r0_max,
-                r1_max=r1_max,
-                min_width_mev=mw,
+                r1 = bg.r1,
+                reference_energy_mev = bg.reference_energy_mev,
+                fixed = bg.fixed,
+                r0_max = r0_max,
+                r1_max = r1_max,
+                min_width_mev = mw,
             ),
         )
     end
@@ -834,13 +848,13 @@ end
 Return `rxn` with default energy bounds, width bounds, and background smoothness widths.
 """
 function with_default_constraints(
-    rxn::Reaction,
-    datasets::AbstractVector{Dataset};
-    margin::Real=0.2,
-    resonance_wigner::Real=3.0,
-    background_min_width_mev::Union{Nothing, Real}=nothing,
-    background_cap::Real=20.0,
-)
+        rxn::Reaction,
+        datasets::AbstractVector{Dataset};
+        margin::Real = 0.2,
+        resonance_wigner::Real = 3.0,
+        background_min_width_mev::Union{Nothing, Real} = nothing,
+        background_cap::Real = 20.0,
+    )
     mw_arg = background_min_width_mev === nothing ? nothing : Float64(background_min_width_mev)
     if mw_arg !== nothing && (!isfinite(mw_arg) || mw_arg <= 0.0)
         throw(ArgumentError("background_min_width_mev must be positive and finite"))
@@ -875,25 +889,25 @@ function with_default_constraints(
                 lvl.jpi,
                 lvl.energy_mev,
                 lvl.widths;
-                fixed=lvl.fixed,
-                kind=lvl.kind,
-                energy_range=er,
-                width_max=wm,
+                fixed = lvl.fixed,
+                kind = lvl.kind,
+                energy_range = er,
+                width_max = wm,
             ),
         )
     end
 
     bgs = isempty(rxn.backgrounds) ? Background[] :
-        _default_background_bounds(rxn, lo, hi; min_width_mev=mw_arg, cap=cap)
+        _default_background_bounds(rxn, lo, hi; min_width_mev = mw_arg, cap = cap)
 
     return Reaction(
         rxn.channel_radius_fm,
         rxn.separation_energy_mev;
-        channels=rxn.channels,
-        levels=levels,
-        boundary_conditions=rxn.boundary_conditions,
-        parameters=rxn.parameters,
-        backgrounds=bgs,
+        channels = rxn.channels,
+        levels = levels,
+        boundary_conditions = rxn.boundary_conditions,
+        parameters = rxn.parameters,
+        backgrounds = bgs,
     )
 end
 
@@ -935,9 +949,9 @@ function _pair_from_dict(d::AbstractDict)
     return ChannelPair(
         _particle_from_dict(d["projectile"]),
         _particle_from_dict(d["target"]);
-        threshold_mev=d["threshold_mev"],
-        channel_radius_fm=get(d, "channel_radius_fm", nothing),
-        separation_energy_mev=get(d, "separation_energy_mev", nothing),
+        threshold_mev = d["threshold_mev"],
+        channel_radius_fm = get(d, "channel_radius_fm", nothing),
+        separation_energy_mev = get(d, "separation_energy_mev", nothing),
     )
 end
 
@@ -964,10 +978,10 @@ function _level_from_dict(d::AbstractDict)
         d["jpi"],
         d["energy_mev"],
         Dict{String, Width}(k => _width_from_dict(v) for (k, v) in d["widths"]);
-        fixed=fixed_val,
-        kind=Symbol(d["kind"]),
-        energy_range=er,
-        width_max=wm,
+        fixed = fixed_val,
+        kind = Symbol(d["kind"]),
+        energy_range = er,
+        width_max = wm,
     )
 end
 
@@ -1007,12 +1021,12 @@ function _background_from_dict(d::AbstractDict)
         d["jpi"],
         String.(collect(d["channels"])),
         _rows_to_mat(d["r0"]);
-        r1=r1_raw === nothing ? nothing : Float64.(collect(r1_raw)),
-        reference_energy_mev=Float64(get(d, "reference_energy_mev", 0.0)),
-        fixed=Bool(get(d, "fixed", false)),
-        r0_max=r0m_raw === nothing ? nothing : _rows_to_mat(r0m_raw),
-        r1_max=r1m_raw === nothing ? nothing : Float64.(collect(r1m_raw)),
-        min_width_mev=mw_raw === nothing ? nothing : Float64(mw_raw),
+        r1 = r1_raw === nothing ? nothing : Float64.(collect(r1_raw)),
+        reference_energy_mev = Float64(get(d, "reference_energy_mev", 0.0)),
+        fixed = Bool(get(d, "fixed", false)),
+        r0_max = r0m_raw === nothing ? nothing : _rows_to_mat(r0m_raw),
+        r1_max = r1m_raw === nothing ? nothing : Float64.(collect(r1m_raw)),
+        min_width_mev = mw_raw === nothing ? nothing : Float64(mw_raw),
     )
 end
 
@@ -1030,19 +1044,19 @@ function to_dict(rxn::Reaction)
                 "ell" => c.ell,
                 "channel_spin" => c.channel_spin,
             )
-            for c in rxn.channels
+                for c in rxn.channels
         ],
         "levels" => [to_dict(l) for l in rxn.levels],
         "backgrounds" => [to_dict(b) for b in rxn.backgrounds],
         "boundary_conditions" => rxn.boundary_conditions === nothing ? nothing : [
-            Dict{String, Any}("jpi" => jpi, "channel" => lbl, "value" => val)
-            for ((jpi, lbl), val) in sort!(collect(rxn.boundary_conditions); by=first)
-        ],
+                Dict{String, Any}("jpi" => jpi, "channel" => lbl, "value" => val)
+                for ((jpi, lbl), val) in sort!(collect(rxn.boundary_conditions); by = first)
+            ],
         "parameters" => String(rxn.parameters),
     )
 end
 
-function reaction_from_dict(d::AbstractDict; zero_based::Bool=false)
+function reaction_from_dict(d::AbstractDict; zero_based::Bool = false)
     pairs = [_pair_from_dict(p) for p in d["pairs"]]
     chs = [
         ReactionChannel(
@@ -1051,7 +1065,7 @@ function reaction_from_dict(d::AbstractDict; zero_based::Bool=false)
             c["ell"],
             c["channel_spin"],
         )
-        for c in d["channels"]
+            for c in d["channels"]
     ]
     bcs_raw = get(d, "boundary_conditions", nothing)
     bcs = if bcs_raw === nothing
@@ -1062,14 +1076,14 @@ function reaction_from_dict(d::AbstractDict; zero_based::Bool=false)
     return Reaction(
         d["channel_radius_fm"],
         d["separation_energy_mev"];
-        channels=chs,
-        levels=[_level_from_dict(l) for l in d["levels"]],
-        boundary_conditions=bcs,
-        parameters=Symbol(get(d, "parameters", "formal")),
-        backgrounds=[_background_from_dict(b) for b in get(d, "backgrounds", Any[])],
+        channels = chs,
+        levels = [_level_from_dict(l) for l in d["levels"]],
+        boundary_conditions = bcs,
+        parameters = Symbol(get(d, "parameters", "formal")),
+        backgrounds = [_background_from_dict(b) for b in get(d, "backgrounds", Any[])],
     )
 end
 
-function reaction_from_file(path::AbstractString; zero_based::Bool=false)
-    return reaction_from_dict(JSON.parsefile(path); zero_based=zero_based)
+function reaction_from_file(path::AbstractString; zero_based::Bool = false)
+    return reaction_from_dict(JSON.parsefile(path); zero_based = zero_based)
 end

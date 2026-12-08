@@ -66,9 +66,9 @@ function _unwrap_phase(phases::AbstractVector{Float64})
         d = Float64(phases[i]) - Float64(phases[i - 1])
         # Wrap step difference into (-pi, pi], preserving +pi for positive wraps.
         d_mod = (-pi < d <= pi) ? d : begin
-            w = mod(d + pi, two_pi) - pi
-            (w == -pi && d > 0.0) ? pi : w
-        end
+                w = mod(d + pi, two_pi) - pi
+                (w == -pi && d > 0.0) ? pi : w
+            end
         out[i] = out[i - 1] + d_mod
     end
     return out
@@ -103,26 +103,26 @@ Compute complex Coulomb wave functions `(F_l, G_l)` and radial derivatives
 `(F_l', G_l')` using adaptive-precision Arb ball arithmetic.
 """
 function coulomb_functions_complex(
-    z::Complex, eta::Complex, l::Complex; target_bits::Int=64, max_prec::Int=16384
-)
+        z::Complex, eta::Complex, l::Complex; target_bits::Int = 64, max_prec::Int = 16384
+    )
     z_c = ComplexF64(z)
     eta_c = ComplexF64(eta)
     l_c = ComplexF64(l)
 
     prec = 128
     while prec <= max_prec
-        F = AcbVector(2; prec=prec)
-        G = AcbVector(2; prec=prec)
-        Hp = AcbVector(2; prec=prec)
-        Hn = AcbVector(2; prec=prec)
+        F = AcbVector(2; prec = prec)
+        G = AcbVector(2; prec = prec)
+        Hp = AcbVector(2; prec = prec)
+        Hn = AcbVector(2; prec = prec)
         Arblib.hypgeom_coulomb_jet!(
             F,
             G,
             Hp,
             Hn,
-            Acb(l_c; prec=prec),
-            Acb(eta_c; prec=prec),
-            Acb(z_c; prec=prec),
+            Acb(l_c; prec = prec),
+            Acb(eta_c; prec = prec),
+            Acb(z_c; prec = prec),
             2,
             prec,
         )
@@ -140,18 +140,18 @@ function coulomb_functions_complex(z::Number, eta::Number, l::Number; kwargs...)
 end
 
 function _coulomb_single_real(
-    rho::Float64, eta::Float64, ell::Float64; target_bits::Int=64, max_prec::Int=16384
-)
+        rho::Float64, eta::Float64, ell::Float64; target_bits::Int = 64, max_prec::Int = 16384
+    )
     prec = 128
     while prec <= max_prec
-        F = ArbVector(2; prec=prec)
-        G = ArbVector(2; prec=prec)
+        F = ArbVector(2; prec = prec)
+        G = ArbVector(2; prec = prec)
         Arblib.hypgeom_coulomb_jet!(
             F,
             G,
-            Arb(ell; prec=prec),
-            Arb(eta; prec=prec),
-            Arb(rho; prec=prec),
+            Arb(ell; prec = prec),
+            Arb(eta; prec = prec),
+            Arb(rho; prec = prec),
             2,
             prec,
         )
@@ -171,13 +171,13 @@ Evaluate regular and irregular open-channel Coulomb functions `(F, G, F', G')`
 for `n_ell` consecutive partial waves starting at `ell_min`.
 """
 function coulomb_functions(
-    rho::Real,
-    eta::Real,
-    ell_min::Real=0.0,
-    n_ell::Integer=1;
-    target_bits::Int=64,
-    max_prec::Int=16384,
-)
+        rho::Real,
+        eta::Real,
+        ell_min::Real = 0.0,
+        n_ell::Integer = 1;
+        target_bits::Int = 64,
+        max_prec::Int = 16384,
+    )
     r = Float64(rho)
     et = Float64(eta)
     l0 = Float64(ell_min)
@@ -191,7 +191,7 @@ function coulomb_functions(
     gcp = Vector{Float64}(undef, nl)
     for k in 1:nl
         f, g, fp, gp = _coulomb_single_real(
-            r, et, l0 + (k - 1); target_bits=target_bits, max_prec=max_prec
+            r, et, l0 + (k - 1); target_bits = target_bits, max_prec = max_prec
         )
         fc[k] = f
         gc[k] = g
@@ -208,8 +208,8 @@ Evaluate the real Whittaker function `W_{kappa, mu}(z)` and its first two
 derivatives for positive `z` using adaptive-precision Arb arithmetic.
 """
 function whittaker_w_and_derivatives(
-    z::Real, kappa::Real, mu::Real; target_bits::Int=64, max_prec::Int=4096
-)
+        z::Real, kappa::Real, mu::Real; target_bits::Int = 64, max_prec::Int = 4096
+    )
     zv = Float64(z)
     kv = Float64(kappa)
     mv = Float64(mu)
@@ -217,24 +217,24 @@ function whittaker_w_and_derivatives(
 
     prec = 128
     while prec <= max_prec
-        za = Arb(zv; prec=prec)
-        ka = Arb(kv; prec=prec)
-        ma = Arb(mv; prec=prec)
-        c = ma + Arb(0.5; prec=prec)
+        za = Arb(zv; prec = prec)
+        ka = Arb(kv; prec = prec)
+        ma = Arb(mv; prec = prec)
+        c = ma + Arb(0.5; prec = prec)
         a = c - ka
         b = 1 + 2 * ma
 
-        u0 = Arb(; prec=prec)
-        u1 = Arb(; prec=prec)
-        u2 = Arb(; prec=prec)
+        u0 = Arb(; prec = prec)
+        u1 = Arb(; prec = prec)
+        u2 = Arb(; prec = prec)
         Arblib.hypgeom_u!(u0, a, b, za, prec)
         Arblib.hypgeom_u!(u1, a + 1, b + 1, za, prec)
         Arblib.hypgeom_u!(u2, a + 2, b + 2, za, prec)
 
         du = -a * u1
         d2u = a * (a + 1) * u2
-        pref = exp(-za / 2) * (za ^ c)
-        alpha = -Arb(0.5; prec=prec) + c / za
+        pref = exp(-za / 2) * (za^c)
+        alpha = -Arb(0.5; prec = prec) + c / za
         dalpha = -c / (za * za)
 
         w0 = pref * u0
@@ -255,8 +255,8 @@ Evaluate the closed-channel shift function `S_ell = kappa_rho * W'(kappa_rho) / 
 for positive `kappa_rho` and non-negative repulsive Sommerfeld parameter `eta`.
 """
 function closed_channel_shift_function(
-    kappa_rho::Real, eta::Real, ell::Integer; target_bits::Int=64, max_prec::Int=4096
-)
+        kappa_rho::Real, eta::Real, ell::Integer; target_bits::Int = 64, max_prec::Int = 4096
+    )
     kr = Float64(kappa_rho)
     et = Float64(eta)
     l = _validate_ell(ell)
@@ -265,14 +265,14 @@ function closed_channel_shift_function(
 
     prec = 128
     while prec <= max_prec
-        ka = Arb(kr; prec=prec)
-        eta_a = Arb(et; prec=prec)
-        a = Arb(l + 1; prec=prec) + eta_a
-        b = Arb(2 * l + 2; prec=prec)
+        ka = Arb(kr; prec = prec)
+        eta_a = Arb(et; prec = prec)
+        a = Arb(l + 1; prec = prec) + eta_a
+        b = Arb(2 * l + 2; prec = prec)
         two_kr = 2 * ka
 
-        u0 = Arb(; prec=prec)
-        u1 = Arb(; prec=prec)
+        u0 = Arb(; prec = prec)
+        u1 = Arb(; prec = prec)
         Arblib.hypgeom_u!(u0, a, b, two_kr, prec)
         Arblib.hypgeom_u!(u1, a + 1, b + 1, two_kr, prec)
 
@@ -291,12 +291,12 @@ end
 Exact neutral-pair `L_ell(z) = S_ell + i P_ell` via spherical Hankel recurrence.
 """
 function neutral_coulomb_l(
-    reduced_mass_mev::Float64,
-    radius_fm::Float64,
-    threshold_mev::Float64,
-    ell::Int,
-    z::ComplexF64,
-)
+        reduced_mass_mev::Float64,
+        radius_fm::Float64,
+        threshold_mev::Float64,
+        ell::Int,
+        z::ComplexF64,
+    )
     own = z - threshold_mev
     if real(own) >= 0.0
         rho = sqrt(2.0 * reduced_mass_mev * own) * radius_fm / HBAR_C_MEV_FM
@@ -344,11 +344,11 @@ Tabulate `P_ell`, `S_ell`, and `cos/sin phi_ell` on the Cartesian product of
 `rho` and `eta` for `n_ell` consecutive partial waves starting at `ell_min`.
 """
 function generate_coulomb_grid(
-    rho::AbstractVector{<:Real},
-    eta::AbstractVector{<:Real};
-    ell_min::Integer=0,
-    n_ell::Integer=1,
-)
+        rho::AbstractVector{<:Real},
+        eta::AbstractVector{<:Real};
+        ell_min::Integer = 0,
+        n_ell::Integer = 1,
+    )
     rho_v = Float64.(collect(rho))
     eta_v = Float64.(collect(eta))
     l0 = _validate_ell(ell_min)
@@ -420,12 +420,12 @@ Compute `(log P_ell, S_ell, phi_ell)` with shape `(n_energy, n_ell, 3)` at
 energies measured from the pair threshold. All energies must stay on one side.
 """
 function coulomb_values(
-    charge_product::Integer,
-    reduced_mass_mev::Real,
-    radius_fm::Real,
-    energies_mev::AbstractVector{<:Real},
-    n_ell::Integer,
-)
+        charge_product::Integer,
+        reduced_mass_mev::Real,
+        radius_fm::Real,
+        energies_mev::AbstractVector{<:Real},
+        n_ell::Integer,
+    )
     energies = Float64.(collect(energies_mev))
     nl = Int(n_ell)
     zp = Int(charge_product)
@@ -457,9 +457,11 @@ function coulomb_values(
         values[i, :, 3] = atan.(f, g)
     end
     if !all(isfinite, values)
-        throw(ArgumentError(
-            "Coulomb functions are not finite in [$(minimum(energies)), $(maximum(energies))] MeV"
-        ))
+        throw(
+            ArgumentError(
+                "Coulomb functions are not finite in [$(minimum(energies)), $(maximum(energies))] MeV"
+            )
+        )
     end
     return values
 end
@@ -522,12 +524,12 @@ function _fit_piece(table::Function, lower::Float64, upper::Float64, tolerance::
 end
 
 function _cover!(
-    table::Function,
-    lower::Float64,
-    upper::Float64,
-    tolerance::Float64,
-    pieces::Vector{Tuple{Float64, Float64, Array{Float64, 3}}},
-)
+        table::Function,
+        lower::Float64,
+        upper::Float64,
+        tolerance::Float64,
+        pieces::Vector{Tuple{Float64, Float64, Array{Float64, 3}}},
+    )
     stack = Tuple{Float64, Float64}[(lower, upper)]
     while !isempty(stack)
         a, b = pop!(stack)
@@ -537,9 +539,11 @@ function _cover!(
             continue
         end
         if length(pieces) + length(stack) >= _MAX_PIECES
-            throw(ArgumentError(
-                "Coulomb functions could not be expanded to $(tolerance) on t in [$(lower), $(upper)] MeV^(1/2) within $(_MAX_PIECES) pieces"
-            ))
+            throw(
+                ArgumentError(
+                    "Coulomb functions could not be expanded to $(tolerance) on t in [$(lower), $(upper)] MeV^(1/2) within $(_MAX_PIECES) pieces"
+                )
+            )
         end
         mid = 0.5 * (a + b)
         push!(stack, (mid, b))
@@ -549,14 +553,14 @@ function _cover!(
 end
 
 function _charged_threshold_bridge(
-    charge_product::Int,
-    reduced_mass_mev::Float64,
-    radius_fm::Float64,
-    gap::Float64,
-    open_start::Float64,
-    n_ell::Int,
-    tolerance::Float64,
-)
+        charge_product::Int,
+        reduced_mass_mev::Float64,
+        radius_fm::Float64,
+        gap::Float64,
+        open_start::Float64,
+        n_ell::Int,
+        tolerance::Float64,
+    )
     d = open_start
     neg_factors = [-2.5, -2.0, -1.6, -1.3, -1.0] .* d
     neg_e = gap < 0.9 * d ? sort!(vcat(neg_factors, -gap)) : neg_factors
@@ -576,9 +580,11 @@ function _charged_threshold_bridge(
 
     coeffs = _fit_piece(bridge_table, -gap, open_start, tolerance)
     if coeffs === nothing
-        throw(ArgumentError(
-            "closed-channel shift bridge could not be fitted on [-$(gap), $(open_start)] MeV to $(tolerance)"
-        ))
+        throw(
+            ArgumentError(
+                "closed-channel shift bridge could not be fitted on [-$(gap), $(open_start)] MeV to $(tolerance)"
+            )
+        )
     end
     return coeffs
 end
@@ -590,14 +596,14 @@ Build a piecewise Chebyshev expansion of `(log P_ell, S_ell, phi_ell)` in signed
 root energy over `energy_range_mev` (relative to the pair threshold).
 """
 function build_coulomb_expansion(
-    charge_product::Integer,
-    reduced_mass_mev::Real,
-    radius_fm::Real,
-    energy_range_mev::Tuple{Real, Real},
-    n_ell::Integer;
-    tolerance::Real=DEFAULT_TOLERANCE,
-    threshold_gap_mev::Real=DEFAULT_THRESHOLD_GAP_MEV,
-)
+        charge_product::Integer,
+        reduced_mass_mev::Real,
+        radius_fm::Real,
+        energy_range_mev::Tuple{Real, Real},
+        n_ell::Integer;
+        tolerance::Real = DEFAULT_TOLERANCE,
+        threshold_gap_mev::Real = DEFAULT_THRESHOLD_GAP_MEV,
+    )
     zp = Int(charge_product)
     mu = Float64(reduced_mass_mev)
     rad = Float64(radius_fm)
@@ -662,12 +668,12 @@ function build_coulomb_expansion(
 end
 
 function _evaluate_coulomb_point(
-    lower::Vector{Float64},
-    upper::Vector{Float64},
-    is_open::Vector{Float64},
-    coefficients::Array{Float64, 4},
-    e::T,
-) where {T <: Real}
+        lower::Vector{Float64},
+        upper::Vector{Float64},
+        is_open::Vector{Float64},
+        coefficients::Array{Float64, 4},
+        e::T,
+    ) where {T <: Real}
     n_piece = length(lower)
     n_ell = size(coefficients, 3)
 

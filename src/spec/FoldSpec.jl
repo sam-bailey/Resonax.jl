@@ -23,13 +23,13 @@ struct AnalyticFoldOptions
     kernel_angle_points::Int
 
     function AnalyticFoldOptions(;
-        tolerance::Real=1.0e-11,
-        max_degree::Integer=96,
-        pad_sigmas::Real=8.0,
-        coulomb_tolerance::Real=1.0e-11,
-        n_circle::Integer=20,
-        kernel_angle_points::Integer=15,
-    )
+            tolerance::Real = 1.0e-11,
+            max_degree::Integer = 96,
+            pad_sigmas::Real = 8.0,
+            coulomb_tolerance::Real = 1.0e-11,
+            n_circle::Integer = 20,
+            kernel_angle_points::Integer = 15,
+        )
         return new(
             Float64(tolerance),
             Int(max_degree),
@@ -106,17 +106,17 @@ end
 
 bernstein_parameter(x::AbstractArray) = bernstein_parameter.(x)
 
-function _charged_effective_opening_mev(pair::PairSpec, barrier_cutoff::Float64=_CHARGED_BARRIER_CUTOFF)
+function _charged_effective_opening_mev(pair::PairSpec, barrier_cutoff::Float64 = _CHARGED_BARRIER_CUTOFF)
     factor = 2.0 * pi * FINE_STRUCTURE_CONSTANT * pair.charge_product / barrier_cutoff
     return 0.5 * pair.reduced_mass_mev * factor * factor
 end
 
 function _fold_coulomb_table(
-    pair::PairSpec,
-    energies_mev::AbstractVector{Float64},
-    n_ell::Int;
-    gamow_subtract::Bool=false,
-)
+        pair::PairSpec,
+        energies_mev::AbstractVector{Float64},
+        n_ell::Int;
+        gamow_subtract::Bool = false,
+    )
     ne = length(energies_mev)
     table = zeros(Float64, ne, n_ell, 4)
     scale = FINE_STRUCTURE_CONSTANT * pair.charge_product * pair.reduced_mass_mev
@@ -144,8 +144,8 @@ function _fold_coulomb_table(
 end
 
 function _safe_closed_shift_table(
-    pair::PairSpec, own_energies_mev::AbstractVector{Float64}, n_ell::Int
-)
+        pair::PairSpec, own_energies_mev::AbstractVector{Float64}, n_ell::Int
+    )
     d_safe = 0.5 * pair.reduced_mass_mev * (FINE_STRUCTURE_CONSTANT * pair.charge_product / _SAFE_SHIFT_ETA)^2
     scale = FINE_STRUCTURE_CONSTANT * pair.charge_product * pair.reduced_mass_mev
 
@@ -181,13 +181,13 @@ function _safe_closed_shift_table(
 end
 
 function _fit_coulomb(
-    pair::PairSpec,
-    threshold_mev::Float64,
-    window::Tuple{Float64, Float64},
-    n_ell::Int,
-    tolerance::Float64;
-    gamow_subtract::Bool=false,
-)
+        pair::PairSpec,
+        threshold_mev::Float64,
+        window::Tuple{Float64, Float64},
+        n_ell::Int,
+        tolerance::Float64;
+        gamow_subtract::Bool = false,
+    )
     is_open = threshold_mev < window[1]
     own = abs.([window[1], window[2]] .- threshold_mev)
     root_window = sort!(sqrt.(own))
@@ -200,11 +200,11 @@ function _fit_coulomb(
             pair,
             is_open ? own_e : -own_e,
             n_ell;
-            gamow_subtract=gamow_subtract && is_open,
+            gamow_subtract = gamow_subtract && is_open,
         )
     end
 
-    held_out = collect(range(-0.97, 0.98; length=9))
+    held_out = collect(range(-0.97, 0.98; length = 9))
     reference = eval_table(held_out)
     best_err = Inf
     for degree in (12, 18, 26, 38, 56)
@@ -226,23 +226,25 @@ function _fit_coulomb(
             return root_window, permutedims(raw, (1, 3, 2))
         end
     end
-    throw(ArgumentError(
-        "Coulomb functions could not be fitted on [$(window[1]), $(window[2])] MeV to $(tolerance) (best error $(best_err)): use quadrature fold"
-    ))
+    throw(
+        ArgumentError(
+            "Coulomb functions could not be fitted on [$(window[1]), $(window[2])] MeV to $(tolerance) (best error $(best_err)): use quadrature fold"
+        )
+    )
 end
 
 function _fit_linear_closed_coulomb(
-    pair::PairSpec,
-    threshold_mev::Float64,
-    window::Tuple{Float64, Float64},
-    n_ell::Int,
-    tolerance::Float64,
-)
+        pair::PairSpec,
+        threshold_mev::Float64,
+        window::Tuple{Float64, Float64},
+        n_ell::Int,
+        tolerance::Float64,
+    )
     lo, hi = window
     mid, half = 0.5 * (lo + hi), 0.5 * (hi - lo)
     eval_table(x) = _safe_closed_shift_table(pair, mid .+ half .* x .- threshold_mev, n_ell)
 
-    held_out = collect(range(-0.97, 0.98; length=9))
+    held_out = collect(range(-0.97, 0.98; length = 9))
     reference = eval_table(held_out)
     best_err = Inf
     for degree in (12, 18, 26, 38, 56, 72)
@@ -258,20 +260,22 @@ function _fit_linear_closed_coulomb(
             return [lo, hi], permutedims(raw, (1, 3, 2))
         end
     end
-    throw(ArgumentError(
-        "closed-channel shift could not be fitted across threshold $(threshold_mev) MeV on [$(lo), $(hi)] MeV to $(tolerance) (best error $(best_err)): use quadrature fold"
-    ))
+    throw(
+        ArgumentError(
+            "closed-channel shift could not be fitted across threshold $(threshold_mev) MeV on [$(lo), $(hi)] MeV to $(tolerance) (best error $(best_err)): use quadrature fold"
+        )
+    )
 end
 
 function _fit_closed_coulomb_pieces(
-    pair::PairSpec,
-    threshold_mev::Float64,
-    lo::Float64,
-    hi::Float64,
-    d_eff::Float64,
-    n_ell::Int,
-    tolerance::Float64,
-)
+        pair::PairSpec,
+        threshold_mev::Float64,
+        lo::Float64,
+        hi::Float64,
+        d_eff::Float64,
+        n_ell::Int,
+        tolerance::Float64,
+    )
     try
         win, coef = _fit_linear_closed_coulomb(pair, threshold_mev, (lo, hi), n_ell, tolerance)
         return [(win, coef, 1.0)], Float64[]
@@ -288,15 +292,15 @@ function _fit_closed_coulomb_pieces(
 end
 
 function _fit_open_coulomb_pieces(
-    pair::PairSpec,
-    threshold_mev::Float64,
-    lo::Float64,
-    hi::Float64,
-    n_ell::Int,
-    tolerance::Float64,
-)
+        pair::PairSpec,
+        threshold_mev::Float64,
+        lo::Float64,
+        hi::Float64,
+        n_ell::Int,
+        tolerance::Float64,
+    )
     try
-        return [_fit_coulomb(pair, threshold_mev, (lo, hi), n_ell, tolerance; gamow_subtract=true)], Float64[]
+        return [_fit_coulomb(pair, threshold_mev, (lo, hi), n_ell, tolerance; gamow_subtract = true)], Float64[]
     catch err
         err isa ArgumentError || rethrow()
         u_lo = sqrt(lo - threshold_mev)
@@ -306,20 +310,20 @@ function _fit_open_coulomb_pieces(
         e_mid = threshold_mev + u_mid * u_mid
         e_mid_lo = threshold_mev + (u_mid - u_ov)^2
         e_mid_hi = threshold_mev + (u_mid + u_ov)^2
-        fit_a = _fit_coulomb(pair, threshold_mev, (lo, e_mid_hi), n_ell, tolerance; gamow_subtract=true)
-        fit_b = _fit_coulomb(pair, threshold_mev, (e_mid_lo, hi), n_ell, tolerance; gamow_subtract=true)
+        fit_a = _fit_coulomb(pair, threshold_mev, (lo, e_mid_hi), n_ell, tolerance; gamow_subtract = true)
+        fit_b = _fit_coulomb(pair, threshold_mev, (e_mid_lo, hi), n_ell, tolerance; gamow_subtract = true)
         return [fit_a, fit_b], Float64[e_mid]
     end
 end
 
 function _build_piecewise_coulomb(
-    spec::ProblemSpec,
-    thresholds::Vector{Float64},
-    coulomb_lo::Float64,
-    coulomb_hi::Float64,
-    n_ell::Int,
-    tolerance::Float64,
-)
+        spec::ProblemSpec,
+        thresholds::Vector{Float64},
+        coulomb_lo::Float64,
+        coulomb_hi::Float64,
+        n_ell::Int,
+        tolerance::Float64,
+    )
     n_pair = length(spec.pairs)
     pair_pieces = Vector{Vector{Tuple{Vector{Float64}, Array{Float64, 3}, Float64, Float64}}}()
     pair_splits = Vector{Vector{Float64}}()
@@ -347,7 +351,7 @@ function _build_piecewise_coulomb(
         if thr <= coulomb_lo || thr >= coulomb_hi
             is_op = thr <= coulomb_lo ? 1.0 : 0.0
             rw, cf = _fit_coulomb(
-                pair, thr, (coulomb_lo, coulomb_hi), n_ell, tolerance; gamow_subtract=true
+                pair, thr, (coulomb_lo, coulomb_hi), n_ell, tolerance; gamow_subtract = true
             )
             push!(pair_pieces, [(rw, cf, is_op, 0.0)])
             push!(pair_splits, Float64[])
@@ -430,7 +434,7 @@ function _build_piecewise_coulomb(
         Float64[p.channel_radius_fm for p in spec.pairs],
         Float64[
             2.0 * pi * FINE_STRUCTURE_CONSTANT * p.charge_product * sqrt(0.5 * p.reduced_mass_mev)
-            for p in spec.pairs
+                for p in spec.pairs
         ],
         pair_is_neutral,
     )
@@ -438,11 +442,11 @@ function _build_piecewise_coulomb(
 end
 
 function _interpolant_fold(
-    nodes::AbstractVector{Float64},
-    degree::Int,
-    x::AbstractVector{Float64},
-    s::AbstractVector{Float64},
-)
+        nodes::AbstractVector{Float64},
+        degree::Int,
+        x::AbstractVector{Float64},
+        s::AbstractVector{Float64},
+    )
     n = degree + 1
     vander = _chebvander(nodes, degree) # (n, n)
     cheb_mat = (2.0 / n) .* Matrix(transpose(vander))
@@ -459,14 +463,14 @@ function _interpolant_fold(
 end
 
 function _panel_fold_weights(
-    panel_lo::Float64,
-    panel_hi::Float64,
-    degree::Int,
-    query_e::Vector{Float64},
-    query_sigma::Vector{Float64};
-    root_side::Union{Nothing, String}=nothing,
-    include_right_edge::Bool=false,
-)
+        panel_lo::Float64,
+        panel_hi::Float64,
+        degree::Int,
+        query_e::Vector{Float64},
+        query_sigma::Vector{Float64};
+        root_side::Union{Nothing, String} = nothing,
+        include_right_edge::Bool = false,
+    )
     n = degree + 1
     nodes_x = [cos(pi * (j + 0.5) / n) for j in 0:(n - 1)]
     vander = _chebvander(nodes_x, degree)
@@ -534,15 +538,15 @@ function _panel_fold_weights(
 end
 
 function _panel_degree(
-    panel_lo::Float64,
-    panel_hi::Float64,
-    window_lo::Float64,
-    window_hi::Float64,
-    ellipse::Float64,
-    external_thresholds::Vector{Float64},
-    opts::AnalyticFoldOptions;
-    is_root::Bool,
-)
+        panel_lo::Float64,
+        panel_hi::Float64,
+        window_lo::Float64,
+        window_hi::Float64,
+        ellipse::Float64,
+        external_thresholds::Vector{Float64},
+        opts::AnalyticFoldOptions;
+        is_root::Bool,
+    )
     m_k, h_k = 0.5 * (panel_lo + panel_hi), 0.5 * (panel_hi - panel_lo)
     w_mid, w_half = 0.5 * (window_lo + window_hi), 0.5 * (window_hi - window_lo)
     angles = [2.0 * pi * j / 64 for j in 0:63]
@@ -550,28 +554,32 @@ function _panel_degree(
     rho_ext = minimum(bernstein_parameter.((external_thresholds .- m_k) ./ h_k))
     rho_ell = minimum(bernstein_parameter.((ell_pts .- m_k) ./ h_k))
     rho = min(rho_ext, rho_ell, POLE_ELLIPSE)
-    rho <= 1.0 + 1.0e-12 && throw(ArgumentError(
-        "analytic fold panel [$(panel_lo), $(panel_hi)] MeV lies too close to an external threshold"
-    ))
+    rho <= 1.0 + 1.0e-12 && throw(
+        ArgumentError(
+            "analytic fold panel [$(panel_lo), $(panel_hi)] MeV lies too close to an external threshold"
+        )
+    )
     deg = ceil(Int, log(1.0 / opts.tolerance) / log(rho))
     floor_deg = is_root ? 32 : 24
     deg = max(8 * ceil(Int, deg / 8), floor_deg)
-    deg > opts.max_degree && throw(ArgumentError(
-        "analytic fold needs remainder degree $(deg) (> max_degree=$(opts.max_degree)) on panel [$(panel_lo), $(panel_hi)] MeV"
-    ))
+    deg > opts.max_degree && throw(
+        ArgumentError(
+            "analytic fold needs remainder degree $(deg) (> max_degree=$(opts.max_degree)) on panel [$(panel_lo), $(panel_hi)] MeV"
+        )
+    )
     return deg
 end
 
 function _bound_ellipse_to_coulomb(
-    pw::PiecewiseCoulomb,
-    thresholds::Vector{Float64},
-    lo::Float64,
-    hi::Float64,
-    ellipse::Float64;
-    tail_limit::Float64=2.0,
-)
+        pw::PiecewiseCoulomb,
+        thresholds::Vector{Float64},
+        lo::Float64,
+        hi::Float64,
+        ellipse::Float64;
+        tail_limit::Float64 = 2.0,
+    )
     mid, half = 0.5 * (lo + hi), 0.5 * (hi - lo)
-    angles = collect(range(0.0, pi; length=33))
+    angles = collect(range(0.0, pi; length = 33))
     max_pieces, n_pair = size(pw.piece_is_open)
 
     piece_deg = zeros(Int, max_pieces, n_pair)
@@ -615,7 +623,7 @@ function _bound_ellipse_to_coulomb(
                 for x_edge in (x_l, x_r)
                     if (mid - a + 1.0e-9) < x_edge < (mid + a - 1.0e-9)
                         y_max = b * sqrt(max(0.0, 1.0 - ((x_edge - mid) / a)^2))
-                        for yv in range(0.0, y_max; length=9)
+                        for yv in range(0.0, y_max; length = 9)
                             push!(pts, ComplexF64(x_edge, yv))
                         end
                     end
@@ -628,7 +636,7 @@ function _bound_ellipse_to_coulomb(
                 rho_max = 0.0
                 for z in pts
                     xz = is_lin ? (2.0 * z - w_lo - w_hi) / (w_hi - w_lo) :
-                                  (2.0 * sqrt(sign_v * (z - thr)) - w_lo - w_hi) / (w_hi - w_lo)
+                        (2.0 * sqrt(sign_v * (z - thr)) - w_lo - w_hi) / (w_hi - w_lo)
                     rho_max = max(rho_max, bernstein_parameter(xz))
                 end
                 if d * log(max(rho_max, 1.0)) + log(0.5 * tail) > log(tail_limit)
@@ -653,7 +661,7 @@ function _bound_ellipse_to_coulomb(
 end
 
 function _build_panel_layout(lo::Float64, hi::Float64, splits::Vector{Tuple{Float64, String}})
-    inside = sort!([(e, k) for (e, k) in splits if lo + 1.0e-12 < e < hi - 1.0e-12]; by=first)
+    inside = sort!([(e, k) for (e, k) in splits if lo + 1.0e-12 < e < hi - 1.0e-12]; by = first)
     dedup = Tuple{Float64, String}[]
     for (e, k) in inside
         if !isempty(dedup) && abs(e - dedup[end][1]) <= 1.0e-12
@@ -697,18 +705,20 @@ struct _FoldWindow
 end
 
 function _fold_window(
-    spec::ProblemSpec,
-    energies::Vector{Float64},
-    sigma::Vector{Float64},
-    opts::AnalyticFoldOptions,
-)
+        spec::ProblemSpec,
+        energies::Vector{Float64},
+        sigma::Vector{Float64},
+        opts::AnalyticFoldOptions,
+    )
     s0 = spec.pairs[1].separation_energy_mev
     thresholds = Float64[p.separation_energy_mev - s0 for p in spec.pairs]
 
     if minimum(energies) <= 0.0 || any(energies .<= MIN_THRESHOLD_SIGMAS .* sigma)
-        throw(ArgumentError(
-            "entrance threshold at 0 MeV (c.m.) lies within $(MIN_THRESHOLD_SIGMAS) resolutions of the data; use fold=:quadrature"
-        ))
+        throw(
+            ArgumentError(
+                "entrance threshold at 0 MeV (c.m.) lies within $(MIN_THRESHOLD_SIGMAS) resolutions of the data; use fold=:quadrature"
+            )
+        )
     end
 
     e_max = maximum(energies)
@@ -739,9 +749,11 @@ function _fold_window(
     if isempty(internal_indices)
         deg = ceil(Int, log(1.0 / opts.tolerance) / log(min(rho, POLE_ELLIPSE)))
         deg = max(8 * ceil(Int, deg / 8), 16)
-        deg > opts.max_degree && throw(ArgumentError(
-            "analytic fold needs remainder degree $(deg) (> max_degree=$(opts.max_degree)) on [$(lo), $(hi)] MeV; use fold=:quadrature"
-        ))
+        deg > opts.max_degree && throw(
+            ArgumentError(
+                "analytic fold needs remainder degree $(deg) (> max_degree=$(opts.max_degree)) on [$(lo), $(hi)] MeV; use fold=:quadrature"
+            )
+        )
         return _FoldWindow(lo, hi, thresholds, external_list, Int[], ellipse, deg, deg + 1)
     end
 
@@ -760,8 +772,8 @@ function _fold_window(
     end
     panels, _ = _build_panel_layout(lo, hi, est_splits)
     degs = [
-        _panel_degree(p_lo, p_hi, lo, hi, ellipse, external_list, opts; is_root=(rs !== nothing))
-        for (p_lo, p_hi, rs) in panels
+        _panel_degree(p_lo, p_hi, lo, hi, ellipse, external_list, opts; is_root = (rs !== nothing))
+            for (p_lo, p_hi, rs) in panels
     ]
     return _FoldWindow(
         lo,
@@ -776,15 +788,15 @@ function _fold_window(
 end
 
 function _kernel_rows(
-    energies::Vector{Float64},
-    theta::Vector{Float64},
-    sigma::Vector{Float64},
-    width::Vector{Float64},
-    exit_pair_rows::Union{Nothing, Vector{Int}},
-    angle_sigma_deg,
-    correlation,
-    opts::AnalyticFoldOptions,
-)
+        energies::Vector{Float64},
+        theta::Vector{Float64},
+        sigma::Vector{Float64},
+        width::Vector{Float64},
+        exit_pair_rows::Union{Nothing, Vector{Int}},
+        angle_sigma_deg,
+        correlation,
+        opts::AnalyticFoldOptions,
+    )
     n = length(energies)
     if angle_sigma_deg === nothing
         corr_v = correlation isa Real ? [Float64(correlation)] : Float64.(collect(correlation))
@@ -852,10 +864,10 @@ function _unique_angle_pairs(theta::AbstractVector{Float64}, width::AbstractVect
 end
 
 function _deduplicate_angles(
-    theta::Vector{Float64},
-    width::Vector{Float64},
-    exit_pair_rows::Union{Nothing, Vector{Int}},
-)
+        theta::Vector{Float64},
+        width::Vector{Float64},
+        exit_pair_rows::Union{Nothing, Vector{Int}},
+    )
     if exit_pair_rows === nothing
         th_u, wd_u, ang_idx = _unique_angle_pairs(theta, width)
         return th_u, wd_u, ang_idx, Int[], UnitRange{Int}[]
@@ -886,16 +898,16 @@ end
 Build the parameter-independent half of an analytic energy fold group.
 """
 function build_analytic_fold(
-    spec::ProblemSpec,
-    energies_mev,
-    theta_deg,
-    sigma_mev;
-    half_width_deg=nothing,
-    angle_sigma_deg=nothing,
-    correlation=0.0,
-    exit_pair_index=nothing,
-    options::AnalyticFoldOptions=AnalyticFoldOptions(),
-)
+        spec::ProblemSpec,
+        energies_mev,
+        theta_deg,
+        sigma_mev;
+        half_width_deg = nothing,
+        angle_sigma_deg = nothing,
+        correlation = 0.0,
+        exit_pair_index = nothing,
+        options::AnalyticFoldOptions = AnalyticFoldOptions(),
+    )
     to_vec(x) = x isa Real ? [Float64(x)] : Float64.(collect(x))
     e_in = to_vec(energies_mev)
     th_in = to_vec(theta_deg)
@@ -905,10 +917,10 @@ function build_analytic_fold(
     n = max(length(e_in), length(th_in), length(sg_in), length(wd_in))
     n >= 1 || throw(ArgumentError("energies_mev must be a scalar or non-empty 1-D array"))
     for (name, arr) in (
-        ("energies_mev", energies_mev),
-        ("theta_deg", theta_deg),
-        ("sigma_mev", sigma_mev),
-    )
+            ("energies_mev", energies_mev),
+            ("theta_deg", theta_deg),
+            ("sigma_mev", sigma_mev),
+        )
         arr isa AbstractArray && ndims(arr) != 1 && ndims(arr) != 0 &&
             throw(ArgumentError("$(name) must be a scalar or non-empty 1-D array"))
     end
@@ -956,7 +968,7 @@ function build_analytic_fold(
     if isempty(win.internal_indices)
         fits = [
             _fit_coulomb(pair, thr, (coulomb_lo, coulomb_hi), n_ell, options.coulomb_tolerance)
-            for (pair, thr) in zip(spec.pairs, thresholds)
+                for (pair, thr) in zip(spec.pairs, thresholds)
         ]
         max_n = maximum(size(cf, 1) for (_, cf) in fits)
         coeffs = zeros(Float64, max_n, 4, n_ell, n_pair)
@@ -1011,7 +1023,7 @@ function build_analytic_fold(
     offset = 0
     for (k, (p_lo, p_hi, root_side)) in enumerate(panels)
         deg_k = _panel_degree(
-            p_lo, p_hi, lo, hi, ellipse, win.external_thresholds, options; is_root=(root_side !== nothing)
+            p_lo, p_hi, lo, hi, ellipse, win.external_thresholds, options; is_root = (root_side !== nothing)
         )
         ne, cm, wm = _panel_fold_weights(
             p_lo,
@@ -1019,8 +1031,8 @@ function build_analytic_fold(
             deg_k,
             energies,
             sigma;
-            root_side=root_side,
-            include_right_edge=(k == length(panels)),
+            root_side = root_side,
+            include_right_edge = (k == length(panels)),
         )
         push!(node_list, ne)
         push!(cheb_blocks, cm)
@@ -1065,8 +1077,8 @@ function build_analytic_fold(
 end
 
 function _coulomb_l_minus_b(
-    spec::ProblemSpec, fold::AnalyticFold, sector::Int, energies::AbstractVector{ComplexF64}
-)
+        spec::ProblemSpec, fold::AnalyticFold, sector::Int, energies::AbstractVector{ComplexF64}
+    )
     info = spec.sectors[sector]
     n_ch = length(info.ells)
     n_e = length(energies)
@@ -1074,8 +1086,8 @@ function _coulomb_l_minus_b(
 
     if fold.piecewise_coulomb === nothing
         for (c_idx, (pair, ell, boundary)) in enumerate(
-            zip(info.pair_indices, info.ells, info.boundary_conditions)
-        )
+                zip(info.pair_indices, info.ells, info.boundary_conditions)
+            )
             sign_v = fold.open_pairs[pair] > 0.0 ? 1.0 : -1.0
             lo, hi = fold.coulomb_root_windows[1, pair], fold.coulomb_root_windows[2, pair]
             thr = fold.thresholds_mev[pair]
@@ -1093,8 +1105,8 @@ function _coulomb_l_minus_b(
 
     pw = fold.piecewise_coulomb
     for (c_idx, (pair, ell, boundary)) in enumerate(
-        zip(info.pair_indices, info.ells, info.boundary_conditions)
-    )
+            zip(info.pair_indices, info.ells, info.boundary_conditions)
+        )
         thr = fold.thresholds_mev[pair]
         if pw.pair_is_neutral[pair]
             for (ei, z) in enumerate(energies)
@@ -1139,8 +1151,8 @@ Skip pole searches and circles for fixed levels that stay strictly diagonally
 dominant across the Bernstein ellipse.
 """
 function prune_fixed_levels(
-    spec::ProblemSpec, fold::AnalyticFold, params::Params, free::Params
-)
+        spec::ProblemSpec, fold::AnalyticFold, params::Params, free::Params
+    )
     lo, hi = fold.window_mev[1], fold.window_mev[2]
     rho = fold.pole_ellipse
     boundary = ComplexF64[
@@ -1148,7 +1160,7 @@ function prune_fixed_levels(
             x = 0.5 * (rho * cis(ang) + cis(-ang) / rho)
             0.5 * (lo + hi) + 0.5 * (hi - lo) * x
         end
-        for j in 0:255
+            for j in 0:255
     ]
 
     searched = Bool[]
@@ -1156,8 +1168,8 @@ function prune_fixed_levels(
     s0 = spec.pairs[1].separation_energy_mev
 
     for (i, (sec_spec, sec_p, sec_mask)) in enumerate(
-        zip(spec.sectors, params.sectors, free.sectors)
-    )
+            zip(spec.sectors, params.sectors, free.sectors)
+        )
         energies = sec_p.energies_mev .- s0
         if isempty(energies)
             push!(searched, false)
@@ -1203,7 +1215,7 @@ function prune_fixed_levels(
         outside = [bernstein_parameter((2.0 * e - lo - hi) / (hi - lo)) > rho for e in energies]
         distance = Float64[
             outside[k] ? minimum(abs(energies[k] - zb) for zb in boundary) : 0.0
-            for k in 1:n_lvl
+                for k in 1:n_lvl
         ]
         sector_is_fixed = !any(floats) && !bg_floats
         if sector_is_fixed && all(distance .> row)
@@ -1251,11 +1263,11 @@ Return `true` when two `(energies, sigma)` datasets share one overlapping fold
 window within 16 extra remainder nodes.
 """
 function merge_energy_range(
-    spec::ProblemSpec,
-    first::Tuple{AbstractVector{<:Real}, AbstractVector{<:Real}},
-    second::Tuple{AbstractVector{<:Real}, AbstractVector{<:Real}};
-    options::AnalyticFoldOptions=AnalyticFoldOptions(),
-)
+        spec::ProblemSpec,
+        first::Tuple{AbstractVector{<:Real}, AbstractVector{<:Real}},
+        second::Tuple{AbstractVector{<:Real}, AbstractVector{<:Real}};
+        options::AnalyticFoldOptions = AnalyticFoldOptions(),
+    )
     e1, s1 = Float64.(collect(first[1])), Float64.(collect(first[2]))
     e2, s2 = Float64.(collect(second[1])), Float64.(collect(second[2]))
     if max(minimum(e1), minimum(e2)) > min(maximum(e1), maximum(e2))

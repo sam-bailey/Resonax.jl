@@ -11,19 +11,19 @@ const ELL_VALUES = [0, 1, 2, 5]
     for rho in NORMAL_RHO, eta in NORMAL_ETA, ell in ELL_VALUES
         fc, gc, fcp, gcp = coulomb_functions(rho, eta, Float64(ell), 1)
         w = fcp[1] * gc[1] - fc[1] * gcp[1]
-        @test w ≈ 1.0 rtol=1e-12
+        @test w ≈ 1.0 rtol = 1.0e-12
     end
     for rho in SUB_COULOMB_RHO, eta in SUB_COULOMB_ETA, ell in ELL_VALUES
         fc, gc, fcp, gcp = coulomb_functions(rho, eta, Float64(ell), 1)
         w = fcp[1] * gc[1] - fc[1] * gcp[1]
-        @test w ≈ 1.0 rtol=1e-12
+        @test w ≈ 1.0 rtol = 1.0e-12
     end
     for rho in SUB_COULOMB_RHO, eta in SUB_COULOMB_ETA
         fc, gc, fcp, gcp = coulomb_functions(rho, eta, 0.0, 1)
         denom = fc[1]^2 + gc[1]^2
         p = rho / denom
         s = rho * (fc[1] * fcp[1] + gc[1] * gcp[1]) / denom
-        @test abs(p) < 1e-3 * max(abs(s), 1.0)
+        @test abs(p) < 1.0e-3 * max(abs(s), 1.0)
     end
 end
 
@@ -36,7 +36,7 @@ end
     ]
     for (z, eta, l) in cases
         f, g, fp, gp = coulomb_functions_complex(z, eta, l)
-        @test fp * g - f * gp ≈ 1.0 + 0.0im rtol=1e-12
+        @test fp * g - f * gp ≈ 1.0 + 0.0im rtol = 1.0e-12
     end
 end
 
@@ -46,19 +46,19 @@ end
         m = ell + 0.5
         w, _, wpp = whittaker_w_and_derivatives(z, k, m)
         residual = wpp + (-0.25 + k / z + (0.25 - m^2) / z^2) * w
-        @test abs(residual / w) < 1e-12
+        @test abs(residual / w) < 1.0e-12
     end
     # Neutral s-wave: S_0(kappa_rho, 0) = -kappa_rho
     for kr in (0.1, 1.0, 5.0, 20.0)
-        @test closed_channel_shift_function(kr, 0.0, 0) ≈ -kr rtol=1e-14 atol=1e-14
+        @test closed_channel_shift_function(kr, 0.0, 0) ≈ -kr rtol = 1.0e-14 atol = 1.0e-14
     end
 end
 
 @testset "Coulomb grid and Chebyshev expansions" begin
-    grid = generate_coulomb_grid([1.0, 5.0], [0.5, 3.0]; ell_min=0, n_ell=3)
+    grid = generate_coulomb_grid([1.0, 5.0], [0.5, 3.0]; ell_min = 0, n_ell = 3)
     @test size(grid.p) == (2, 2, 3)
     @test all(>(0.0), grid.p)
-    @test all(x -> abs(x - 1.0) < 1e-14, grid.cos_phi .^ 2 .+ grid.sin_phi .^ 2)
+    @test all(x -> abs(x - 1.0) < 1.0e-14, grid.cos_phi .^ 2 .+ grid.sin_phi .^ 2)
 
     charge, mass, radius = 6, 865.6125539320504, 3.6
     n_ell = 4
@@ -86,9 +86,9 @@ end
     k_vec = sqrt.(2.0 * mass_n .* abs.(vcat(e_neg, e_pos))) ./ HBAR_C_MEV_FM
     rho_vec = k_vec .* radius
     @test pn[1, 1:4] == zeros(4)
-    @test isapprox(sn[1, 1:4], -rho_vec[1:4]; rtol=held_out, atol=held_out)
-    @test isapprox(pn[1, 5:8], rho_vec[5:8]; rtol=held_out)
-    @test isapprox(sn[1, 5:8], zeros(4); atol=held_out)
+    @test isapprox(sn[1, 1:4], -rho_vec[1:4]; rtol = held_out, atol = held_out)
+    @test isapprox(pn[1, 5:8], rho_vec[5:8]; rtol = held_out)
+    @test isapprox(sn[1, 5:8], zeros(4); atol = held_out)
 
     # Charged threshold bridge (16O+d0 and 17O+p1)
     for (zp, m_p, r_p) in ((8, 1666.301, 5.1027), (8, 886.322, 4.8212))
@@ -109,7 +109,7 @@ end
         @test maximum(abs.(s_right[:, 2] .- s_right[:, 1])) < 1.0e-10
 
         p_br, _, _, _ = evaluate_coulomb_expansion(
-            exp_b, collect(range(-DEFAULT_THRESHOLD_GAP_MEV, open_start - 1e-7; length=5))
+            exp_b, collect(range(-DEFAULT_THRESHOLD_GAP_MEV, open_start - 1.0e-7; length = 5))
         )
         @test all(==(0.0), p_br)
     end

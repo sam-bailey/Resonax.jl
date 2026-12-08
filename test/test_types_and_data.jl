@@ -2,8 +2,8 @@ using Test
 using Resonax
 
 @testset "Units and Conventions" begin
-    @test HBAR_C_MEV_FM ≈ 197.3269804593025 atol=1e-14
-    @test FINE_STRUCTURE_CONSTANT ≈ 0.0072973525643 atol=1e-15
+    @test HBAR_C_MEV_FM ≈ 197.3269804593025 atol = 1.0e-14
+    @test FINE_STRUCTURE_CONSTANT ≈ 0.0072973525643 atol = 1.0e-15
     @test KEV_TO_MEV == 1.0e-3
     @test SQRT_KEV_TO_SQRT_MEV ≈ sqrt(1.0e-3)
     @test FM2_TO_BARN == 0.01
@@ -75,7 +75,7 @@ end
     ch0 = ReactionChannel("p0", pair, 0, "1/2")
     ch1 = ReactionChannel("p1", pair, 1, "1/2")
     lvl = Level("3/2-", 3.5032, Dict("p1" => Gamma(60.0)))
-    rxn = Reaction(3.6, 1.94351; channels=[ch0, ch1], levels=[lvl])
+    rxn = Reaction(3.6, 1.94351; channels = [ch0, ch1], levels = [lvl])
 
     @test entrance_pair(rxn) == pair
     @test reaction_pairs(rxn) == [pair]
@@ -85,21 +85,21 @@ end
     @test [c.label for c in secs[1].channels] == ["p1"]
     @test wigner_limit(rxn, "p1") > 0.0
 
-    res = Resolution(; energy_sigma_mev=0.01, angle_half_width_deg=2.0)
+    res = Resolution(; energy_sigma_mev = 0.01, angle_half_width_deg = 2.0)
     @test !is_correlated_kernel(res)
     pp = per_point(res, 3)
     @test pp.energy_sigma_mev == [0.01, 0.01, 0.01]
     @test pp.angle_half_width_deg == [2.0, 2.0, 2.0]
-    @test_throws ArgumentError Resolution(; energy_sigma_mev=-0.1)
-    @test_throws ArgumentError Resolution(; correlation=0.5)
+    @test_throws ArgumentError Resolution(; energy_sigma_mev = -0.1)
+    @test_throws ArgumentError Resolution(; correlation = 0.5)
 
-    ds = Dataset([0.5, 1.0], 90.0; values=[0.1, 0.2], sigma=[0.01, 0.02], resolution=res)
+    ds = Dataset([0.5, 1.0], 90.0; values = [0.1, 0.2], sigma = [0.01, 0.02], resolution = res)
     @test n_points(ds) == 2
     @test has_values(ds)
     @test ds.theta_deg == [90.0, 90.0]
     @test Resonax.dataset_from_dict(Resonax.to_dict(ds)) == ds
 
-    rxn_bg = with_background(rxn, [ds]; order=:linear)
+    rxn_bg = with_background(rxn, [ds]; order = :linear)
     @test length(rxn_bg.backgrounds) == 3
     rxn_c = with_default_constraints(rxn_bg, [ds])
     @test rxn_c.levels[1].energy_range === nothing
@@ -107,7 +107,7 @@ end
     @test rxn_c.backgrounds[1].min_width_mev ≈ 0.5
     @test Resonax.reaction_from_dict(Resonax.to_dict(rxn_c)) == rxn_c
 
-    ds_in = Dataset([0.5, 1.8], 90.0; values=[0.1, 0.2], sigma=[0.01, 0.02], resolution=res)
+    ds_in = Dataset([0.5, 1.8], 90.0; values = [0.1, 0.2], sigma = [0.01, 0.02], resolution = res)
     rxn_in = with_default_constraints(rxn_bg, [ds_in])
     @test rxn_in.levels[1].energy_range !== nothing
 end

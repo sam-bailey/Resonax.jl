@@ -1,0 +1,5 @@
+# Commits that only reformat code. `git blame` skips them if you run:
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# Format all Julia code with Runic
+a0155f2e7dcbd5887c3373217e74c313efbb058e
