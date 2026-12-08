@@ -122,21 +122,21 @@ function _fold_coulomb_table(
     scale = FINE_STRUCTURE_CONSTANT * pair.charge_product * pair.reduced_mass_mev
     for (i, energy) in enumerate(energies_mev)
         k = sqrt(2.0 * pair.reduced_mass_mev * abs(energy)) / HBAR_C_MEV_FM
-        eta = scale / (HBAR_C_MEV_FM * k)
-        rho = k * pair.channel_radius_fm
+        η = scale / (HBAR_C_MEV_FM * k)
+        ρ = k * pair.channel_radius_fm
         if energy < 0.0
             for ell in 0:(n_ell - 1)
-                table[i, ell + 1, 2] = closed_channel_shift_function(rho, eta, ell)
+                table[i, ell + 1, 2] = closed_channel_shift_function(ρ, η, ell)
             end
             continue
         end
-        f, g, fp, gp = coulomb_functions(rho, eta, 0.0, n_ell)
+        f, g, fp, gp = coulomb_functions(ρ, η, 0.0, n_ell)
         denom = f .^ 2 .+ g .^ 2
-        table[i, :, 1] = log.(rho ./ denom) .+ (gamow_subtract ? 2.0 * pi * eta : 0.0)
-        table[i, :, 2] = rho .* (f .* fp .+ g .* gp) ./ denom
+        table[i, :, 1] = log.(ρ ./ denom) .+ (gamow_subtract ? 2.0 * pi * η : 0.0)
+        table[i, :, 2] = ρ .* (f .* fp .+ g .* gp) ./ denom
         table[i, :, 3] = atan.(f, g)
         if n_ell >= 2
-            table[i, 2:n_ell, 4] = cumsum(atan.(eta ./ (1:(n_ell - 1))))
+            table[i, 2:n_ell, 4] = cumsum(atan.(η ./ (1:(n_ell - 1))))
         end
     end
     _unwrap_phase_cols!(table, 3)
@@ -151,13 +151,13 @@ function _safe_closed_shift_table(
 
     function shift_at_safe(own::Float64)
         k = sqrt(2.0 * pair.reduced_mass_mev * abs(own)) / HBAR_C_MEV_FM
-        eta = scale / (HBAR_C_MEV_FM * k)
-        rho = k * pair.channel_radius_fm
+        η = scale / (HBAR_C_MEV_FM * k)
+        ρ = k * pair.channel_radius_fm
         if own < 0.0
-            return Float64[closed_channel_shift_function(rho, eta, ell) for ell in 0:(n_ell - 1)]
+            return Float64[closed_channel_shift_function(ρ, η, ell) for ell in 0:(n_ell - 1)]
         end
-        f, g, fp, gp = coulomb_functions(rho, eta, 0.0, n_ell)
-        return rho .* (f .* fp .+ g .* gp) ./ (f .^ 2 .+ g .^ 2)
+        f, g, fp, gp = coulomb_functions(ρ, η, 0.0, n_ell)
+        return ρ .* (f .* fp .+ g .* gp) ./ (f .^ 2 .+ g .^ 2)
     end
 
     ne = length(own_energies_mev)
@@ -282,9 +282,9 @@ function _fit_closed_coulomb_pieces(
     catch err
         err isa ArgumentError || rethrow()
         gap = threshold_mev - lo
-        delta = min(0.05 * gap, max(40.0 * d_eff, 0.01 * gap))
-        e_cl = threshold_mev - delta
-        ov_cl = 0.25 * delta
+        δ = min(0.05 * gap, max(40.0 * d_eff, 0.01 * gap))
+        e_cl = threshold_mev - δ
+        ov_cl = 0.25 * δ
         rw, cf_a = _fit_coulomb(pair, threshold_mev, (lo, e_cl + ov_cl), n_ell, tolerance)
         lw, cf_b = _fit_linear_closed_coulomb(pair, threshold_mev, (e_cl - ov_cl, hi), n_ell, tolerance)
         return [(rw, cf_a, 0.0), (lw, cf_b, 1.0)], Float64[e_cl]
@@ -501,20 +501,20 @@ function _panel_fold_weights(
         if ss == 0.0
             inside = include_right_edge ? (panel_lo <= ee <= panel_hi) : (panel_lo <= ee < panel_hi)
             if inside
-                xi = if root_side === nothing
+                ξ = if root_side === nothing
                     (ee - mid) / half
                 elseif root_side == "left"
                     2.0 * sqrt(max(ee - panel_lo, 0.0)) / u_max - 1.0
                 else
                     2.0 * sqrt(max(panel_hi - ee, 0.0)) / u_max - 1.0
                 end
-                moments[i, :] = vec(_chebvander([xi], degree))
+                moments[i, :] = vec(_chebvander([ξ], degree))
             end
         else
             a = max(panel_lo, ee - 9.0 * ss)
             b = min(panel_hi, ee + 9.0 * ss)
             b > a || continue
-            pts, wts, xi_p = if root_side === nothing
+            pts, wts, ξ_p = if root_side === nothing
                 m_int, h_int = 0.5 * (a + b), 0.5 * (b - a)
                 p = m_int .+ h_int .* gl_x
                 p, h_int .* gl_w, (p .- mid) ./ half
@@ -530,7 +530,7 @@ function _panel_fold_weights(
                 panel_hi .- u_pts .^ 2, (2.0 .* u_pts) .* (h_u .* gl_w), 2.0 .* u_pts ./ u_max .- 1.0
             end
             gauss = (1.0 / (sqrt(2.0 * pi) * ss)) .* exp.(-0.5 .* ((pts .- ee) ./ ss) .^ 2)
-            basis = _chebvander(xi_p, degree)
+            basis = _chebvander(ξ_p, degree)
             moments[i, :] = vec(transpose(gauss .* wts) * basis)
         end
     end
@@ -551,15 +551,15 @@ function _panel_degree(
     w_mid, w_half = 0.5 * (window_lo + window_hi), 0.5 * (window_hi - window_lo)
     angles = [2.0 * pi * j / 64 for j in 0:63]
     ell_pts = [w_mid + w_half * 0.5 * (ellipse * cis(a) + cis(-a) / ellipse) for a in angles]
-    rho_ext = minimum(bernstein_parameter.((external_thresholds .- m_k) ./ h_k))
-    rho_ell = minimum(bernstein_parameter.((ell_pts .- m_k) ./ h_k))
-    rho = min(rho_ext, rho_ell, POLE_ELLIPSE)
-    rho <= 1.0 + 1.0e-12 && throw(
+    ρ_ext = minimum(bernstein_parameter.((external_thresholds .- m_k) ./ h_k))
+    ρ_ell = minimum(bernstein_parameter.((ell_pts .- m_k) ./ h_k))
+    ρ = min(ρ_ext, ρ_ell, POLE_ELLIPSE)
+    ρ <= 1.0 + 1.0e-12 && throw(
         ArgumentError(
             "analytic fold panel [$(panel_lo), $(panel_hi)] MeV lies too close to an external threshold"
         )
     )
-    deg = ceil(Int, log(1.0 / opts.tolerance) / log(rho))
+    deg = ceil(Int, log(1.0 / opts.tolerance) / log(ρ))
     floor_deg = is_root ? 32 : 24
     deg = max(8 * ceil(Int, deg / 8), floor_deg)
     deg > opts.max_degree && throw(
@@ -597,9 +597,9 @@ function _bound_ellipse_to_coulomb(
         end
     end
 
-    function ok(rho::Float64)
-        a = 0.5 * (rho + 1.0 / rho) * half
-        b = 0.5 * (rho - 1.0 / rho) * half
+    function ok(ρ::Float64)
+        a = 0.5 * (ρ + 1.0 / ρ) * half
+        b = 0.5 * (ρ - 1.0 / ρ) * half
         z_ell = [mid + a * cos(ang) + im * b * sin(ang) for ang in angles]
         for p in 1:n_pair
             pw.pair_is_neutral[p] && continue
@@ -633,13 +633,13 @@ function _bound_ellipse_to_coulomb(
                 w_lo, w_hi = pw.piece_windows[1, j, p], pw.piece_windows[2, j, p]
                 is_lin = pw.piece_is_linear[j, p] > 0.0
                 sign_v = pw.piece_is_open[j, p] > 0.0 ? 1.0 : -1.0
-                rho_max = 0.0
+                ρ_max = 0.0
                 for z in pts
                     xz = is_lin ? (2.0 * z - w_lo - w_hi) / (w_hi - w_lo) :
                         (2.0 * sqrt(sign_v * (z - thr)) - w_lo - w_hi) / (w_hi - w_lo)
-                    rho_max = max(rho_max, bernstein_parameter(xz))
+                    ρ_max = max(ρ_max, bernstein_parameter(xz))
                 end
-                if d * log(max(rho_max, 1.0)) + log(0.5 * tail) > log(tail_limit)
+                if d * log(max(ρ_max, 1.0)) + log(0.5 * tail) > log(tail_limit)
                     return false
                 end
             end
@@ -707,13 +707,13 @@ end
 function _fold_window(
         spec::ProblemSpec,
         energies::Vector{Float64},
-        sigma::Vector{Float64},
+        σ::Vector{Float64},
         opts::AnalyticFoldOptions,
     )
     s0 = spec.pairs[1].separation_energy_mev
     thresholds = Float64[p.separation_energy_mev - s0 for p in spec.pairs]
 
-    if minimum(energies) <= 0.0 || any(energies .<= MIN_THRESHOLD_SIGMAS .* sigma)
+    if minimum(energies) <= 0.0 || any(energies .<= MIN_THRESHOLD_SIGMAS .* σ)
         throw(
             ArgumentError(
                 "entrance threshold at 0 MeV (c.m.) lies within $(MIN_THRESHOLD_SIGMAS) resolutions of the data; use fold=:quadrature"
@@ -722,7 +722,7 @@ function _fold_window(
     end
 
     e_max = maximum(energies)
-    pad = max.(opts.pad_sigmas .* sigma, 1.0e-3 * e_max)
+    pad = max.(opts.pad_sigmas .* σ, 1.0e-3 * e_max)
     lo = max(minimum(energies .- pad), 0.2 * minimum(energies))
     hi = maximum(energies .+ pad)
 
@@ -743,11 +743,11 @@ function _fold_window(
     end
 
     mid, half = 0.5 * (lo + hi), 0.5 * (hi - lo)
-    rho = minimum(bernstein_parameter.((external_list .- mid) ./ half))
-    ellipse = min(POLE_ELLIPSE, 1.0 + 0.8 * (rho - 1.0))
+    ρ = minimum(bernstein_parameter.((external_list .- mid) ./ half))
+    ellipse = min(POLE_ELLIPSE, 1.0 + 0.8 * (ρ - 1.0))
 
     if isempty(internal_indices)
-        deg = ceil(Int, log(1.0 / opts.tolerance) / log(min(rho, POLE_ELLIPSE)))
+        deg = ceil(Int, log(1.0 / opts.tolerance) / log(min(ρ, POLE_ELLIPSE)))
         deg = max(8 * ceil(Int, deg / 8), 16)
         deg > opts.max_degree && throw(
             ArgumentError(
@@ -789,8 +789,8 @@ end
 
 function _kernel_rows(
         energies::Vector{Float64},
-        theta::Vector{Float64},
-        sigma::Vector{Float64},
+        θ::Vector{Float64},
+        σ::Vector{Float64},
         width::Vector{Float64},
         exit_pair_rows::Union{Nothing, Vector{Int}},
         angle_sigma_deg,
@@ -801,7 +801,7 @@ function _kernel_rows(
     if angle_sigma_deg === nothing
         corr_v = correlation isa Real ? [Float64(correlation)] : Float64.(collect(correlation))
         any(!=(0.0), corr_v) && throw(ArgumentError("correlation needs angle_sigma_deg"))
-        return energies, theta, sigma, width, exit_pair_rows, ones(Float64, n, 1)
+        return energies, θ, σ, width, exit_pair_rows, ones(Float64, n, 1)
     end
     to_vec(x) = x isa Real ? [Float64(x)] : Float64.(collect(x))
     as_v = to_vec(angle_sigma_deg)
@@ -809,11 +809,11 @@ function _kernel_rows(
     for v in (as_v, cr_v)
         (length(v) == 1 || length(v) == n) || throw(ArgumentError("angle_sigma_deg/correlation cannot broadcast to $(n)"))
     end
-    sigma_theta = length(as_v) == 1 ? fill(as_v[1], n) : as_v
-    rho = length(cr_v) == 1 ? fill(cr_v[1], n) : cr_v
+    σ_θ = length(as_v) == 1 ? fill(as_v[1], n) : as_v
+    ρ = length(cr_v) == 1 ? fill(cr_v[1], n) : cr_v
 
-    any(x -> x < 0.0, sigma_theta) && throw(ArgumentError("angle_sigma_deg must be non-negative"))
-    any(x -> abs(x) > 1.0, rho) && throw(ArgumentError("correlation must be in [-1, 1]"))
+    any(x -> x < 0.0, σ_θ) && throw(ArgumentError("angle_sigma_deg must be non-negative"))
+    any(x -> abs(x) > 1.0, ρ) && throw(ArgumentError("correlation must be in [-1, 1]"))
     opts.kernel_angle_points >= 1 || throw(ArgumentError("kernel_angle_points must be positive"))
 
     u, w_node = gauss_hermite_prob(opts.kernel_angle_points)
@@ -826,10 +826,10 @@ function _kernel_rows(
     node_weight = repeat(transpose(w_node), n, 1)
 
     for i in 1:n
-        s_eff = sigma[i] * sqrt(1.0 - rho[i]^2)
+        s_eff = σ[i] * sqrt(1.0 - ρ[i]^2)
         for j in 1:nq
-            node_e[i, j] = energies[i] + (rho[i] * sigma[i]) * u[j]
-            th = abs(theta[i] + sigma_theta[i] * u[j])
+            node_e[i, j] = energies[i] + (ρ[i] * σ[i]) * u[j]
+            th = abs(θ[i] + σ_θ[i] * u[j])
             node_t[i, j] = th > 180.0 ? 360.0 - th : th
             sig_out[i, j] = s_eff
             wd_out[i, j] = width[i]
@@ -848,10 +848,10 @@ function _kernel_rows(
     return flat_e, flat_t, flat_s, flat_w, ep_out, node_weight
 end
 
-function _unique_angle_pairs(theta::AbstractVector{Float64}, width::AbstractVector{Float64})
+function _unique_angle_pairs(θ::AbstractVector{Float64}, width::AbstractVector{Float64})
     seen = Dict{Tuple{Float64, Float64}, Int}()
     pairs = Tuple{Float64, Float64}[]
-    for (t, w) in zip(theta, width)
+    for (t, w) in zip(θ, width)
         k = (t, w)
         if !haskey(seen, k)
             seen[k] = 1
@@ -860,28 +860,28 @@ function _unique_angle_pairs(theta::AbstractVector{Float64}, width::AbstractVect
     end
     sort!(pairs)
     idx_map = Dict(k => i for (i, k) in enumerate(pairs))
-    inv_idx = Int[idx_map[(t, w)] for (t, w) in zip(theta, width)]
+    inv_idx = Int[idx_map[(t, w)] for (t, w) in zip(θ, width)]
     return Float64[p[1] for p in pairs], Float64[p[2] for p in pairs], inv_idx
 end
 
 function _deduplicate_angles(
-        theta::Vector{Float64},
+        θ::Vector{Float64},
         width::Vector{Float64},
         exit_pair_rows::Union{Nothing, Vector{Int}},
     )
     if exit_pair_rows === nothing
-        th_u, wd_u, ang_idx = _unique_angle_pairs(theta, width)
+        th_u, wd_u, ang_idx = _unique_angle_pairs(θ, width)
         return th_u, wd_u, ang_idx, Int[], UnitRange{Int}[]
     end
     unique_eps = sort!(unique(exit_pair_rows))
     th_parts = Float64[]
     wd_parts = Float64[]
-    ang_idx_out = Vector{Int}(undef, length(theta))
+    ang_idx_out = Vector{Int}(undef, length(θ))
     slices = UnitRange{Int}[]
     offset = 0
     for ep in unique_eps
         mask_idx = [i for (i, v) in enumerate(exit_pair_rows) if v == ep]
-        th_u, wd_u, local_idx = _unique_angle_pairs(theta[mask_idx], width[mask_idx])
+        th_u, wd_u, local_idx = _unique_angle_pairs(θ[mask_idx], width[mask_idx])
         append!(th_parts, th_u)
         append!(wd_parts, wd_u)
         for (pos, orig_i) in enumerate(mask_idx)
@@ -930,11 +930,11 @@ function build_analytic_fold(
     end
     bcast(v) = length(v) == 1 ? fill(v[1], n) : v
     energies = bcast(e_in)
-    theta = bcast(th_in)
-    sigma = bcast(sg_in)
+    θ = bcast(th_in)
+    σ = bcast(sg_in)
     width = bcast(wd_in)
 
-    any(x -> x < 0.0, sigma) && throw(ArgumentError("sigma_mev must be non-negative"))
+    any(x -> x < 0.0, σ) && throw(ArgumentError("sigma_mev must be non-negative"))
     any(x -> x < 0.0, width) && throw(ArgumentError("half_width_deg must be non-negative"))
 
     ep_rows = if exit_pair_index === nothing
@@ -948,12 +948,12 @@ function build_analytic_fold(
         out
     end
 
-    check_acceptance_window(theta, width)
-    energies, theta, sigma, width, ep_rows, node_weight = _kernel_rows(
-        energies, theta, sigma, width, ep_rows, angle_sigma_deg, correlation, options
+    check_acceptance_window(θ, width)
+    energies, θ, σ, width, ep_rows, node_weight = _kernel_rows(
+        energies, θ, σ, width, ep_rows, angle_sigma_deg, correlation, options
     )
 
-    win = _fold_window(spec, energies, sigma, options)
+    win = _fold_window(spec, energies, σ, options)
     lo, hi, thresholds = win.lo, win.hi, win.thresholds
     ellipse, degree = win.ellipse, win.degree
     mid, half = 0.5 * (lo + hi), 0.5 * (hi - lo)
@@ -961,8 +961,8 @@ function build_analytic_fold(
     coulomb_lo, coulomb_hi = mid - reach, mid + reach
     n_ell = 1 + maximum(ell for s in spec.sectors for ell in s.ells)
 
-    check_acceptance_window(theta, width)
-    theta_u, width_u, angle_index, unique_eps, exit_slices = _deduplicate_angles(theta, width, ep_rows)
+    check_acceptance_window(θ, width)
+    θ_u, width_u, angle_index, unique_eps, exit_slices = _deduplicate_angles(θ, width, ep_rows)
     circle_nodes = ComplexF64[cis(2.0 * pi * (j + 0.5) / options.n_circle) for j in 0:(options.n_circle - 1)]
 
     n_pair = length(spec.pairs)
@@ -981,7 +981,7 @@ function build_analytic_fold(
 
         n_pts = degree + 1
         nodes = [cos(pi * (j + 0.5) / n_pts) for j in 0:(n_pts - 1)]
-        cheb_mat, fold_weights = _interpolant_fold(nodes, degree, (energies .- mid) ./ half, sigma ./ half)
+        cheb_mat, fold_weights = _interpolant_fold(nodes, degree, (energies .- mid) ./ half, σ ./ half)
         return AnalyticFold(
             [lo, hi],
             [coulomb_lo, coulomb_hi],
@@ -994,8 +994,8 @@ function build_analytic_fold(
             cheb_mat,
             fold_weights,
             energies,
-            sigma,
-            theta_u,
+            σ,
+            θ_u,
             width_u,
             angle_index,
             node_weight,
@@ -1031,7 +1031,7 @@ function build_analytic_fold(
             p_hi,
             deg_k,
             energies,
-            sigma;
+            σ;
             root_side = root_side,
             include_right_edge = (k == length(panels)),
         )
@@ -1060,8 +1060,8 @@ function build_analytic_fold(
         block_cheb,
         reduce(hcat, weight_list),
         energies,
-        sigma,
-        theta_u,
+        σ,
+        θ_u,
         width_u,
         angle_index,
         node_weight,
@@ -1155,10 +1155,10 @@ function prune_fixed_levels(
         spec::ProblemSpec, fold::AnalyticFold, params::Params, free::Params
     )
     lo, hi = fold.window_mev[1], fold.window_mev[2]
-    rho = fold.pole_ellipse
+    ρ = fold.pole_ellipse
     boundary = ComplexF64[
         let ang = 2.0 * pi * j / 256
-            x = 0.5 * (rho * cis(ang) + cis(-ang) / rho)
+            x = 0.5 * (ρ * cis(ang) + cis(-ang) / ρ)
             0.5 * (lo + hi) + 0.5 * (hi - lo) * x
         end
             for j in 0:255
@@ -1213,7 +1213,7 @@ function prune_fixed_levels(
         end
 
         row = Float64[maximum(sum(coupling[r_i, :, e]) for e in 1:n_bnd) for r_i in 1:n_lvl]
-        outside = [bernstein_parameter((2.0 * e - lo - hi) / (hi - lo)) > rho for e in energies]
+        outside = [bernstein_parameter((2.0 * e - lo - hi) / (hi - lo)) > ρ for e in energies]
         distance = Float64[
             outside[k] ? minimum(abs(energies[k] - zb) for zb in boundary) : 0.0
                 for k in 1:n_lvl

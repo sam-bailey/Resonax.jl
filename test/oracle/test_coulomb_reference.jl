@@ -32,10 +32,10 @@ function parse_test_in(path::AbstractString)
         whit = m.captures[8] == "T"
         note = strip(m.captures[9])
         x = ComplexF64(parse(Float64, m.captures[1]), parse(Float64, m.captures[2]))
-        eta = ComplexF64(parse(Float64, m.captures[3]), parse(Float64, m.captures[4]))
+        η = ComplexF64(parse(Float64, m.captures[3]), parse(Float64, m.captures[4]))
         zlmin = ComplexF64(parse(Float64, m.captures[5]), parse(Float64, m.captures[6]))
-        isempty(note) && x == 0 && eta == 0 && zlmin == 0 && continue
-        push!(inputs, (x, eta, zlmin, kfn, whit, note))
+        isempty(note) && x == 0 && η == 0 && zlmin == 0 && continue
+        push!(inputs, (x, η, zlmin, kfn, whit, note))
     end
     return inputs
 end
@@ -55,9 +55,9 @@ function parse_test_coulcc_out(out_path::AbstractString, in_path::AbstractString
         hm = match(header_re, line)
         if hm !== nothing
             block_idx += 1
-            x, eta, zlmin, kfn, whit, _ = in_rows[block_idx]
+            x, η, zlmin, kfn, whit, _ = in_rows[block_idx]
             note = strip(hm.captures[10])
-            current = CoulombRefCase(x, eta, zlmin, kfn, whit, note, Dict{Float64, CoulombRefValue}())
+            current = CoulombRefCase(x, η, zlmin, kfn, whit, note, Dict{Float64, CoulombRefValue}())
             push!(cases, current)
             last_zl = nothing
             continue

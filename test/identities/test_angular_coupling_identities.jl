@@ -5,15 +5,15 @@ using Resonax
 function _evaluate_route_a_b(
         table::AngularCouplingTable,
         t_amplitudes::Vector{ComplexF64},
-        theta_values::AbstractVector{Float64},
+        θ_values::AbstractVector{Float64},
         twice_spin_proj::Int,
         twice_spin_target::Int,
     )
     norm_factor = Float64((twice_spin_proj + 1) * (twice_spin_target + 1))
-    sigma_a = Float64[]
-    sigma_b = Float64[]
+    σ_a = Float64[]
+    σ_b = Float64[]
 
-    for theta in theta_values
+    for θ in θ_values
         f_dict = Dict{NTuple{4, Int}, ComplexF64}()
         for coeff in table.route_a_coefficients
             t_idx = coeff.transition_index
@@ -24,14 +24,14 @@ function _evaluate_route_a_b(
                 tr.twice_channel_spin_out,
                 coeff.twice_m_s_out,
             )
-            y_val = spherical_harmonic_phi0(tr.ell_out, coeff.m_ell_out, theta)
+            y_val = spherical_harmonic_phi0(tr.ell_out, coeff.m_ell_out, θ)
             c_factor = ComplexF64(coeff.real_factor, coeff.imag_factor)
             f_dict[key] = get(f_dict, key, 0.0 + 0.0im) + c_factor * t_amplitudes[t_idx] * y_val
         end
-        push!(sigma_a, sum(abs2, values(f_dict)) / norm_factor)
+        push!(σ_a, sum(abs2, values(f_dict)) / norm_factor)
 
         val_b = 0.0
-        cos_th = cos(theta)
+        cos_th = cos(θ)
         for l_rank in 0:table.max_l_rank
             b_l = 0.0
             for coeff in table.route_b_coefficients
@@ -43,9 +43,9 @@ function _evaluate_route_a_b(
             end
             val_b += b_l * legendre_p(l_rank, cos_th)
         end
-        push!(sigma_b, val_b / norm_factor)
+        push!(σ_b, val_b / norm_factor)
     end
-    return sigma_a, sigma_b
+    return σ_a, σ_b
 end
 
 @testset "Wigner symbols, Racah W, and Z-bar identities" begin

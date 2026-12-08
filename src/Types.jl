@@ -816,13 +816,13 @@ function _default_background_bounds(
         r0_max = bg.r0_max === nothing ? fill(Float64(cap), n_c, n_c) : bg.r0_max
         r1_max = bg.r1_max
         if bg.r1 !== nothing && r1_max === nothing
-            delta_e = max(
+            δ_e = max(
                 abs(data_lo_ex - bg.reference_energy_mev),
                 abs(data_hi_ex - bg.reference_energy_mev),
                 0.5 * span,
                 0.1,
             )
-            r1_max = fill(Float64(cap / delta_e), n_c)
+            r1_max = fill(Float64(cap / δ_e), n_c)
         end
         push!(
             out,

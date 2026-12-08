@@ -4,11 +4,11 @@
 using Resonax
 
 # Condon-Shortley real spherical harmonic Y_l^m(theta, 0) in pure Julia.
-function spherical_harmonic_phi0(ell::Int, m::Int, theta::Float64)
+function spherical_harmonic_phi0(ell::Int, m::Int, θ::Float64)
     abs_m = abs(m)
     abs_m > ell && return 0.0
-    x = cos(theta)
-    s = sin(theta)
+    x = cos(θ)
+    s = sin(θ)
 
     pmm = 1.0 / sqrt(4.0 * pi)
     for k in 1:abs_m
@@ -212,17 +212,17 @@ function build_route_a_coupling_tensor(table::AngularCouplingTable, thetas::Abst
 end
 
 """Rutherford amplitude (Lane and Thomas Eq. VIII 2.1, global sigma_0 factored out). Zero if eta = 0."""
-function coulomb_scattering_amplitude(k::Real, eta::Real, thetas::AbstractVector{<:Real})
-    eta > 0 || return zeros(ComplexF64, length(thetas))
+function coulomb_scattering_amplitude(k::Real, η::Real, thetas::AbstractVector{<:Real})
+    η > 0 || return zeros(ComplexF64, length(thetas))
     return ComplexF64[
         let s2 = max(sin(t / 2)^2, 1.0e-30)
-            -(eta / (2k * s2)) * cis(-eta * log(s2))
+            -(η / (2k * s2)) * cis(-η * log(s2))
         end for t in thetas
     ]
 end
 
 """Coulomb phase shift omega_l = sigma_l - sigma_0 = sum_{n=1}^{l} atan(eta / n)."""
-coulomb_phase_omega(ell::Int, eta::Real) = sum((atan(eta / n) for n in 1:ell); init = 0.0)
+coulomb_phase_omega(ell::Int, η::Real) = sum((atan(η / n) for n in 1:ell); init = 0.0)
 
 """
 Nuclear amplitudes of shape (n_angles, n_projections) for elastic transitions.

@@ -215,9 +215,9 @@ function open_channel_coordinates(
     radii = _positive_radii(radii_fm)
     rel_e = energies .- pair.threshold_mev
     k = _wave_number_fm_inverse(reduced_mass_mev_c2(pair), rel_e)
-    eta = _sommerfeld_parameter(pair, k)
-    rho = k * transpose(radii)
-    return OpenChannelCoordinates(rel_e, k, eta, rho)
+    η = _sommerfeld_parameter(pair, k)
+    ρ = k * transpose(radii)
+    return OpenChannelCoordinates(rel_e, k, η, ρ)
 end
 
 """
@@ -235,8 +235,8 @@ function closed_channel_coordinates(
     energies = _one_dimensional_finite_array("energies_mev", energies_mev)
     radii = _positive_radii(radii_fm)
     gap = pair.threshold_mev .- energies
-    kappa = _wave_number_fm_inverse(reduced_mass_mev_c2(pair), gap)
-    eta = _sommerfeld_parameter(pair, kappa)
-    kappa_a = kappa * transpose(radii)
-    return ClosedChannelCoordinates(gap, kappa, eta, kappa_a)
+    κ = _wave_number_fm_inverse(reduced_mass_mev_c2(pair), gap)
+    η = _sommerfeld_parameter(pair, κ)
+    κ_a = κ * transpose(radii)
+    return ClosedChannelCoordinates(gap, κ, η, κ_a)
 end

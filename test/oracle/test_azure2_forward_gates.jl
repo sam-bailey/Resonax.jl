@@ -26,9 +26,9 @@ const _AZR_ROOT = joinpath(@__DIR__, "..", "fixtures", "azure2")
         chi2_tot_jl = 0.0
         chi2_tot_az = 0.0
         # Lab angles of the three elastic segments in 12c_pg.azr.
-        for (mat, tol, theta_lab) in zip(mats, tols, (84.3, 114.5, 144.1))
+        for (mat, tol, θ_lab) in zip(mats, tols, (84.3, 114.5, 144.1))
             e_cm, thetas, xs_az, data, err = mat[:, 1], mat[:, 3], mat[:, 4], mat[:, 6], mat[:, 7]
-            @test all(isapprox.(thetas, lab_to_cm_deg(theta_lab, 1.00728u, 12u, 1.00728u, 12u, 1.0, 1.0); atol = 1.0e-6))
+            @test all(isapprox.(thetas, lab_to_cm_deg(θ_lab, 1.00728u, 12u, 1.00728u, 12u, 1.0, 1.0); atol = 1.0e-6))
             xs_jl = forward(spec, params, e_cm, thetas; unit = :barn)
             @test all(abs.(xs_jl ./ xs_az .- 1.0) .<= tol)
             chi2_jl = sum(((xs_jl .- data) ./ err) .^ 2)
@@ -51,9 +51,9 @@ const _AZR_ROOT = joinpath(@__DIR__, "..", "fixtures", "azure2")
         spec, params = compile_reaction(rxn; energy_range_mev = extrema(all_e))
 
         @test length(mats) == 3
-        for (mat, tol, theta_lab) in zip(mats, tols, (45.0, 90.0, 135.0))
+        for (mat, tol, θ_lab) in zip(mats, tols, (45.0, 90.0, 135.0))
             e_cm, thetas, xs_az = mat[:, 1], mat[:, 3], mat[:, 4]
-            @test all(isapprox.(thetas, lab_to_cm_deg(theta_lab, 1.00728u, 14.00307u, 1.00728u, 14.00307u, 1.0, 1.0); atol = 1.0e-6))
+            @test all(isapprox.(thetas, lab_to_cm_deg(θ_lab, 1.00728u, 14.00307u, 1.00728u, 14.00307u, 1.0, 1.0); atol = 1.0e-6))
             xs_jl = forward(spec, params, e_cm, thetas; unit = :barn)
             @test all(abs.(xs_jl ./ xs_az .- 1.0) .<= tol)
         end
@@ -100,13 +100,13 @@ const _AZR_ROOT = joinpath(@__DIR__, "..", "fixtures", "azure2")
         exit_masses = ((1.00728u, 12u), (1.00728u, 15.9949u))
         for ep in (1, 2)
             @test length(mats_by_ep[ep]) == 3
-            for (mat, tol, theta_lab) in zip(mats_by_ep[ep], tols_by_ep[ep], (45.0, 90.0, 135.0))
+            for (mat, tol, θ_lab) in zip(mats_by_ep[ep], tols_by_ep[ep], (45.0, 90.0, 135.0))
                 e_cm, th_az, xs_az = mat[:, 1], mat[:, 3], mat[:, 4]
                 open_rows = isfinite.(th_az)
                 e_out = ep == 1 ? e_cm : e_cm .- q_gap
                 @test open_rows == (e_out .> 0.0)
                 th_kin = [
-                    open_rows[i] ? lab_to_cm_deg(theta_lab, 1.00728u, 12u, exit_masses[ep]..., e_cm[i], e_out[i]) : theta_lab
+                    open_rows[i] ? lab_to_cm_deg(θ_lab, 1.00728u, 12u, exit_masses[ep]..., e_cm[i], e_out[i]) : θ_lab
                         for i in eachindex(e_cm)
                 ]
                 @test all(isapprox.(th_az[open_rows], th_kin[open_rows]; atol = 1.0e-6))

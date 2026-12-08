@@ -16,12 +16,12 @@ function _open_channel_p_and_s(
         pair_spec::ParticlePairSpec, ecm::Float64, radius_fm::Float64, ell::Int
     )
     coords = open_channel_coordinates(pair_spec, [ecm], [radius_fm])
-    rho = coords.rho[1, 1]
-    eta = coords.eta[1]
-    fc, gc, fcp, gcp = coulomb_functions(rho, eta, Float64(ell), 1)
+    ρ = coords.rho[1, 1]
+    η = coords.eta[1]
+    fc, gc, fcp, gcp = coulomb_functions(ρ, η, Float64(ell), 1)
     f, g, fp, gp = fc[1], gc[1], fcp[1], gcp[1]
     denom = f * f + g * g
-    return rho / denom, rho * (f * fp + g * gp) / denom
+    return ρ / denom, ρ * (f * fp + g * gp) / denom
 end
 
 function _closed_channel_s(
@@ -842,13 +842,13 @@ function build_background_smoothness(
     specs_out = SectorSmoothnessSpec[]
     arrays_out = SectorSmoothnessArrays[]
     for (s_idx, (sector, sector_spec)) in enumerate(zip(reaction_sectors(rxn), spec.sectors))
-        gamma_min = sector_spec.background_min_width_mev
+        γ_min = sector_spec.background_min_width_mev
         if !sector_spec.has_background ||
-                gamma_min === nothing ||
+                γ_min === nothing ||
                 !(any(sector_spec.free_r0_triu) || any(sector_spec.free_r1_diag))
             continue
         end
-        n_grid = max(25, min(101, ceil(Int, 4.0 * grid_span / gamma_min) + 1))
+        n_grid = max(25, min(101, ceil(Int, 4.0 * grid_span / γ_min) + 1))
         e_ex = collect(range(g_lo + sep0, g_hi + sep0; length = n_grid))
         bg = sector.background::Background
         bg_labels = Set(bg.channels)
@@ -870,7 +870,7 @@ function build_background_smoothness(
             end
         end
 
-        r_hard = 2.0 / gamma_min
+        r_hard = 2.0 / γ_min
         push!(
             specs_out,
             SectorSmoothnessSpec(
