@@ -22,6 +22,10 @@
 
 - Follow the [SciML style guide](https://docs.sciml.ai/SciMLStyle/stable/). Its
   rules on names, generic code and APIs also apply.
+- Use Greek letters for internal maths names where they match the design docs and
+  the literature: `ρ`, `η`, `ω`, `γ`. Keep ASCII for exported names, keyword
+  arguments, struct fields and JSON keys, so that no user must type Unicode.
+  Names with a unit suffix stay ASCII (`theta_deg`, `sigma_mev`).
 - Runic.jl sets the format. CI rejects unformatted code. Before each commit, run:
 
   ```bash
