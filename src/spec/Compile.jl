@@ -6,6 +6,12 @@ const SLOPE_STEP_MEV = 1.0e-4
 """Default energy half width in MeV for floating observed levels without explicit bounds."""
 const OBSERVED_ENERGY_REACH_MEV = 5.0
 
+# Energies in this file are measured from the channel's own threshold (`Ex - separation_energy`).
+# Thus the pair spec has threshold 0 here. `ChannelPair.threshold_mev` is relative to the
+# entrance pair and must not be subtracted again.
+_channel_frame_spec(pair::ChannelPair) =
+    ParticlePairSpec(to_spec(pair.projectile), to_spec(pair.target), 0.0)
+
 function _open_channel_p_and_s(
         pair_spec::ParticlePairSpec, ecm::Float64, radius_fm::Float64, ell::Int
     )
@@ -33,7 +39,7 @@ Shift function `S_c` of `ch` at excitation energy `energy_mev` (MeV).
 function channel_shift(rxn::Reaction, ch::ReactionChannel, energy_mev::Real)
     ecm = Float64(energy_mev) - effective_separation_energy(ch.pair, rxn)
     rad = effective_channel_radius(ch.pair, rxn)
-    ps = to_spec(ch.pair)
+    ps = _channel_frame_spec(ch.pair)
     if ecm > 0.0
         return _open_channel_p_and_s(ps, ecm, rad, ch.ell)[2]
     end
@@ -62,7 +68,7 @@ function _penetrability(lvl::Level, ch::ReactionChannel, rxn::Reaction)
         )
     end
     return _open_channel_p_and_s(
-        to_spec(ch.pair), ecm, effective_channel_radius(ch.pair, rxn), ch.ell
+        _channel_frame_spec(ch.pair), ecm, effective_channel_radius(ch.pair, rxn), ch.ell
     )[1]
 end
 
@@ -78,7 +84,7 @@ function _derive_boundary_condition(rxn::Reaction, ch::ReactionChannel, sector::
         bg === nothing && throw(ArgumentError("sector $(format_jpi(sector.jpi)) has no levels or background"))
         return channel_shift(rxn, ch, bg.reference_energy_mev)
     end
-    ps = to_spec(ch.pair)
+    ps = _channel_frame_spec(ch.pair)
     sep = effective_separation_energy(ch.pair, rxn)
     rad = effective_channel_radius(ch.pair, rxn)
     ecm0 = sector.levels[1].energy_mev - sep
@@ -197,7 +203,7 @@ function _amplitude_bound(lvl::Level, ch::ReactionChannel, rxn::Reaction)
             bound,
             lvl,
             ch,
-            to_spec(ch.pair),
+            _channel_frame_spec(ch.pair),
             effective_separation_energy(ch.pair, rxn),
             effective_channel_radius(ch.pair, rxn),
         )
@@ -516,7 +522,7 @@ function compile_structure(rxn::Reaction)
                         lvl.widths[ch.label],
                         lvl,
                         ch,
-                        to_spec(ch.pair),
+                        _channel_frame_spec(ch.pair),
                         effective_separation_energy(ch.pair, rxn),
                         effective_channel_radius(ch.pair, rxn),
                     )
@@ -854,7 +860,7 @@ function build_background_smoothness(
         for (bg_idx, ch_idx) in enumerate(ch_indices)
             ch = sector.channels[ch_idx]
             b_c = sector_spec.boundary_conditions[ch_idx]
-            ps = to_spec(ch.pair)
+            ps = _channel_frame_spec(ch.pair)
             sep = effective_separation_energy(ch.pair, rxn)
             rad = effective_channel_radius(ch.pair, rxn)
             for (k, ex) in enumerate(e_ex)
