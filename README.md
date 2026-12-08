@@ -8,7 +8,7 @@
 
 ## Status
 
-`Resonax.jl` implements Phase 1 of the migration from `sam-bailey/jaxrmat` (cutover commit `b047094d5d29609031ec34f690b9ca0d74d6d7c1`). It includes the eager setup layer backed by `Arblib.jl` and `WignerSymbols.jl`, with zero Fortran or SymPy dependencies. Phases 2 through 5 will port the parametric forward model, the optimizer, the cold-start search, and the Bayesian sampler.
+`Resonax.jl` implements Phase 1 of its [roadmap](https://github.com/sam-bailey/Resonax.jl/issues?q=label%3Aroadmap): the eager setup layer backed by `Arblib.jl` and `WignerSymbols.jl`, with zero Fortran or SymPy dependencies. Phases 2 through 5 will add the parametric forward model, the optimizer, the cold-start search, and the Bayesian sampler. The [design pages](https://sam-bailey.github.io/Resonax.jl/dev/design/overview/) describe the plan.
 
 ## Test
 

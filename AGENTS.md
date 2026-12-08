@@ -11,6 +11,8 @@
 - `src/model/` is the generic forward model. It must accept any `T <: Number`, so
   that `ForwardDiff.Dual`, `Double64` and `Float64` all work. Do not call `Arblib`,
   LAPACK `eigen` or other `Float64`-only code on the differentiated path.
+- `docs/src/design/` describes the design. Read the relevant page before you change
+  a component. If the design changes, update the page in the same pull request.
 - `test/identities/` holds physics identity tests. `test/oracle/` holds the AZURE2
   gates. `test/fixtures/` holds the committed reference data.
 - `containers/` and `tools/azure2/` regenerate AZURE2 fixtures. Tests never run

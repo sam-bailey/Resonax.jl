@@ -15,6 +15,13 @@ makedocs(;
     ),
     pages = [
         "Home" => "index.md",
+        "Design" => [
+            "Overview" => "design/overview.md",
+            "Forward model" => "design/forward-model.md",
+            "Optimizer" => "design/optimizer.md",
+            "Search and inference" => "design/explore-and-inference.md",
+            "Why Julia" => "design/why-julia.md",
+        ],
         "API Reference" => "api.md",
     ],
     checkdocs = :exports,

@@ -1,0 +1,72 @@
+# Optimizer
+
+Status: planned ([Phase 3](https://github.com/sam-bailey/Resonax.jl/issues/3)).
+
+## Sector-factored derivatives
+
+A large analysis has many parameters, but each ``J^\pi`` sector depends only on its
+own parameters. The optimizer uses this structure at the boundary of the sector
+transition matrices ``T_s``.
+
+1. **The fold is linear in the sector amplitudes.** The contours stay fixed for the
+   derivatives (see [Forward model](forward-model.md)). Thus each folded residual
+   ``r_m(\theta)`` is a fixed linear map over the bilinear products
+   ``\sum_{s, s'} T_s(\theta_s)^T B_m^{(s, s')} \tilde{T}_{s'}(\theta_{s'})``.
+2. **First derivatives, one sector at a time.** ``T_s`` depends only on its own
+   ``n_s`` parameters. Chunked `ForwardDiff` on each sector gives all
+   ``\partial T_s / \partial \theta_i`` in ``\sum_s n_s`` single-sector passes. A
+   whole-model pass needs ``n \times`` (number of sectors) passes. On an analysis
+   with 10 sectors and 312 parameters, this is 10 times fewer passes.
+3. **No second-order AD across sectors.** If ``i`` and ``j`` belong to different
+   sectors, ``\partial^2 T / \partial \theta_i \partial \theta_j = 0``. Each
+   cross-sector Hessian entry thus comes from products of first derivatives only.
+4. **Second-order AD only inside each sector.** Compute the cotangent
+   ``\bar{T}_s = \partial \chi^2 / \partial T_s`` once. The remaining curvature,
+   ``\sum_s \big(\operatorname{Re}\langle \bar{T}_s, \partial^2 T_s / \partial \theta_s^2 \rangle + \nabla^2 P_s(\theta_s)\big)``,
+   is block-diagonal by sector. It holds the narrow-peak curvature, the Brune
+   barrier and the smoothness penalty.
+
+Graph coloring of scalar Hessian-vector products does not work here. Cross sections
+mix sectors through interference (``B_m^{(s, s')} \neq 0`` for ``s \neq s'``).
+
+## Local solver
+
+Earlier tests on a 312-parameter analysis set these requirements:
+
+- Pure Gauss-Newton misses narrow-peak curvature. At a peak,
+  ``\partial r / \partial E \approx 0``, so ``(2 J^T J)_{EE} \approx 0``, but the
+  residual term ``2 \sum_m r_m \partial^2 r_m / \partial E^2`` is large.
+- An isotropic shift ``(H + \lambda I)^{-1}`` must exceed the most negative
+  eigenvalue. That shift also suppresses the flat modes of broad levels.
+- Undamped Saddle-Free Newton cuts iterations, but near-zero modes need
+  trust-region damping.
+
+The solver is a periodic Saddle-Free Trust-Region Newton method with Dual-Powell
+BFGS:
+
+1. **Saddle-free trust-region step at each Hessian refresh.** Refresh the exact
+   free-subspace Hessian ``H = Q \Lambda Q^T`` at step 0, every ``K`` steps
+   (``K = 10..20``), or when the step ratio ``\rho < 0.25``. Set
+   ``|\Lambda|_i = \max(|\lambda_i|, \epsilon)`` and solve for ``\mu \ge 0``:
+
+   ```math
+   p(\mu) = -Q (|\Lambda| + \mu I)^{-1} Q^T g, \qquad \|p(\mu)\|_2 \le \Delta .
+   ```
+
+   Because ``|\Lambda|`` is positive definite, ``\mu`` only limits near-zero modes.
+   Narrow levels take Newton steps and broad levels move freely.
+2. **Damped BFGS between refreshes.** Start from
+   ``B_0 = Q (|\Lambda| + \mu I) Q^T``. Apply Powell damping
+   (``s^T \tilde{y} \ge 0.2\, s^T B_k s``) and an upper secant limit
+   (``\tilde{y}^T W_k \tilde{y} / (s^T \tilde{y}) \le 5``), so that short steps at
+   bounds do not spoil the model.
+3. **Active set.** If a bound locks a parameter, project the inverse Hessian with the
+   Schur downdate ``W_{FF} - W_{FA} W_{AA}^{-1} W_{AF}``.
+4. **Stop rule and domain rejection.** Stop when the expected gain
+   ``\tfrac{1}{2} g^T (|H| + \mu I)^{-1} g`` is less than
+   ``\mathrm{chi2\_tol} \cdot \max(1, \chi^2/\mathrm{dof})`` (default
+   `chi2_tol = 0.01`). If `brune_log_det` is not finite or the smoothness grid is not
+   valid, reject the trial point and set ``\Delta \leftarrow 0.25 \Delta``. Check
+   `fold_diagnostics` at the final point.
+
+The Phase 3 issue gives the accuracy and speed targets.
