@@ -1,6 +1,42 @@
 # Optimizer
 
-Status: planned ([Phase 3](https://github.com/sam-bailey/Resonax.jl/issues/3)).
+Status: in progress ([Phase 3](https://github.com/sam-bailey/Resonax.jl/issues/3)).
+The `Problem` layer and the fit objective are done. The sector-factored derivatives
+and the solver are planned.
+
+## Problem and objective
+
+`Problem(reaction, datasets)` (`src/Problem.jl`) compiles a reaction together with
+its data. The free parameters form one flat vector ``x`` in physical units, in the
+form of the reaction (formal or observed). Each sector gives its energies, then its
+amplitudes channel by channel, then the ``R_0`` upper triangle, then the ``R_1``
+diagonal. `Problem` stores the bounds of ``x`` and a scale for each entry: 10 keV
+for an energy, a tenth of the Wigner limit for an amplitude, and 0.25 or 0.1 for
+``R_0`` and ``R_1`` (smaller where the bound is small). The solver works in
+``u = x / \mathrm{scale}``.
+
+`Problem` groups the data before it evaluates them:
+
+- Unfolded datasets share one T-matrix pass (`UnfoldedBatch`).
+- Under `fold = :analytic`, folded datasets that overlap share one analytic fold
+  window, if the joint window needs at most 16 more remainder nodes.
+- Under `fold = :quadrature`, each folded dataset uses Gauss-Hermite nodes.
+
+The fit minimizes the objective
+
+```math
+f(x) = \chi^2(x) - w_B \sum_s \log\det N_s(x) + P_{\mathrm{smooth}}(x; w_S).
+```
+
+The Brune term applies only if ``N_s`` depends on a free parameter: an observed
+sector with at least two levels and a free energy, amplitude or ``R_1``. A point is
+outside the domain if a Brune matrix ``N_s`` is not positive definite or the
+smoothness grid reaches its wall. The solver must reject such a point.
+
+The functions of ``x`` accept any `T <: Real`, so nested `ForwardDiff.Dual` gives
+exact gradients and Hessians. On the three small Gate 3 cases (`12C`, `A4`, `14N`),
+chi-squared and the predictions agree with the `jaxrmat` prototype to ``10^{-11}``
+relative (`test/test_problem.jl`).
 
 ## Sector-factored derivatives
 

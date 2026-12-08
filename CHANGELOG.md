@@ -6,6 +6,10 @@ This file records the notable changes to `Resonax.jl` in [Keep a Changelog](http
 
 ### Added
 
+- Add `Problem(reaction, datasets; fold = :analytic)` (`src/Problem.jl`): the flat free-parameter vector with names, bounds and scales, data groups that share analytic fold windows or T-matrix passes, `chi2`, `value_and_gradient`, `residuals`, `predict`, `report` (`Report`), `fold_diagnostics`, `params_at` and `reaction_at`. Add the internal fit objective (chi-squared, Brune `log det N` barrier and smoothness penalty) for the Phase 3 solver.
+- Add the three small Gate 3 fit problems (`12C`, `A4`, `14N`) from the `jaxrmat` prototype to `test/fixtures/optimizer/`, with the script that wrote them (`tools/jaxrmat/`).
+- Add `DiffResults` as a dependency, so that one `ForwardDiff` pass gives the value and the gradient.
+
 - Add design documentation (`docs/src/design/`): layers, the rational Brune solve, sector-factored derivatives, the trust-region solver, `explore`, multi-basin inference, and the reasons for Julia.
 - Port the Phase 1 eager setup layer in `src/`: CODATA constants (`Units.jl`), conventions (`Conventions.jl`), reaction types (`Types.jl` with `ReactionChannel` to avoid collision with `Base.Channel`), and data containers (`Data.jl`).
 - Implement `Quantum.jl`, `Channels.jl`, and exact rational angular coupling tables in `Coupling.jl` with `WignerSymbols.jl` (3j, 6j, 9j, Racah W, Huby Z-bar, and Blatt-Biedenharn Z).

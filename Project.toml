@@ -5,6 +5,7 @@ version = "0.1.0-DEV"
 
 [deps]
 Arblib = "fb37089c-8514-4489-9461-98f9c8763369"
+DiffResults = "163ba53b-c6d8-5494-b064-1a9d43ac40c5"
 ForwardDiff = "f6369f11-7733-5829-9624-2563aa707210"
 JSON = "682c06a0-de6a-54ab-a142-c8b1cf79cde6"
 LinearAlgebra = "37e2e46d-f89d-539d-b4ee-838fcccc9c8e"
@@ -15,6 +16,7 @@ WignerSymbols = "9f57e263-0b3d-5e2e-b1be-24f2bb48858b"
 
 [compat]
 Arblib = "1"
+DiffResults = "1"
 ForwardDiff = "1.5.0"
 JSON = "1"
 LinearAlgebra = "1.11.0"

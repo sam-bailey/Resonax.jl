@@ -14,6 +14,7 @@ runs at each evaluation and must be differentiable.
 |---|---|---|---|
 | Setup | `src/spec/` | Quantum numbers, channels, angular coupling (`WignerSymbols.jl`), Coulomb functions (`Arblib.jl`), Chebyshev expansions, fold setup, reaction compilation | Done (Phase 1) |
 | Forward model | `src/model/` | Brune and formal R-matrix, collision matrix, cross sections, analytic resolution fold | In progress ([Phase 2](https://github.com/sam-bailey/Resonax.jl/issues/2)) |
+| Problem | `src/Problem.jl` | Flat free-parameter vector, bounds, scales, data groups, chi-squared and the fit objective | Done (Phase 3) |
 | Optimizer | `src/optimize/` | Sector-factored derivatives, Saddle-Free Trust-Region Newton, active set | Planned ([Phase 3](https://github.com/sam-bailey/Resonax.jl/issues/3)) |
 | Search | `src/explore/` | Asynchronous multi-island cold-start search | Planned ([Phase 4](https://github.com/sam-bailey/Resonax.jl/issues/4)) |
 | Inference | `ext/ResonaxBayesExt.jl` | Multi-basin MCMC and mode weights | Planned ([Phase 5](https://github.com/sam-bailey/Resonax.jl/issues/5)) |
