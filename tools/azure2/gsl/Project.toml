@@ -1,0 +1,7 @@
+[deps]
+GSL = "92c85e6c-cbff-5e0c-80f7-495c94daaecd"
+JSON = "682c06a0-de6a-54ab-a142-c8b1cf79cde6"
+Resonax = "850b2892-5ce0-4cd3-8ecd-83b51df84b1a"
+
+[sources]
+Resonax = {path = "../../.."}

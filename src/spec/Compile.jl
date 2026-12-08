@@ -6,6 +6,12 @@ const SLOPE_STEP_MEV = 1.0e-4
 """Default energy half width in MeV for floating observed levels without explicit bounds."""
 const OBSERVED_ENERGY_REACH_MEV = 5.0
 
+# Energies in this file are measured from the channel's own threshold (`Ex - separation_energy`).
+# Thus the pair spec has threshold 0 here. `ChannelPair.threshold_mev` is relative to the
+# entrance pair and must not be subtracted again.
+_channel_frame_spec(pair::ChannelPair) =
+    ParticlePairSpec(to_spec(pair.projectile), to_spec(pair.target), 0.0)
+
 function _open_channel_p_and_s(
         pair_spec::ParticlePairSpec, ecm::Float64, radius_fm::Float64, ell::Int
     )
@@ -33,7 +39,7 @@ Shift function `S_c` of `ch` at excitation energy `energy_mev` (MeV).
 function channel_shift(rxn::Reaction, ch::ReactionChannel, energy_mev::Real)
     ecm = Float64(energy_mev) - effective_separation_energy(ch.pair, rxn)
     rad = effective_channel_radius(ch.pair, rxn)
-    ps = to_spec(ch.pair)
+    ps = _channel_frame_spec(ch.pair)
     if ecm > 0.0
         return _open_channel_p_and_s(ps, ecm, rad, ch.ell)[2]
     end
@@ -62,7 +68,7 @@ function _penetrability(lvl::Level, ch::ReactionChannel, rxn::Reaction)
         )
     end
     return _open_channel_p_and_s(
-        to_spec(ch.pair), ecm, effective_channel_radius(ch.pair, rxn), ch.ell
+        _channel_frame_spec(ch.pair), ecm, effective_channel_radius(ch.pair, rxn), ch.ell
     )[1]
 end
 
@@ -78,7 +84,7 @@ function _derive_boundary_condition(rxn::Reaction, ch::ReactionChannel, sector::
         bg === nothing && throw(ArgumentError("sector $(format_jpi(sector.jpi)) has no levels or background"))
         return channel_shift(rxn, ch, bg.reference_energy_mev)
     end
-    ps = to_spec(ch.pair)
+    ps = _channel_frame_spec(ch.pair)
     sep = effective_separation_energy(ch.pair, rxn)
     rad = effective_channel_radius(ch.pair, rxn)
     ecm0 = sector.levels[1].energy_mev - sep
@@ -197,7 +203,7 @@ function _amplitude_bound(lvl::Level, ch::ReactionChannel, rxn::Reaction)
             bound,
             lvl,
             ch,
-            to_spec(ch.pair),
+            _channel_frame_spec(ch.pair),
             effective_separation_energy(ch.pair, rxn),
             effective_channel_radius(ch.pair, rxn),
         )
@@ -296,18 +302,68 @@ struct ProblemSpec
     level_expansions::Vector{Union{Nothing, CoulombExpansionSpec}}
 end
 
+_primal_float(x::Float64) = x
+_primal_float(x::Real) = Float64(x)
+_primal_float(x::ForwardDiff.Dual) = _primal_float(ForwardDiff.value(x))
+_primal_float(z::Complex) = ComplexF64(_primal_float(real(z)), _primal_float(imag(z)))
+
 """Dynamic parameter arrays for one `J^pi` sector."""
-struct SectorParams
-    energies_mev::Vector{Float64}
-    gammas::Matrix{Float64}
-    r0_triu::Vector{Float64}
-    r1_diag::Vector{Float64}
+struct SectorParams{T <: Number}
+    energies_mev::Vector{T}
+    gammas::Matrix{T}
+    r0_triu::Vector{T}
+    r1_diag::Vector{T}
     observed::Bool
 end
 
+function SectorParams(
+        energies_mev::AbstractVector,
+        gammas::AbstractMatrix,
+        r0_triu::AbstractVector,
+        r1_diag::AbstractVector,
+        observed::Bool,
+    )
+    T = float(promote_type(eltype(energies_mev), eltype(gammas), eltype(r0_triu), eltype(r1_diag)))
+    return SectorParams{T}(
+        convert(Vector{T}, collect(energies_mev)),
+        convert(Matrix{T}, collect(gammas)),
+        convert(Vector{T}, collect(r0_triu)),
+        convert(Vector{T}, collect(r1_diag)),
+        observed,
+    )
+end
+
 """Complete dynamic parameter tree across all `J^pi` sectors."""
-struct Params
-    sectors::Vector{SectorParams}
+struct Params{T <: Number}
+    sectors::Vector{SectorParams{T}}
+end
+
+function Params(sectors::AbstractVector{<:SectorParams})
+    isempty(sectors) && return Params{Float64}(SectorParams{Float64}[])
+    T = mapreduce(s -> eltype(s.energies_mev), promote_type, sectors)
+    promoted = SectorParams{T}[
+        SectorParams{T}(s.energies_mev, s.gammas, s.r0_triu, s.r1_diag, s.observed)
+            for s in sectors
+    ]
+    return Params{T}(promoted)
+end
+
+function _primal_params(params::Params{Float64})
+    return params
+end
+
+function _primal_params(params::Params{T}) where {T <: Number}
+    out = Vector{SectorParams{Float64}}(undef, length(params.sectors))
+    for (i, s) in enumerate(params.sectors)
+        out[i] = SectorParams{Float64}(
+            Float64[_primal_float(v) for v in s.energies_mev],
+            Float64[_primal_float(v) for v in s.gammas],
+            Float64[_primal_float(v) for v in s.r0_triu],
+            Float64[_primal_float(v) for v in s.r1_diag],
+            s.observed,
+        )
+    end
+    return Params{Float64}(out)
 end
 
 """Static smoothness penalty specification for one sector."""
@@ -430,7 +486,7 @@ function compile_structure(rxn::Reaction)
     reach = Dict{Int, Tuple{Float64, Float64, Int}}()
 
     sector_specs = SectorSpec[]
-    sector_params = SectorParams[]
+    sector_params = SectorParams{Float64}[]
 
     for sector in sectors
         n_ch = length(sector.channels)
@@ -466,7 +522,7 @@ function compile_structure(rxn::Reaction)
                         lvl.widths[ch.label],
                         lvl,
                         ch,
-                        to_spec(ch.pair),
+                        _channel_frame_spec(ch.pair),
                         effective_separation_energy(ch.pair, rxn),
                         effective_channel_radius(ch.pair, rxn),
                     )
@@ -804,7 +860,7 @@ function build_background_smoothness(
         for (bg_idx, ch_idx) in enumerate(ch_indices)
             ch = sector.channels[ch_idx]
             b_c = sector_spec.boundary_conditions[ch_idx]
-            ps = to_spec(ch.pair)
+            ps = _channel_frame_spec(ch.pair)
             sep = effective_separation_energy(ch.pair, rxn)
             rad = effective_channel_radius(ch.pair, rxn)
             for (k, ex) in enumerate(e_ex)

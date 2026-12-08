@@ -34,18 +34,20 @@ end
 
 # Clenshaw evaluation of sum_{k=0}^{d} c[k+1] T_k(x) for scalar or vector x.
 function _chebval_scalar(x::T, coeffs::AbstractVector{Float64}) where {T <: Number}
+    FT = float(T)
+    xf = FT(x)
     n = length(coeffs)
-    n == 0 && return zero(T)
-    n == 1 && return T(coeffs[1])
-    b1 = zero(T)
-    b2 = zero(T)
-    two_x = 2 * x
+    n == 0 && return zero(FT)
+    n == 1 && return FT(coeffs[1])
+    b1 = zero(FT)
+    b2 = zero(FT)
+    two_x = 2 * xf
     @inbounds for k in n:-1:2
-        b0 = T(coeffs[k]) + two_x * b1 - b2
+        b0 = FT(coeffs[k]) + two_x * b1 - b2
         b2 = b1
         b1 = b0
     end
-    return @inbounds T(coeffs[1]) + x * b1 - b2
+    return @inbounds FT(coeffs[1]) + xf * b1 - b2
 end
 
 function _chebval(x::AbstractVector{T}, coeffs::AbstractVector{Float64}) where {T <: Number}
@@ -665,100 +667,4 @@ function build_coulomb_expansion(
     end
 
     return CoulombExpansion(lower_out, upper_out, is_open_out, coeffs_out)
-end
-
-function _evaluate_coulomb_point(
-        lower::Vector{Float64},
-        upper::Vector{Float64},
-        is_open::Vector{Float64},
-        coefficients::Array{Float64, 4},
-        e::T,
-    ) where {T <: Real}
-    n_piece = length(lower)
-    n_ell = size(coefficients, 3)
-
-    e_val = Float64(e) # piece selection uses primal value
-    root_sel = e_val >= 0.0 ? sqrt(max(e_val, _ROOT_FLOOR_MEV)) : -sqrt(max(-e_val, _ROOT_FLOOR_MEV))
-    k = clamp(searchsortedlast(lower, root_sel), 1, n_piece)
-    lo = lower[k]
-    hi = upper[k]
-    is_bridge = lo < 0.0 && hi > 0.0
-
-    x = if is_bridge
-        e_lo = -lo * lo
-        e_hi = hi * hi
-        e_clipped = clamp(e, T(e_lo), T(e_hi))
-        (2 * e_clipped - T(e_lo + e_hi)) / T(e_hi - e_lo)
-    else
-        root_e = e >= zero(T) ? sqrt(max(e, T(_ROOT_FLOOR_MEV))) : -sqrt(max(-e, T(_ROOT_FLOOR_MEV)))
-        root_clipped = clamp(root_e, T(lo), T(hi))
-        (2 * root_clipped - T(lo + hi)) / T(hi - lo)
-    end
-
-    open_flag = is_open[k]
-    p = Vector{T}(undef, n_ell)
-    s = Vector{T}(undef, n_ell)
-    cphi = Vector{T}(undef, n_ell)
-    sphi = Vector{T}(undef, n_ell)
-
-    @inbounds for ell in 1:n_ell
-        log_p = _chebval_scalar(x, view(coefficients, :, 1, ell, k))
-        s_val = _chebval_scalar(x, view(coefficients, :, 2, ell, k))
-        phi_raw = _chebval_scalar(x, view(coefficients, :, 3, ell, k))
-        phi = open_flag == 0.0 ? zero(T) : phi_raw
-        p[ell] = open_flag * exp(log_p)
-        s[ell] = s_val
-        cphi[ell] = cos(phi)
-        sphi[ell] = sin(phi)
-    end
-    return p, s, cphi, sphi
-end
-
-"""
-    evaluate_coulomb_expansion(exp::CoulombExpansion, energy_mev) -> (P, S, cos_phi, sin_phi)
-
-Evaluate `(P_ell, S_ell, cos phi_ell, sin phi_ell)` at scalar or array
-centre-of-mass energy `energy_mev` (relative to the pair threshold).
-"""
-function evaluate_coulomb_expansion(exp::CoulombExpansion, energy_mev::Real)
-    return _evaluate_coulomb_point(exp.lower, exp.upper, exp.is_open, exp.coefficients, energy_mev)
-end
-
-function evaluate_coulomb_expansion(exp::CoulombExpansion, energies_mev::AbstractArray{T}) where {T <: Real}
-    n_ell = size(exp.coefficients, 3)
-    sz = size(energies_mev)
-    p = Array{T}(undef, n_ell, sz...)
-    s = Array{T}(undef, n_ell, sz...)
-    cphi = Array{T}(undef, n_ell, sz...)
-    sphi = Array{T}(undef, n_ell, sz...)
-
-    lin = LinearIndices(energies_mev)
-    @inbounds for idx in eachindex(energies_mev)
-        pv, sv, cv, svp = _evaluate_coulomb_point(
-            exp.lower, exp.upper, exp.is_open, exp.coefficients, energies_mev[idx]
-        )
-        j = lin[idx]
-        for ell in 1:n_ell
-            p[ell, j] = pv[ell]
-            s[ell, j] = sv[ell]
-            cphi[ell, j] = cv[ell]
-            sphi[ell, j] = svp[ell]
-        end
-    end
-    return p, s, cphi, sphi
-end
-
-"""
-    coulomb_relative_phase(eta, ell::Integer) -> Number
-
-Relative Coulomb phase shift `omega_ell(eta) = sum_{s=1}^ell atan(eta / s)`.
-"""
-function coulomb_relative_phase(eta::T, ell::Integer) where {T <: Number}
-    l = _validate_ell(ell)
-    l == 0 && return zero(eta)
-    acc = zero(float(eta))
-    for s in 1:l
-        acc += atan(eta / s)
-    end
-    return acc
 end

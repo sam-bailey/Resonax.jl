@@ -5,14 +5,22 @@ version = "0.1.0-DEV"
 
 [deps]
 Arblib = "fb37089c-8514-4489-9461-98f9c8763369"
+ForwardDiff = "f6369f11-7733-5829-9624-2563aa707210"
 JSON = "682c06a0-de6a-54ab-a142-c8b1cf79cde6"
 LinearAlgebra = "37e2e46d-f89d-539d-b4ee-838fcccc9c8e"
+PrecompileTools = "aea7be01-6a6a-4083-8856-8a6e6704d82a"
+SpecialFunctions = "276daf66-3868-5448-9aa4-cd146d93841b"
+StaticArrays = "90137ffa-7385-5640-81b9-e52037218182"
 WignerSymbols = "9f57e263-0b3d-5e2e-b1be-24f2bb48858b"
 
 [compat]
 Arblib = "1"
+ForwardDiff = "1.5.0"
 JSON = "1"
 LinearAlgebra = "1.11.0"
+PrecompileTools = "1.2.1"
+SpecialFunctions = "2.9.2"
+StaticArrays = "1.9.26"
 WignerSymbols = "2.0.0"
 julia = "1.11"
 

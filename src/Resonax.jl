@@ -2,14 +2,17 @@
 Differentiable R-matrix analysis of nuclear cross sections in Julia.
 
 `Resonax` computes, fits, and explores nuclear reaction level schemes with
-analytic resolution folds. Phase 1 implements the eager setup layer backed by
-`Arblib.jl` and `WignerSymbols.jl`.
+analytic resolution folds, rational Brune evaluation, and ForwardDiff derivatives.
 """
 module Resonax
 
 using Arblib
+using ForwardDiff
 using JSON
 using LinearAlgebra
+using PrecompileTools
+using SpecialFunctions
+using StaticArrays
 using WignerSymbols
 
 include("Units.jl")
@@ -23,6 +26,13 @@ include("spec/Coulomb.jl")
 include("spec/Experiment.jl")
 include("spec/Compile.jl")
 include("spec/FoldSpec.jl")
+include("model/CoulombEval.jl")
+include("model/Brune.jl")
+include("model/RMatrix.jl")
+include("model/Collision.jl")
+include("model/Forward.jl")
+include("model/AnalyticFold.jl")
+include("Observed.jl")
 
 export HBAR_C_MEV_FM,
     FINE_STRUCTURE_CONSTANT,
@@ -149,6 +159,92 @@ export HBAR_C_MEV_FM,
     bernstein_parameter,
     build_analytic_fold,
     prune_fixed_levels,
-    merge_energy_range
+    merge_energy_range,
+    chebyshev_basis,
+    evaluate_coulomb_shift_and_slope,
+    neutral_pair_coulomb,
+    brune_matrices,
+    brune_effective_amplitudes,
+    brune_log_det,
+    BruneSectorState,
+    brune_sector_state,
+    brune_rmatrix_response,
+    brune_to_formal,
+    formal_params,
+    select_rmatrix_route,
+    unpack_r0,
+    sector_background,
+    level_matrix_route,
+    channel_matrix_route,
+    reduced_rmatrix_response,
+    level_determinant_slope,
+    channel_determinant_slope,
+    log_determinant_slope,
+    background_smoothness_penalty,
+    collision_matrix,
+    collision_matrix_observed,
+    UnfoldedBatch,
+    forward_unfolded_batch,
+    forward,
+    cross_section,
+    FoldDiagnostics,
+    fold_diagnostics,
+    forward_analytic_fold,
+    ObservedLevel,
+    total_width_kev,
+    shift_and_penetrability,
+    brune_from_formal,
+    observed_levels,
+    to_formal,
+    to_observed
+
+@setup_workload begin
+    p1 = Particle("p", 1, 938.272)
+    t1 = Particle("A", 6, 11174.86)
+    p2 = Particle("a", 2, 3727.38)
+    t2 = Particle("B", 5, 9324.44)
+    pair1 = ChannelPair(p1, t1; threshold_mev = 0.0, channel_radius_fm = 4.5, separation_energy_mev = 1.944)
+    pair2 = ChannelPair(p2, t2; threshold_mev = 0.0, channel_radius_fm = 4.5, separation_energy_mev = 1.944)
+    ch1 = ReactionChannel("c1", pair1, 0, "0")
+    ch2 = ReactionChannel("c2", pair2, 0, "0")
+    rxn_f = Reaction(
+        4.5,
+        1.944;
+        channels = [ch1, ch2],
+        levels = [Level("0+", 4.5, Dict("c1" => Amplitude(0.3), "c2" => Amplitude(0.1)))],
+        parameters = :formal,
+        backgrounds = [Background("0+", ["c1", "c2"], [0.05 0.0; 0.0 0.05]; reference_energy_mev = 4.5)],
+    )
+    rxn_o = Reaction(
+        4.5,
+        1.944;
+        channels = [ch1],
+        levels = [Level("0+", 4.5, Dict("c1" => Amplitude(0.3)))],
+        parameters = :observed,
+    )
+    e_grid = [2.2, 2.5, 2.8]
+    th_grid = [90.0, 90.0, 90.0]
+    sig_grid = [0.02, 0.02, 0.02]
+    spec_f, par_f = compile_reaction(rxn_f; energy_range_mev = (2.0, 3.0))
+    spec_o, par_o = compile_reaction(rxn_o; energy_range_mev = (2.0, 3.0))
+    fold_f = build_analytic_fold(spec_f, e_grid, th_grid, sig_grid)
+    fold_o = build_analytic_fold(spec_o, e_grid, th_grid, sig_grid)
+    sm_s, sm_a = build_background_smoothness(rxn_f, spec_f, (2.0, 3.0))
+    @compile_workload begin
+        forward(spec_f, par_f, e_grid, th_grid)
+        forward(spec_o, par_o, e_grid, th_grid)
+        forward_analytic_fold(spec_f, par_f, fold_f)
+        forward_analytic_fold(spec_o, par_o, fold_o)
+        background_smoothness_penalty(spec_f, par_f, sm_s, sm_a, 1.0)
+        ForwardDiff.gradient(
+            d -> sum(forward(spec_f, Params([SectorParams(par_f.sectors[1].energies_mev .+ d[1], par_f.sectors[1].gammas, par_f.sectors[1].r0_triu, par_f.sectors[1].r1_diag, false)]), e_grid, th_grid)),
+            [0.0],
+        )
+        ForwardDiff.gradient(
+            d -> sum(forward_analytic_fold(spec_o, Params([SectorParams(par_o.sectors[1].energies_mev .+ d[1], par_o.sectors[1].gammas, par_o.sectors[1].r0_triu, par_o.sectors[1].r1_diag, true)]), fold_o)),
+            [0.0],
+        )
+    end
+end
 
 end
