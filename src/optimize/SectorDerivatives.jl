@@ -463,15 +463,14 @@ end
 # Derivatives
 # --------------------------------------------------------------------------
 
-const _NODE_CHUNK = 32
-
 """
     _sector_derivatives(p, x; brune_weight, smoothness_weight, hessian=true)
 
 Return `(value, valid, chi2, gradient, hessian)` of the fit objective `_objective` at
-`x`, with sector-factored derivatives. `hessian` is `nothing` when `hessian=false`.
-When `x` is outside the domain (`valid` is `false`), the function does not evaluate
-the forward model: `value` is `Inf`, `chi2` is `NaN` and the derivatives are `nothing`.
+`x`, with sector-factored analytic derivatives. `hessian` is `nothing` when
+`hessian=false`. When `x` is outside the domain (`valid` is `false`), the function does
+not evaluate the forward model: `value` is `Inf`, `chi2` is `NaN` and the derivatives
+are `nothing`.
 """
 function _sector_derivatives(
         p::Problem, x::AbstractVector{<:Real};
@@ -483,6 +482,7 @@ function _sector_derivatives(
     blocks = _sector_blocks(p)
     n = n_free(p)
     n_tr = length(spec.transitions)
+    n_sec = length(blocks)
 
     # Penalties and the valid domain.
     value_pen = 0.0
@@ -502,8 +502,11 @@ function _sector_derivatives(
     # positive-definite Brune N): reject the point before the forward pass.
     valid || return (value = Inf, valid = false, chi2 = NaN, gradient = nothing, hessian = nothing)
 
-    # Primal t, t̃, forms and outputs of each group.
+    zs = [_sector_z(spec, s, params.sectors[s]) for s in 1:n_sec]
     lins = [_linearize(p, params, g) for g in p.groups]
+    consts = [[_sector_const(spec, s, params.sectors[s], lin.nodes) for s in 1:n_sec] for lin in lins]
+
+    # Primal t and t̃ at every node, then the outputs and the residuals.
     ts = Matrix{ComplexF64}[]
     tts = Matrix{ComplexF64}[]
     chi2_value = 0.0
@@ -512,10 +515,18 @@ function _sector_derivatives(
         n_node = _node_count(lin.nodes)
         t = Matrix{ComplexF64}(undef, n_tr, n_node)
         tt = similar(t)
-        for (s, blk) in enumerate(blocks)
-            a, b = _sector_node_t(spec, s, blk, params.sectors[s], lin.nodes, 1:n_node)
-            t[blk.tr_range, :] = a
-            tt[blk.tr_range, :] = b
+        for nd in 1:n_node, (s, blk) in enumerate(blocks)
+            for inp in _eval_inputs(spec, s, blk, lin.nodes, nd)
+                v = _rowmajor(inp.c .+ inp.κ .* _resp_primal(zs[s], consts[gi][s], inp).X)
+                if inp.target === :both
+                    t[blk.tr_range, nd] = v
+                    tt[blk.tr_range, nd] = conj.(v)
+                elseif inp.target === :t
+                    t[blk.tr_range, nd] = v
+                else
+                    tt[blk.tr_range, nd] = conj.(v)
+                end
+            end
         end
         push!(ts, t)
         push!(tts, tt)
@@ -526,118 +537,162 @@ function _sector_derivatives(
     end
     value = chi2_value + value_pen
 
-    # Adjoint: T̄ = ∂χ²/∂t and ∂χ²/∂t̃ at every node.
-    adj = Vector{Vector{ComplexF64}}(undef, length(lins))
-    tbar = Matrix{ComplexF64}[]
-    ttbar = Matrix{ComplexF64}[]
-    grads = Tuple{Matrix{ComplexF64}, Matrix{ComplexF64}}[]
-    for (gi, lin) in enumerate(lins)
-        a = transpose(lin.A) * weights[gi]
-        adj[gi] = a
-        gt, gtt = _pair_form_gradients(spec, lin, ts[gi], tts[gi])
-        push!(grads, (gt, gtt))
-        tb = zeros(ComplexF64, n_tr, _node_count(lin.nodes))
-        ttb = zeros(ComplexF64, n_tr, _node_count(lin.nodes))
-        for (k, nd) in enumerate(lin.pair_node)
-            tb[:, nd] .+= a[k] .* view(gt, :, k)
-            ttb[:, nd] .+= a[k] .* view(gtt, :, k)
+    # Z tangents of each sector (cheap: no nodes).
+    dzs = Vector{Any}(nothing, n_sec)
+    if hessian
+        for (s, blk) in enumerate(blocks)
+            isempty(blk.x_index) && continue
+            zf = θ -> _z_flat(_sector_z(spec, s, _sector_with(params.sectors[s], blk.local_index, θ)))
+            dzs[s] = _z_tangents(ForwardDiff.jacobian(zf, x[blk.x_index]), blk.n_ch, size(zs[s].g, 2))
         end
-        push!(tbar, tb)
-        push!(ttbar, ttb)
     end
 
-    # The sector scalar: Re⟨T̄_s, t_s⟩ + Re⟨T̃̄_s, t̃_s⟩ + penalties of sector s. Its
-    # gradient is the gradient of the objective in θ_s; its Hessian is the second-order
-    # (∂²t) part of the objective Hessian in θ_s.
-    function sector_scalar(s, blk, θ)
-        sector = _sector_with(params.sectors[s], blk.local_index, θ)
-        acc = zero(eltype(θ))
-        for (gi, lin) in enumerate(lins)
-            a, b = _sector_node_t(spec, s, blk, sector, lin.nodes, 1:_node_count(lin.nodes))
-            acc += real(sum(view(tbar[gi], blk.tr_range, :) .* a) + sum(view(ttbar[gi], blk.tr_range, :) .* b))
+    zbars = [
+        _SectorZ{ComplexF64}(zeros(ComplexF64, size(z.M)), zeros(ComplexF64, size(z.N)), zeros(ComplexF64, size(z.g)), zeros(ComplexF64, size(z.r0)), zeros(ComplexF64, length(z.r1)))
+            for z in zs
+    ]
+    H = hessian ? zeros(n, n) : nothing
+    cross = hessian ? zeros(ComplexF64, n, n) : nothing
+
+    for (gi, (lin, g)) in enumerate(zip(lins, p.groups))
+        a = transpose(lin.A) * weights[gi]
+        gt, gtt = _pair_form_gradients(spec, lin, ts[gi], tts[gi])
+        n_node = _node_count(lin.nodes)
+        tbar = zeros(ComplexF64, n_tr, n_node)
+        ttbar = zeros(ComplexF64, n_tr, n_node)
+        for (k, nd) in enumerate(lin.pair_node)
+            tbar[:, nd] .+= a[k] .* view(gt, :, k)
+            ttbar[:, nd] .+= a[k] .* view(gtt, :, k)
         end
-        if use_brune && sector.observed
-            acc -= brune_weight * _sector_brune_log_det(spec, spec.sectors[s], sector)
+        δE = hessian ? zeros(ComplexF64, length(lin.pair_node), n) : nothing
+        nuc_by_ep = Dict(ep => _nuclear_transitions(spec, ep) for ep in unique(lin.col_ep))
+        # For each exit pair and sector: rows of the sector block (`loc`) that are
+        # nuclear transitions, and their positions in the nuclear list (`at`).
+        rows_by_ep = Dict(
+            ep => [
+                begin
+                    pos = Dict(tr => i for (i, tr) in enumerate(nuc))
+                    loc = Int[l for (l, tr) in enumerate(blk.tr_range) if haskey(pos, tr)]
+                    (loc, Int[pos[blk.tr_range[l]] for l in loc])
+                end
+                    for blk in blocks
+            ]
+                for (ep, nuc) in nuc_by_ep
+        )
+        Dt = [zeros(ComplexF64, length(blk.tr_range), length(blk.x_index)) for blk in blocks]
+        Dtt = [zeros(ComplexF64, length(blk.tr_range), length(blk.x_index)) for blk in blocks]
+        for nd in 1:n_node
+            for (s, blk) in enumerate(blocks)
+                isempty(blk.x_index) && continue
+                tb = view(tbar, blk.tr_range, nd)
+                ttb = view(ttbar, blk.tr_range, nd)
+                for inp in _eval_inputs(spec, s, blk, lin.nodes, nd)
+                    r = _resp_primal(zs[s], consts[gi][s], inp)
+                    Xbar = _response_cotangent(inp, tb, ttb, blk.n_ch)
+                    adj = _resp_adjoint!(zbars[s], zs[s], consts[gi][s], inp, r, Xbar)
+                    hessian || continue
+                    Xdot, Hs = _resp_tangents(zs[s], consts[gi][s], inp, r, dzs[s], adj, Xbar)
+                    H[blk.x_index, blk.x_index] .+= Hs
+                    for col in axes(Xdot, 3)
+                        v = _rowmajor(inp.κ .* view(Xdot, :, :, col))
+                        if inp.target === :both
+                            Dt[s][:, col] = v
+                            Dtt[s][:, col] = conj.(v)
+                        elseif inp.target === :t
+                            Dt[s][:, col] = v
+                        else
+                            Dtt[s][:, col] = conj.(v)
+                        end
+                    end
+                end
+            end
+            hessian || continue
+
+            # Rows of δE = ∂E_p/∂θ for the pairs at this node.
+            for k in lin.node_pairs[nd], (s, blk) in enumerate(blocks)
+                isempty(blk.x_index) && continue
+                δE[k, blk.x_index] = transpose(view(gt, blk.tr_range, k)) * Dt[s] .+ transpose(view(gtt, blk.tr_range, k)) * Dtt[s]
+            end
+
+            # The bilinear term Σ_p a_p geom_p (∂t)ᵀ N_p (∂t̃), by blocks of sectors.
+            for (ep, nuc) in nuc_by_ep
+                G = zeros(ComplexF64, length(nuc), length(nuc))
+                for k in lin.node_pairs[nd]
+                    lin.col_ep[lin.pair_col[k]] == ep || continue
+                    G .+= (a[k] * lin.geom[k]) .* lin.tables[lin.pair_col[k]].nuclear
+                end
+                iszero(G) && continue
+                Y = zeros(ComplexF64, length(nuc), n)
+                rows_of = rows_by_ep[ep]
+                for (s, blk) in enumerate(blocks)
+                    loc, at = rows_of[s]
+                    (isempty(blk.x_index) || isempty(loc)) && continue
+                    Y[:, blk.x_index] = G[:, at] * Dtt[s][loc, :]
+                end
+                for (s, blk) in enumerate(blocks)
+                    loc, at = rows_of[s]
+                    (isempty(blk.x_index) || isempty(loc)) && continue
+                    cross[blk.x_index, :] .+= transpose(Dt[s][loc, :]) * Y[at, :]
+                end
+            end
         end
+        if hessian
+            Jw = real.(lin.A * δE) ./ g.sigma
+            H .+= 2.0 .* (transpose(Jw) * Jw)
+        end
+    end
+
+    # Chain the Z cotangents to θ_s and add the Brune barrier:
+    # ψ_s(θ) = Re⟨Z̄, Z(θ)⟩ - w_B log det N_s. The smoothness penalty depends only on
+    # the background entries (R0, r1), so its derivatives run over those entries only.
+    grad = zeros(n)
+    for (s, blk) in enumerate(blocks)
+        isempty(blk.x_index) && continue
+        zb = real.(_z_flat(zbars[s]))
+        function ψ(θ)
+            sector = _sector_with(params.sectors[s], blk.local_index, θ)
+            acc = sum(zb .* _z_flat(_sector_z(spec, s, sector)))
+            if use_brune && sector.observed
+                acc -= brune_weight * _sector_brune_log_det(spec, spec.sectors[s], sector)
+            end
+            return acc
+        end
+        θ0 = x[blk.x_index]
+        if hessian
+            result = DiffResults.HessianResult(θ0)
+            result = ForwardDiff.hessian!(result, ψ, θ0)
+            grad[blk.x_index] .+= DiffResults.gradient(result)
+            H[blk.x_index, blk.x_index] .+= DiffResults.hessian(result)
+        else
+            grad[blk.x_index] .+= ForwardDiff.gradient(ψ, θ0)
+        end
+
         own = [i for (i, sm) in enumerate(p.smoothness_specs) if sm.sector_index == s]
-        if !isempty(own)
+        isempty(own) && continue
+        n_lvl = length(params.sectors[s].energies_mev)
+        first_bg = n_lvl + blk.n_ch * n_lvl
+        bg = findall(>(first_bg), blk.local_index)
+        isempty(bg) && continue
+        bg_local = blk.local_index[bg]
+        bg_x = blk.x_index[bg]
+        function penalty(θ)
+            sector = _sector_with(params.sectors[s], bg_local, θ)
             pen, _ = background_smoothness_penalty(
                 spec, _params_with_sector(params, s, sector), p.smoothness_specs[own], p.smoothness_arrays[own], smoothness_weight
             )
-            acc += pen
+            return pen
         end
-        return acc
-    end
-
-    grad = zeros(n)
-    H = hessian ? zeros(n, n) : nothing
-    for (s, blk) in enumerate(blocks)
-        isempty(blk.x_index) && continue
-        θ0 = x[blk.x_index]
-        f = θ -> sector_scalar(s, blk, θ)
+        θb = x[bg_x]
         if hessian
-            result = DiffResults.HessianResult(θ0)
-            result = ForwardDiff.hessian!(result, f, θ0)
-            grad[blk.x_index] = DiffResults.gradient(result)
-            H[blk.x_index, blk.x_index] .+= DiffResults.hessian(result)
+            result = DiffResults.HessianResult(θb)
+            result = ForwardDiff.hessian!(result, penalty, θb)
+            grad[bg_x] .+= DiffResults.gradient(result)
+            H[bg_x, bg_x] .+= DiffResults.hessian(result)
         else
-            grad[blk.x_index] = ForwardDiff.gradient(f, θ0)
+            grad[bg_x] .+= ForwardDiff.gradient(penalty, θb)
         end
     end
     hessian || return (value = value, valid = true, chi2 = chi2_value, gradient = grad, hessian = nothing)
-
-    # First derivatives of t and t̃ at chunks of nodes: the Gauss-Newton term J'J and the
-    # bilinear term Σ_p a_p geom_p (∂t)ᵀ N_p (∂t̃), across sectors.
-    cross = zeros(ComplexF64, n, n)
-    for (gi, (lin, g)) in enumerate(zip(lins, p.groups))
-        n_out = size(lin.A, 1)
-        J = zeros(n_out, n)
-        gt, gtt = grads[gi]
-        nuc_by_ep = Dict(ep => _nuclear_transitions(spec, ep) for ep in unique(lin.col_ep))
-        n_node = _node_count(lin.nodes)
-        for chunk in Iterators.partition(1:n_node, _NODE_CHUNK)
-            idx = collect(chunk)
-            Dt = zeros(ComplexF64, n_tr, length(idx), n)
-            Dtt = zeros(ComplexF64, n_tr, length(idx), n)
-            for (s, blk) in enumerate(blocks)
-                isempty(blk.x_index) && continue
-                m = length(blk.tr_range) * length(idx)
-                fs = θ -> begin
-                    a, b = _sector_node_t(spec, s, blk, _sector_with(params.sectors[s], blk.local_index, θ), lin.nodes, idx)
-                    vcat(vec(real.(a)), vec(imag.(a)), vec(real.(b)), vec(imag.(b)))
-                end
-                jac = ForwardDiff.jacobian(fs, x[blk.x_index])
-                da = reshape(complex.(jac[1:m, :], jac[(m + 1):(2m), :]), length(blk.tr_range), length(idx), :)
-                db = reshape(complex.(jac[(2m + 1):(3m), :], jac[(3m + 1):(4m), :]), length(blk.tr_range), length(idx), :)
-                Dt[blk.tr_range, :, blk.x_index] = da
-                Dtt[blk.tr_range, :, blk.x_index] = db
-            end
-            pairs = reduce(vcat, (lin.node_pairs[nd] for nd in idx); init = Int[])
-            local_node = Dict(nd => k for (k, nd) in enumerate(idx))
-            δE = zeros(ComplexF64, length(pairs), n)
-            for (row, k) in enumerate(pairs)
-                ln = local_node[lin.pair_node[k]]
-                δE[row, :] = transpose(view(gt, :, k)) * view(Dt, :, ln, :) .+ transpose(view(gtt, :, k)) * view(Dtt, :, ln, :)
-            end
-            J .+= real.(lin.A[:, pairs] * δE)
-
-            for (ln, nd) in enumerate(idx)
-                for (ep, nuc) in nuc_by_ep
-                    G = zeros(ComplexF64, length(nuc), length(nuc))
-                    for k in lin.node_pairs[nd]
-                        lin.col_ep[lin.pair_col[k]] == ep || continue
-                        G .+= (adj[gi][k] * lin.geom[k]) .* lin.tables[lin.pair_col[k]].nuclear
-                    end
-                    iszero(G) && continue
-                    D1 = view(Dt, nuc, ln, :)
-                    D2 = view(Dtt, nuc, ln, :)
-                    cross .+= transpose(D1) * (G * D2)
-                end
-            end
-        end
-        Jw = J ./ g.sigma
-        H .+= 2.0 .* (transpose(Jw) * Jw)
-    end
     H .+= real.(cross .+ transpose(cross))
     H .= 0.5 .* (H .+ transpose(H))
     return (value = value, valid = true, chi2 = chi2_value, gradient = grad, hessian = H)

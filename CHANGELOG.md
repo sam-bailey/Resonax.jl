@@ -8,7 +8,7 @@ This file records the notable changes to `Resonax.jl` in [Keep a Changelog](http
 
 - Add `Problem(reaction, datasets; fold = :analytic)` (`src/Problem.jl`): the flat free-parameter vector with names, bounds and scales, data groups that share analytic fold windows or T-matrix passes, `chi2`, `value_and_gradient`, `residuals`, `predict`, `report` (`Report`), `fold_diagnostics`, `params_at` and `reaction_at`. Add the internal fit objective (chi-squared, Brune `log det N` barrier and smoothness penalty) for the Phase 3 solver.
 - Add the three small Gate 3 fit problems (`12C`, `A4`, `14N`) from the `jaxrmat` prototype to `test/fixtures/optimizer/`, with the script that wrote them (`tools/jaxrmat/`).
-- Add sector-factored derivatives of the fit objective (`src/optimize/SectorDerivatives.jl`): the gradient by a fixed adjoint and per-sector `ForwardDiff`, and the Hessian from per-sector second-order `ForwardDiff` plus cross-sector products of first derivatives. Points outside the Brune domain are rejected before the forward pass.
+- Add sector-factored derivatives of the fit objective (`src/optimize/SectorDerivatives.jl`, `src/optimize/ResponseAdjoint.jl`): an analytic adjoint and analytic tangents through the reduced R-matrix response, chained to the parameters with `ForwardDiff` on the small per-sector matrices. The Hessian adds the Gauss-Newton term, the cross-sector bilinear term and the exact second-order term. On the 18F problem (n = 312) the gradient takes 1.2 s and the Hessian 10.6 s. Points outside the Brune domain are rejected before the forward pass.
 - Add `SparseArrays` as a dependency.
 - Add `DiffResults` as a dependency, so that one `ForwardDiff` pass gives the value and the gradient.
 
