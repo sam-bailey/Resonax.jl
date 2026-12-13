@@ -62,26 +62,26 @@ function _stage_schedule(p::Problem)
     return [(bw[1], sw[1]), (bw[2], sw[2])]
 end
 
-# The maximum number of trial steps in a stage that is not the last one.
-const _WARMUP_ITERATIONS = 75
-
 """
-    fit(p::Problem; x0=p.x0, chi2_tol=0.01, max_iterations=1000, refresh_every=10,
+    fit(p::Problem; x0=p.x0, chi2_tol=0.01, max_iterations=3000, refresh_every=10,
         verbose=false) -> FitResult
 
-Fit the free parameters of `p` from `x0` inside the bounds of `p`. The solver is a
-periodic Saddle-Free Trust-Region Newton method with damped BFGS steps between the
-Hessian refreshes and an active set for the bounds (see the design page
+Fit the free parameters of `p` from `x0` inside the bounds of `p`. Each stage runs
+BFGS with a strong-Wolfe line search. The last stage then ends with a periodic
+Saddle-Free Trust-Region Newton method, which checks the stop rule with exact
+Hessians. An active set holds the parameters at their bounds (see the design page
 "Optimizer").
 
 The fit minimizes chi-squared plus the Brune barrier and the smoothness penalty. It
 runs in stages: the first stage uses larger penalty weights, the last stage the final
-weights. A stage stops when the decrease that the model expects is less than
-`chi2_tol * max(1, chi2 / dof)`, or after `max_iterations` trial steps in total.
-`refresh_every` sets the number of steps between exact Hessians.
+weights. Each stage can use half of the iterations that are left. A stage stops when
+the decrease that the model expects is less than `chi2_tol * max(1, chi2 / dof)` (a
+stage that is not the last one uses `max(chi2_tol, 1)`), or after `max_iterations`
+iterations in total. `refresh_every` sets the number of trust-region steps between
+exact Hessians.
 """
 function fit(
-        p::Problem; x0::AbstractVector{<:Real} = p.x0, chi2_tol::Real = 0.01, max_iterations::Integer = 1000,
+        p::Problem; x0::AbstractVector{<:Real} = p.x0, chi2_tol::Real = 0.01, max_iterations::Integer = 3000,
         refresh_every::Integer = 10, verbose::Bool = false,
     )
     _require_values(p)
@@ -97,19 +97,30 @@ function fit(
     history = Float64[]
     stages = _stage_schedule(p)
     converged = false
-    message = ""
+    message = "iteration limit reached"
     f = NaN
+    qn = (W = zeros(0, 0), walk = Int[])
     for (k, (bw, sw)) in enumerate(stages)
         last_stage = k == length(stages)
-        budget = last_stage ? max_iterations : min(max_iterations, counts.iterations[] + _WARMUP_ITERATIONS)
+        # As in the prototype, each stage can use half of the iterations that are left.
+        used = counts.iterations[]
+        budget = used + (max_iterations - used) ÷ (length(stages) - k + 1)
         # A stage that is not the last one only prepares the start point.
         tol_factor = last_stage ? Float64(chi2_tol) : max(Float64(chi2_tol), 1.0)
-        u, f, converged, message = _fit_stage(
-            ws, u, lo, hi, scale; brune_weight = bw, smoothness_weight = sw, tol_factor = tol_factor,
-            budget = budget, refresh_every = refresh_every, counts = counts, history = history,
-            verbose = verbose, stage = k,
+        weights = (brune_weight = bw, smoothness_weight = sw)
+        u, f, qn, converged, message = _bfgs_stage(
+            ws, u, lo, hi, scale, qn; weights..., tol_factor = tol_factor, budget = budget, counts = counts,
+            history = history, verbose = verbose, stage = k,
         )
         isfinite(f) || break
+        # The trust-region phase checks the stop rule with an exact Hessian and ends
+        # the fit with Newton steps.
+        if last_stage && counts.iterations[] < max_iterations
+            u, f, converged, message = _fit_stage(
+                ws, u, lo, hi, scale; weights..., tol_factor = tol_factor, budget = max_iterations,
+                refresh_every = refresh_every, counts = counts, history = history, verbose = verbose, stage = k,
+            )
+        end
     end
     x = u .* scale
     r = _sector_derivatives!(ws, x; brune_weight = stages[end][1], smoothness_weight = stages[end][2], gradient = false, hessian = false)
@@ -120,6 +131,106 @@ function fit(
         x, r.chi2, r.value, dof(p), converged, message, counts.iterations[], counts.evaluations[],
         counts.hessians[], time() - t_start, at_bound, fold_ok, history,
     )
+end
+
+# The objective, its gradient and (on request) its Hessian at the scaled point `u`.
+# Outside the valid domain the value is `Inf`.
+function _scaled_evaluate(ws::_DerivWorkspace, u::Vector{Float64}, scale::Vector{Float64}, counts; hessian::Bool, weights...)
+    hessian ? (counts.hessians[] += 1) : (counts.evaluations[] += 1)
+    r = _sector_derivatives!(ws, u .* scale; weights..., hessian = hessian)
+    r.valid || return (value = Inf, chi2 = NaN, g = Float64[], H = nothing)
+    g = r.gradient .* scale
+    H = hessian ? r.hessian .* scale .* transpose(scale) : nothing
+    return (value = r.value, chi2 = r.chi2, g = g, H = H)
+end
+
+# The quasi-Newton phase of one stage: BFGS with a strong-Wolfe line search on the
+# walk set, in scaled coordinates. `qn` carries the inverse Hessian model `W` and its
+# walk set from the previous stage; an empty `W` starts from the identity. Return the
+# end point, its objective, the model, whether the stop rule ended the phase and why
+# the phase ended.
+function _bfgs_stage(
+        ws::_DerivWorkspace, u::Vector{Float64}, lo::Vector{Float64}, hi::Vector{Float64}, scale::Vector{Float64}, qn;
+        brune_weight, smoothness_weight, tol_factor, budget, counts, history, verbose, stage,
+    )
+    p = ws.problem
+    weights = (brune_weight = brune_weight, smoothness_weight = smoothness_weight)
+    n_dof = max(dof(p), 1)
+    evaluate(u_eval) = _scaled_evaluate(ws, u_eval, scale, counts; hessian = false, weights...)
+
+    e = evaluate(u)
+    isfinite(e.value) || return u, Inf, qn, false, "the start point is outside the valid domain"
+    f, chi2_value, g = e.value, e.chi2, e.g
+    held = _outward(u, g, lo, hi)
+    walk = findall(!, held)
+    W, fresh = if isempty(qn.W)
+        Matrix{Float64}(I, length(walk), length(walk)), true
+    else
+        _move_inverse(qn.W, qn.walk, walk), false
+    end
+    # SciPy's rule for the first step: the line search starts where a linear model
+    # expects the decrease ‖g‖/2.
+    f_old = f + norm(g[walk]) / 2
+
+    while true
+        isempty(walk) && return u, f, (W = W, walk = walk), true, "every free parameter is at a bound"
+        g_w = g[walk]
+        tol = tol_factor * max(1.0, chi2_value / n_dof)
+        0.5 * dot(g_w, W * g_w) < tol && return u, f, (W = W, walk = walk), true, "expected decrease below chi2_tol"
+        counts.iterations[] >= budget && return u, f, (W = W, walk = walk), false, "iteration limit reached"
+        d = -(W * g_w)
+        if dot(g_w, d) >= 0
+            W, fresh = Matrix{Float64}(I, length(walk), length(walk)), true
+            d = -g_w
+        end
+        slope0 = dot(g_w, d)
+        α1 = 2.02 * (f - f_old) / slope0
+        α1 = isfinite(α1) && α1 > 0 ? min(1.0, α1) : 1.0
+        counts.iterations[] += 1
+        function φ(α)
+            u_t = copy(u)
+            u_t[walk] .= clamp.(u[walk] .+ α .* d, lo[walk], hi[walk])
+            e_t = evaluate(u_t)
+            isfinite(e_t.value) || return Inf, NaN, nothing
+            return e_t.value, dot(e_t.g[walk], d), (u_t, e_t)
+        end
+        ls = _wolfe_search(φ, f, slope0, α1)
+        if ls === nothing
+            fresh && return u, f, (W = W, walk = walk), false, "the line search failed"
+            # Start BFGS again from the identity.
+            W, fresh = Matrix{Float64}(I, length(walk), length(walk)), true
+            f_old = f + norm(g_w) / 2
+            verbose && @info "stage $(stage) iteration $(counts.iterations[]): line search failed, BFGS starts again"
+            continue
+        end
+        α, f_new, (u_t, e_t) = ls
+        s = u_t[walk] .- u[walk]
+        y = e_t.g[walk] .- g_w
+        _bfgs_inverse_update!(W, s, y) && (fresh = false)
+        f_old = f
+        u, f, chi2_value, g = u_t, f_new, e_t.chi2, e_t.g
+        push!(history, f)
+        verbose && @info "stage $(stage) iteration $(counts.iterations[])" objective = f α step = norm(s) walk = length(walk)
+        # Hold the parameters that reached a bound and release those that point back
+        # into the box.
+        new_held = (held .& .!_inward(held, u, g, lo, hi)) .| _outward(u, g, lo, hi)
+        if new_held != held
+            new_walk = findall(!, new_held)
+            W = _move_inverse(W, walk, new_walk)
+            held, walk = new_held, new_walk
+        end
+    end
+    return
+end
+
+# The inverse Hessian model `W` of the walk set `old_walk` moved to `new_walk`. A
+# parameter that leaves the walk set is removed with the Schur downdate; a parameter
+# that joins it starts uncoupled with unit curvature, as in the first model `W = I`.
+function _move_inverse(W::Matrix{Float64}, old_walk::Vector{Int}, new_walk::Vector{Int})
+    old_walk == new_walk && return W
+    keep = BitVector(j in new_walk for j in old_walk)
+    W_kept = _downdate_inverse(W, keep)
+    return _embed(W_kept, old_walk[keep], new_walk, ones(maximum(new_walk; init = 0)))
 end
 
 # One stage of the fit: the trust-region iteration with fixed penalty weights.
@@ -133,15 +244,7 @@ function _fit_stage(
     weights = (brune_weight = brune_weight, smoothness_weight = smoothness_weight)
     n_dof = max(dof(p), 1)
 
-    # The objective, its gradient and (on request) its Hessian in scaled coordinates.
-    function evaluate(u_eval; hessian)
-        hessian ? (counts.hessians[] += 1) : (counts.evaluations[] += 1)
-        r = _sector_derivatives!(ws, u_eval .* scale; weights..., hessian = hessian)
-        r.valid || return (value = Inf, chi2 = NaN, g = Float64[], H = nothing)
-        g = r.gradient .* scale
-        H = hessian ? r.hessian .* scale .* transpose(scale) : nothing
-        return (value = r.value, chi2 = r.chi2, g = g, H = H)
-    end
+    evaluate(u_eval; hessian) = _scaled_evaluate(ws, u_eval, scale, counts; hessian = hessian, weights...)
 
     e = evaluate(u; hessian = true)
     isfinite(e.value) || return u, Inf, false, "the start point is outside the valid domain"

@@ -116,6 +116,55 @@ end
         @test B3[2, 2] == 5.0 && W3[2, 2] == 1 / 5.0
         @test B3[[1, 3, 4], [1, 3, 4]] == B2
         @test all(iszero, B3[2, [1, 3, 4]])
+        # The BFGS phase moves only W: parameter 5 leaves and parameter 2 joins with
+        # unit curvature. The rounding of inv is about 1e-15 relative.
+        W4 = Resonax._move_inverse(W, [1, 2, 3, 4, 5], [1, 3, 4])
+        @test isapprox(W4, inv(B[[1, 3, 4], [1, 3, 4]]); rtol = 1.0e-10)
+        W5 = Resonax._move_inverse(W4, [1, 3, 4], [1, 2, 3, 4])
+        @test W5[2, 2] == 1.0 && all(iszero, W5[2, [1, 3, 4]])
+        @test W5[[1, 3, 4], [1, 3, 4]] == W4
+        @test Resonax._move_inverse(W4, [1, 3, 4], [1, 3, 4]) === W4
+    end
+
+    @testset "Strong-Wolfe line search" begin
+        c1, c2 = 1.0e-4, 0.9
+        wolfe(φ, α, f0, s0) = φ(α)[1] <= f0 + c1 * α * s0 && abs(φ(α)[2]) <= c2 * abs(s0)
+        # φ(α) = (α - 2)² - 4: the first step α = 1 is accepted.
+        φq(α) = ((α - 2)^2 - 4, 2 * (α - 2), α)
+        α, f, data = Resonax._wolfe_search(φq, 0.0, -4.0, 1.0)
+        @test α == 1.0 && f == -3.0 && data == 1.0
+        # A stricter curvature condition needs a longer step: the search doubles α.
+        α, _, _ = Resonax._wolfe_search(φq, 0.0, -4.0, 0.25; c2 = 0.1)
+        @test abs(φq(α)[2]) <= 0.1 * 4 && φq(α)[1] <= 1.0e-4 * α * -4
+        # A point outside the domain (value Inf) gives a shorter step.
+        φd(α) = α > 0.6 ? (Inf, NaN, nothing) : φq(α)
+        α, f, _ = Resonax._wolfe_search(φd, 0.0, -4.0, 1.0)
+        @test α <= 0.6 && wolfe(φd, α, 0.0, -4.0)
+        # Rosenbrock along the steepest descent direction from (-1.2, 1).
+        rosen(x) = (1 - x[1])^2 + 100 * (x[2] - x[1]^2)^2
+        ∇rosen(x) = [-2 * (1 - x[1]) - 400 * x[1] * (x[2] - x[1]^2), 200 * (x[2] - x[1]^2)]
+        x0 = [-1.2, 1.0]
+        d = -∇rosen(x0)
+        φr(α) = (rosen(x0 .+ α .* d), dot(∇rosen(x0 .+ α .* d), d), α)
+        α, f, _ = Resonax._wolfe_search(φr, rosen(x0), dot(∇rosen(x0), d), 1.0)
+        @test wolfe(φr, α, rosen(x0), dot(∇rosen(x0), d)) && f < rosen(x0)
+        # No descent direction, or no valid point: no step.
+        @test Resonax._wolfe_search(φq, 0.0, 1.0, 1.0) === nothing
+        @test Resonax._wolfe_search(α -> (Inf, NaN, nothing), 0.0, -4.0, 1.0) === nothing
+    end
+
+    @testset "Inverse BFGS update" begin
+        W = Matrix(_sym_with_eigs(rng, [0.5, 1.0, 3.0, 4.0]))
+        s = [0.3, -0.2, 0.1, 0.5]
+        y = Matrix(_sym_with_eigs(rng, [1.0, 2.0, 2.5, 6.0])) * s
+        @test Resonax._bfgs_inverse_update!(W, s, y)
+        # The secant equation W⁺ y = s holds to rounding.
+        @test isapprox(W * y, s; rtol = 1.0e-10)
+        @test issymmetric(W) && isposdef(Symmetric(W))
+        # Negative curvature along s: the update is skipped.
+        W_before = copy(W)
+        @test !Resonax._bfgs_inverse_update!(W, s, -y)
+        @test W == W_before
     end
 
     # The Gate 3 minima of the prototype (jaxrmat `fixtures/optimizer_second_order/

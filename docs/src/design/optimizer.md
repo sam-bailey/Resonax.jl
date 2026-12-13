@@ -1,8 +1,9 @@
 # Optimizer
 
 Status: in progress ([Phase 3](https://github.com/sam-bailey/Resonax.jl/issues/3)).
-The `Problem` layer, the fit objective and the sector-factored derivatives are done.
-The solver is planned.
+The `Problem` layer, the fit objective, the sector-factored derivatives and the local
+solver are done. The 18F item of Gate 3 does not pass yet
+([#25](https://github.com/sam-bailey/Resonax.jl/issues/25)).
 
 ## Problem and objective
 
@@ -146,22 +147,72 @@ solver. The tests do not run it.
 
 ## Local solver
 
-Earlier tests on a 312-parameter analysis set these requirements:
+Pure Gauss-Newton misses narrow-peak curvature. At a peak,
+``\partial r / \partial E \approx 0``, so ``(2 J^T J)_{EE} \approx 0``, but the
+residual term ``2 \sum_m r_m \partial^2 r_m / \partial E^2`` is large. The solver
+thus uses exact Hessians, or BFGS models of them, and not Gauss-Newton.
 
-- Pure Gauss-Newton misses narrow-peak curvature. At a peak,
-  ``\partial r / \partial E \approx 0``, so ``(2 J^T J)_{EE} \approx 0``, but the
-  residual term ``2 \sum_m r_m \partial^2 r_m / \partial E^2`` is large.
+`fit(p; chi2_tol = 0.01)` in `src/optimize/Fit.jl` runs the solver and returns a
+`FitResult`. It works in scaled coordinates ``u = x / \text{scale}``. Each
+continuation stage has two phases:
+
+- **Quasi-Newton phase.** BFGS with a strong-Wolfe line search moves the fit from
+  the start point to the region of a minimum (`src/optimize/LineSearch.jl`).
+- **Trust-region phase** (last stage only). A periodic Saddle-Free Trust-Region
+  Newton method with damped BFGS checks the stop rule with exact Hessians and ends
+  the fit at the minimum.
+
+### Quasi-Newton phase
+
+The 18F problem showed that a trust-region method with exact Hessians spends most of
+its cost far from the minimum (measurements in
+[#25](https://github.com/sam-bailey/Resonax.jl/issues/25)):
+
+- The quadratic model of chi-squared is good only for steps up to about 1 to 2
+  scaled units, and the path from the start to a minimum is 70 to 110 units long. An
+  exact Hessian at every step still needs hundreds of steps, and a Hessian costs
+  about 11 gradients.
+- A diagonal (ellipsoidal) trust region, a curvature correction of the step and a
+  re-solve of the background terms after each step did not make the steps longer.
+- BFGS with a line search accepts its first trial step at almost every iteration, so
+  an iteration costs about one evaluation of the value and the gradient. From the
+  18F start it reaches chi-squared 2354 (24 of 24 poles) after 1125 iterations and
+  205 s. The trust-region solver alone reaches 2373 after 900 iterations and 610 s.
+
+The phase follows the SciPy BFGS of the prototype:
+
+1. Start from ``W = I`` on the walk set, or from the model of the previous stage.
+   The first trial step of a new model expects the decrease ``\|g\|/2`` of a linear
+   model (the SciPy rule); after that, it expects twice the last decrease, at most a
+   unit step.
+2. Search along ``d = -W g`` for a step that satisfies the strong Wolfe conditions
+   with ``c_1 = 10^{-4}`` and ``c_2 = 0.9`` (Nocedal and Wright, Algorithms 3.5 and
+   3.6). The trial points are projected onto the bounds. A point outside the valid
+   domain counts as a step that is too long.
+3. Update the inverse model with the BFGS formula. Skip the update when
+   ``s^T y \le 10^{-10} \|s\| \|y\|``.
+4. When the line search fails, start again from ``W = I``. When it fails with
+   ``W = I``, the phase ends.
+5. Hold and release parameters at the bounds as in the trust-region phase. A held
+   parameter leaves ``W`` with the Schur downdate. A released parameter joins with
+   unit curvature.
+6. Stop when ``\tfrac{1}{2} g^T W g`` is less than the tolerance of the stage.
+
+### Trust-region phase
+
+Earlier tests on a 312-parameter analysis set these requirements for the steps with
+exact Hessians:
+
 - An isotropic shift ``(H + \lambda I)^{-1}`` must exceed the most negative
   eigenvalue. That shift also suppresses the flat modes of broad levels.
 - Undamped Saddle-Free Newton cuts iterations, but near-zero modes need
   trust-region damping.
 
-The solver is a periodic Saddle-Free Trust-Region Newton method with Dual-Powell
-BFGS. `fit(p; chi2_tol = 0.01)` in `src/optimize/Fit.jl` runs it and returns a
-`FitResult`. It works in scaled coordinates ``u = x / \text{scale}``.
+The phase is a periodic Saddle-Free Trust-Region Newton method with Dual-Powell
+BFGS:
 
 1. **Saddle-free trust-region step at each Hessian refresh.** Refresh the exact
-   free-subspace Hessian ``H = Q \Lambda Q^T`` at the start of each stage, every
+   free-subspace Hessian ``H = Q \Lambda Q^T`` at the start of the phase, every
    ``K`` accepted steps (`refresh_every`, default 10), after two rejected BFGS steps
    in a row, and before the stop rule ends a stage. Set
    ``|\Lambda|_i = \max(|\lambda_i|, \epsilon)`` with
@@ -204,16 +255,32 @@ BFGS. `fit(p; chi2_tol = 0.01)` in `src/optimize/Fit.jl` runs it and returns a
    first. If `brune_log_det` is not finite or the smoothness grid is not valid,
    reject the trial point and set ``\Delta \leftarrow 0.25 \min(\Delta, \|s\|)``.
    Check `fold_diagnostics` at the final point (`FitResult.fold_ok`).
-6. **Continuation stages.** The fit runs two stages with the Brune barrier weight
-   and the smoothness weight ``(1, 500)`` and then ``(0.1, 50)``, as in the prototype.
-   The first stage holds the levels and the background firmly while the poles settle.
-   It stops at an expected gain of ``\max(\mathrm{chi2\_tol}, 1) \cdot
-   \max(1, \chi^2/\mathrm{dof})`` or after 75 trial steps. A problem without a
-   variable Brune matrix or a smoothness penalty runs one stage.
+
+### Continuation stages
+
+The fit runs two stages with the Brune barrier weight and the smoothness weight
+``(1, 500)`` and then ``(0.1, 50)``, as in the prototype. The first stage holds the
+levels and the background firmly while the poles settle. It stops at an expected
+gain of ``\max(\mathrm{chi2\_tol}, 1) \cdot \max(1, \chi^2/\mathrm{dof})``. As in
+the prototype, each stage can use half of the iterations that are left
+(`max_iterations`, default 3000), and each stage passes its BFGS model to the next. A
+problem without a variable Brune matrix or a smoothness penalty runs one stage.
+
+The stage schedule changes the minimum that the fit reaches. On 18F a first stage
+of 75 trust-region steps led to chi-squared 2446 after 845 steps; a first stage of
+500 steps led to 2373 after 900 steps.
+
+On the 18F start point (``n = 312``, one thread) the warm fit converges to
+chi-squared 2304.1 after 1868 iterations: 1916 evaluations of the value and the
+gradient and 68 Hessians, in 440 s. At the end point all 24 poles are found, the
+remainder tail is below ``10^{-11}`` and the Brune matrix is positive definite. The
+objective passes the value of the prototype end point after about 1150 iterations.
+The fit can also reach a lower minimum in which the 2- sector has one pole more than
+it has levels (#25); the fold diagnostics then fail.
 
 The Phase 3 issue gives the accuracy and speed targets.
 
 ```@raw html
-<!-- TODO: The 18F gate of Phase 3 does not pass yet (#3). Revise this section when
+<!-- TODO: The 18F gate of Phase 3 does not pass yet (#25). Revise this section when
 the solver changes to reach it, and add the measured 18F results. -->
 ```
