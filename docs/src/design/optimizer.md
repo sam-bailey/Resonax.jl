@@ -157,31 +157,63 @@ Earlier tests on a 312-parameter analysis set these requirements:
   trust-region damping.
 
 The solver is a periodic Saddle-Free Trust-Region Newton method with Dual-Powell
-BFGS:
+BFGS. `fit(p; chi2_tol = 0.01)` in `src/optimize/Fit.jl` runs it and returns a
+`FitResult`. It works in scaled coordinates ``u = x / \text{scale}``.
 
 1. **Saddle-free trust-region step at each Hessian refresh.** Refresh the exact
-   free-subspace Hessian ``H = Q \Lambda Q^T`` at step 0, every ``K`` steps
-   (``K = 10..20``), or when the step ratio ``\rho < 0.25``. Set
-   ``|\Lambda|_i = \max(|\lambda_i|, \epsilon)`` and solve for ``\mu \ge 0``:
+   free-subspace Hessian ``H = Q \Lambda Q^T`` at the start of each stage, every
+   ``K`` accepted steps (`refresh_every`, default 10), after two rejected BFGS steps
+   in a row, and before the stop rule ends a stage. Set
+   ``|\Lambda|_i = \max(|\lambda_i|, \epsilon)`` with
+   ``\epsilon = 10^{-10} \max(\max_i |\lambda_i|, 1)`` and solve for ``\mu \ge 0``:
 
    ```math
    p(\mu) = -Q (|\Lambda| + \mu I)^{-1} Q^T g, \qquad \|p(\mu)\|_2 \le \Delta .
    ```
 
    Because ``|\Lambda|`` is positive definite, ``\mu`` only limits near-zero modes.
-   Narrow levels take Newton steps and broad levels move freely.
-2. **Damped BFGS between refreshes.** Start from
-   ``B_0 = Q (|\Lambda| + \mu I) Q^T``. Apply Powell damping
-   (``s^T \tilde{y} \ge 0.2\, s^T B_k s``) and an upper secant limit
-   (``\tilde{y}^T W_k \tilde{y} / (s^T \tilde{y}) \le 5``), so that short steps at
-   bounds do not spoil the model.
-3. **Active set.** If a bound locks a parameter, project the inverse Hessian with the
-   Schur downdate ``W_{FF} - W_{FA} W_{AA}^{-1} W_{AF}``.
-4. **Stop rule and domain rejection.** Stop when the expected gain
-   ``\tfrac{1}{2} g^T (|H| + \mu I)^{-1} g`` is less than
+   Narrow levels take Newton steps and broad levels move freely. The floor
+   ``\epsilon`` is small on purpose. The trust radius limits the step along flat
+   directions. A larger floor makes flat directions look stiff, and the stop rule
+   then ends the fit too early (the 12C case stopped 0.56 above its minimum with a
+   floor that grew with the gradient).
+2. **Damped BFGS between refreshes.** Start from ``B_0 = Q |\Lambda| Q^T`` and take
+   dogleg steps inside ``\Delta``. ``B_0`` does not include ``\mu``: the trust
+   radius already limits the step, and with ``\mu`` the model underestimates the
+   remaining decrease. Apply Powell damping
+   (``s^T \tilde{y} \ge 0.2\, s^T B_k s``). Skip the update when
+   ``\tilde{y}^T W_k \tilde{y} / (s^T \tilde{y}) > 5``, so that short steps at
+   bounds do not spoil the model. A rejected trial point also updates the model,
+   because its gradient measures the curvature along the step.
+3. **Trust radius.** Accept a trial point when the objective decreases and
+   ``\rho > 10^{-4}``, with ``\rho`` the ratio of the actual to the predicted
+   decrease. If ``\rho < 0.25``, set ``\Delta \leftarrow 0.25 \|s\|``. If
+   ``\rho > 0.75`` and the step reached the boundary, double ``\Delta``. The first
+   radius is the length of the full model step.
+4. **Active set.** A parameter is held when it is at a bound and the gradient points
+   out of the box, or when a step stops at its bound. If a bound locks a parameter,
+   project the inverse Hessian with the Schur downdate
+   ``W_{FF} - W_{FA} W_{AA}^{-1} W_{AF}``, which is the inverse of ``B_{FF}``. A
+   held parameter is released when its gradient points back into the box. It joins
+   the model uncoupled, with the curvature ``\max(|H_{ii}|, 10^{-5})`` of the last
+   exact Hessian.
+5. **Stop rule and domain rejection.** Stop when the expected gain
+   ``\tfrac{1}{2} g^T |H|^{-1} g`` of an exact model is less than
    ``\mathrm{chi2\_tol} \cdot \max(1, \chi^2/\mathrm{dof})`` (default
-   `chi2_tol = 0.01`). If `brune_log_det` is not finite or the smoothness grid is not
-   valid, reject the trial point and set ``\Delta \leftarrow 0.25 \Delta``. Check
-   `fold_diagnostics` at the final point.
+   `chi2_tol = 0.01`). A BFGS model that expects less than this triggers a refresh
+   first. If `brune_log_det` is not finite or the smoothness grid is not valid,
+   reject the trial point and set ``\Delta \leftarrow 0.25 \min(\Delta, \|s\|)``.
+   Check `fold_diagnostics` at the final point (`FitResult.fold_ok`).
+6. **Continuation stages.** The fit runs two stages with the Brune barrier weight
+   and the smoothness weight ``(1, 500)`` and then ``(0.1, 50)``, as in the prototype.
+   The first stage holds the levels and the background firmly while the poles settle.
+   It stops at an expected gain of ``\max(\mathrm{chi2\_tol}, 1) \cdot
+   \max(1, \chi^2/\mathrm{dof})`` or after 75 trial steps. A problem without a
+   variable Brune matrix or a smoothness penalty runs one stage.
 
 The Phase 3 issue gives the accuracy and speed targets.
+
+```@raw html
+<!-- TODO: The 18F gate of Phase 3 does not pass yet (#3). Revise this section when
+the solver changes to reach it, and add the measured 18F results. -->
+```

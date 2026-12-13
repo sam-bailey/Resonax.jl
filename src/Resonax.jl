@@ -40,6 +40,9 @@ include("optimize/SmallLinalg.jl")
 include("optimize/ResponseAdjoint.jl")
 include("optimize/SectorDerivatives.jl")
 include("optimize/SmoothnessDerivatives.jl")
+include("optimize/ActiveSet.jl")
+include("optimize/SaddleFreeTR.jl")
+include("optimize/Fit.jl")
 
 export HBAR_C_MEV_FM,
     FINE_STRUCTURE_CONSTANT,
@@ -217,7 +220,9 @@ export HBAR_C_MEV_FM,
     predict,
     report,
     boundary_conditions,
-    reaction_at
+    reaction_at,
+    fit,
+    FitResult
 
 @setup_workload begin
     p1 = Particle("p", 1, 938.272)
@@ -251,7 +256,19 @@ export HBAR_C_MEV_FM,
     fold_f = build_analytic_fold(spec_f, e_grid, th_grid, sig_grid)
     fold_o = build_analytic_fold(spec_o, e_grid, th_grid, sig_grid)
     sm_s, sm_a = build_background_smoothness(rxn_f, spec_f, (2.0, 3.0))
+    # Small fit problems: a formal sector with 6 free parameters and the analytic
+    # fold, and an observed sector with 2 free parameters and unfolded data. They
+    # compile `fit` with both ForwardDiff chunk sizes (4 and 8) of the sector maps.
+    e_wl = [2.2, 2.35, 2.5, 2.65, 2.8]
+    th_wl = fill(90.0, 5)
+    ones_wl = fill(1.0, 5)
+    sig_wl = fill(0.1, 5)
+    d_fold = Dataset(e_wl, th_wl; values = ones_wl, sigma = sig_wl, resolution = Resolution(energy_sigma_mev = 0.01))
+    d_a = Dataset(e_wl, th_wl; values = ones_wl, sigma = sig_wl)
+    d_b = Dataset(e_wl, fill(120.0, 5); values = ones_wl, sigma = sig_wl)
     @compile_workload begin
+        fit(Problem(rxn_f, [d_fold]); max_iterations = 2)
+        fit(Problem(rxn_o, [d_a, d_b]); max_iterations = 2)
         forward(spec_f, par_f, e_grid, th_grid)
         forward(spec_o, par_o, e_grid, th_grid)
         forward_analytic_fold(spec_f, par_f, fold_f)

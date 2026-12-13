@@ -15,7 +15,7 @@ runs at each evaluation and must be differentiable.
 | Setup | `src/spec/` | Quantum numbers, channels, angular coupling (`WignerSymbols.jl`), Coulomb functions (`Arblib.jl`), Chebyshev expansions, fold setup, reaction compilation | Done (Phase 1) |
 | Forward model | `src/model/` | Brune and formal R-matrix, collision matrix, cross sections, analytic resolution fold | In progress ([Phase 2](https://github.com/sam-bailey/Resonax.jl/issues/2)) |
 | Problem | `src/Problem.jl` | Flat free-parameter vector, bounds, scales, data groups, chi-squared and the fit objective | Done (Phase 3) |
-| Optimizer | `src/optimize/` | Sector-factored derivatives, Saddle-Free Trust-Region Newton, active set | Planned ([Phase 3](https://github.com/sam-bailey/Resonax.jl/issues/3)) |
+| Optimizer | `src/optimize/` | Sector-factored derivatives, Saddle-Free Trust-Region Newton, active set | In progress ([Phase 3](https://github.com/sam-bailey/Resonax.jl/issues/3)) |
 | Search | `src/explore/` | Asynchronous multi-island cold-start search | Planned ([Phase 4](https://github.com/sam-bailey/Resonax.jl/issues/4)) |
 | Inference | `ext/ResonaxBayesExt.jl` | Multi-basin MCMC and mode weights | Planned ([Phase 5](https://github.com/sam-bailey/Resonax.jl/issues/5)) |
 
@@ -37,9 +37,12 @@ runs at each evaluation and must be differentiable.
   measured and rejected: `inv` of a static ``9 \times 9`` matrix takes about 8 µs,
   the small LU takes 2.4 µs with 14 right-hand sides, BLAS `zgemm` at ``9 \times 9``
   takes 0.46 µs, and each static size adds about 3 s of compilation.
-- **Fast first use.** A `PrecompileTools.@compile_workload` covers common sector
-  sizes (``C = 1..4``, ``N = 0..4``). The target is package load plus a first fit in
-  about 1 s to 2 s.
+- **Fast first use.** The sector sizes are runtime values, so one
+  `PrecompileTools.@compile_workload` serves all sizes. It runs `fit` on two small
+  problems (analytic fold and unfolded data, both `ForwardDiff` chunk sizes). The
+  target is package load plus a first fit in about 1 s to 2 s. Measured: package
+  load 1.9 s and a first fit of the 14N problem 0.49 s. The 18F problem takes 11 s
+  to build and 5.5 s for a first 3-step fit.
 - **Small core dependencies.** Heavy optional features (MCMC, plots) live in package
   extensions under `ext/`. They load only when the user loads their trigger
   packages.

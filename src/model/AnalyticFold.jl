@@ -1084,8 +1084,20 @@ function _fold_geometry(spec::ProblemSpec, bstate::_BroadenedState, fold::Analyt
     end
     n_q = length(fold.energies_mev)
     kernel = Matrix{ComplexF64}(undef, n_q, n_cpts)
-    @inbounds for idx in 1:n_cpts, q in 1:n_q
-        kernel[q, idx] = _fold_kernel(z_circ[idx], fold.energies_mev[q], fold.sigma_mev[q])
+    # Angular distributions repeat each (energy, sigma) at several angles. Evaluate
+    # the kernel once for each pair and copy it to the other rows.
+    first_row = Dict{Tuple{Float64, Float64}, Int}()
+    @inbounds for q in 1:n_q
+        q0 = get!(first_row, (fold.energies_mev[q], fold.sigma_mev[q]), q)
+        if q0 == q
+            for idx in 1:n_cpts
+                kernel[q, idx] = _fold_kernel(z_circ[idx], fold.energies_mev[q], fold.sigma_mev[q])
+            end
+        else
+            for idx in 1:n_cpts
+                kernel[q, idx] = kernel[q0, idx]
+            end
+        end
     end
     return (
         poles = poles,

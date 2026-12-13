@@ -17,9 +17,7 @@ using JSON
 using LinearAlgebra
 using Resonax
 
-include(joinpath(@__DIR__, "..", "test", "oracle", "azure2_fixtures.jl"))
-
-const START_REACTION = joinpath(@__DIR__, "..", "test", "fixtures", "f18_start", "start_reaction.json")
+include(joinpath(@__DIR__, "f18_problem.jl"))
 const WEIGHTS = (brune_weight = 1.0, smoothness_weight = 50.0)
 
 function parse_args(args)
@@ -39,24 +37,6 @@ function parse_args(args)
     return repeats, json_path
 end
 
-function f18_problem()
-    datasets = f18_load_datasets()
-    rx = Resonax.reaction_from_file(START_REACTION; zero_based = true)
-    levels = [
-        l.kind === :background ? l :
-            Level(l.jpi, l.energy_mev, l.widths; fixed = false, kind = l.kind, energy_range = l.energy_range, width_max = l.width_max)
-            for l in rx.levels
-    ]
-    rx = Reaction(
-        rx.channel_radius_fm, rx.separation_energy_mev;
-        channels = rx.channels, levels = levels, boundary_conditions = rx.boundary_conditions,
-        parameters = rx.parameters, backgrounds = rx.backgrounds,
-    )
-    return Problem(with_default_constraints(rx, datasets), datasets)
-end
-
-cpu_seconds() = ccall(:clock, Clong, ()) / 1.0e6   # CLOCKS_PER_SEC is 10^6 on POSIX
-peak_rss_mib() = Sys.maxrss() / 2^20
 
 median_of(v) = (s = sort(v); n = length(s); isodd(n) ? s[(n + 1) ÷ 2] : (s[n ÷ 2] + s[n ÷ 2 + 1]) / 2)
 
