@@ -11,7 +11,7 @@
 #
 # - chi2 <= 2338.85, the end point of a 1180-iteration BFGS fit in the prototype;
 # - 24/24 poles, remainder tail < 1e-6 and a positive-definite Brune matrix;
-# - less than 15 s CPU time.
+# - less than 15 s wall time for the warm fit (threads count: the gate is wall time).
 #
 # It also reports the number of iterations and the peak resident set size (RSS). Gate 3
 # has no limit on either: the iterations matter only through the time.
@@ -27,7 +27,7 @@ include(joinpath(@__DIR__, "f18_problem.jl"))
 
 const CHI2_GATE = 2338.85
 const POLES_EXPECTED = 24
-const CPU_GATE_S = 15.0
+const WALL_GATE_S = 15.0
 
 function parse_args(args)
     max_iterations, warm, json_path = 1000, true, nothing
@@ -62,6 +62,7 @@ function main(args)
     p = f18_problem()
     r1, wall1, cpu1 = timed_fit(p, max_iterations)
     t_first = time() - T_SESSION
+    println("threads: $(Threads.nthreads()) Julia, $(BLAS.get_num_threads()) BLAS")
     println("18F: $(n_free(p)) free parameters, $(sum(length(g.values) for g in p.groups)) data points, start chi2 $(round(chi2(p); digits = 2))")
     println("session start to end of first fit: $(round(t_first; digits = 1)) s (package load $(round(t_load; digits = 1)) s, first fit $(round(wall1; digits = 1)) s)")
     r, wall, cpu = r1, wall1, cpu1
@@ -81,14 +82,14 @@ function main(args)
         "$(POLES_EXPECTED)/$(POLES_EXPECTED) poles" => poles == POLES_EXPECTED && all(d -> d.poles_found == d.poles_expected, diags),
         "remainder tail < 1e-6" => tail < 1.0e-6,
         "Brune matrix positive definite" => brune_ok,
-        "CPU time < $(CPU_GATE_S) s" => cpu < CPU_GATE_S,
+        "wall time < $(WALL_GATE_S) s" => wall < WALL_GATE_S,
     ]
     println()
     println("Gate 3 (18F joint_fit):")
     for (name, ok) in checks
         println("  ", ok ? "PASS" : "FAIL", "  ", name)
     end
-    println("iterations $(r.iterations), Hessians $(r.hessians), CPU time $(round(cpu / max(r.iterations, 1); sigdigits = 3)) s per iteration (no limit)")
+    println("iterations $(r.iterations), Hessians $(r.hessians), wall time $(round(wall / max(r.iterations, 1); sigdigits = 3)) s per iteration (no limit)")
     rss = peak_rss_mib()
     println("peak RSS $(round(rss; digits = 0)) MiB (no limit)")
 
