@@ -83,23 +83,41 @@ the Hessian of the fit objective. It follows these steps:
 2. **Adjoint.** With ``w = 2 r / \sigma_{\text{data}}``, the cotangents
    ``a = A^T w``, ``\bar{T} = \sum_p a_p \partial E_p / \partial t`` and
    ``\bar{\tilde{T}} = \sum_p a_p \partial E_p / \partial \tilde{t}`` are fixed numbers.
-3. **Sector scalar.** For each sector ``s``,
-   ``\phi_s(\theta_s) = \operatorname{Re}(\langle \bar{T}_s, t_s \rangle + \langle \bar{\tilde{T}}_s, \tilde{t}_s \rangle) + P_s(\theta_s) - w_B \log\det N_s``.
-   Its gradient is the objective gradient in ``\theta_s``. One `ForwardDiff.hessian`
-   of ``\phi_s`` gives the block-diagonal second-order part.
-4. **Products of first derivatives.** Per chunk of 32 nodes, a per-sector
-   `ForwardDiff.jacobian` gives ``\partial t / \partial \theta`` and
-   ``\partial \tilde{t} / \partial \theta``. These give the Jacobian ``J`` of the
-   outputs (the Gauss-Newton term ``2 J_w^T J_w``) and the bilinear term
-   ``2 \operatorname{Re} \sum_p a_p g_p (\partial t)^T N_p (\partial \tilde{t})``.
-   The chunks keep the memory bounded.
+3. **One response for all paths.** On the real axis, on the fold contour and at the
+   mirror points, the block of sector ``s`` is ``t_s = c + \kappa \odot X``. Here
+   ``c`` and ``\kappa`` are fixed at each node, and ``X`` is the reduced R-matrix
+   response
+   ``X = B^{-1} R + G D^{-1} G^T`` with ``B = I - R\,\mathrm{diag}(L)``,
+   ``G = B^{-1} g`` and ``D = M - e N - i\Delta - g^T \mathrm{diag}(L)\, G``.
+   The small real matrices ``Z_s = (M, N, g, R_0, r_1)`` carry all the parameter
+   dependence: Brune's ``(M, N, g_\text{eff})`` for an observed sector, and
+   ``(\mathrm{diag}\,E_\lambda, I, \gamma)`` with ``\Delta = \mathrm{diag}\,h`` for a
+   formal sector (`src/optimize/ResponseAdjoint.jl`).
+4. **Gradient by an analytic adjoint.** At each node, one reverse pass through the
+   response, with one inverse of ``B`` and one of ``D``, gives the cotangent
+   ``\bar{Z}_s``. The sum over the nodes is chained to ``\theta_s`` with
+   `ForwardDiff` on the small map ``\theta_s \to Z_s``:
+   ``\psi_s(\theta_s) = \operatorname{Re}\langle \bar{Z}_s, Z_s(\theta_s)\rangle + P_s(\theta_s) - w_B \log\det N_s``.
+   The gradient of ``\psi_s`` is the objective gradient in ``\theta_s``. The cost is a
+   few primal passes, independent of ``n_s``.
+5. **Hessian.** The tangents ``\dot{X}`` along all ``n_s`` directions reuse the
+   inverses of ``B`` and ``D``. They give:
+   - the Jacobian ``J`` of the outputs and the Gauss-Newton term ``2 J_w^T J_w``;
+   - the bilinear term ``2 \operatorname{Re} \sum_p a_p g_p (\partial t)^T N_p (\partial \tilde{t})``,
+     computed by blocks of sectors;
+   - the second-order term ``\operatorname{Re}\langle \bar{X}, \partial^2 X\rangle``.
+     Each product and each solve of the response adds
+     ``\langle \lambda, U_a V_b + U_b V_a\rangle`` (``\lambda`` its adjoint,
+     ``U, V`` its input tangents). This is one matrix product for each node.
+   The `ForwardDiff.hessian` of ``\psi_s`` adds the part from ``\partial^2 Z_s`` and
+   from the penalties.
 
 The function checks the domain first: the Brune barrier and the smoothness penalty
 must be finite. Outside the domain it does not evaluate the forward model and it
 returns `valid = false` and `value = Inf`.
 
 The tests compare the value, the gradient and the Hessian with `ForwardDiff` on the
-whole objective. They agree to rounding (relative norm ``\le 5 \times 10^{-14}``)
+whole objective. They agree to rounding (relative norm ``\le 2 \times 10^{-12}``)
 for the analytic fold, the quadrature fold, acceptance windows, correlated kernels,
 unfolded batches and two exit pairs.
 

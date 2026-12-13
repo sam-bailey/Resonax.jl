@@ -18,7 +18,7 @@ end
 
 # Compare the sector-factored value, gradient and Hessian with ForwardDiff on the
 # whole objective. Both are exact derivatives of the same function, so they agree to
-# rounding: measured <= 5e-14 (gradient) and <= 3e-15 (Hessian) in relative norm. The
+# rounding: measured <= 1.1e-12 (gradient) and <= 2.3e-13 (Hessian) in relative norm. The
 # tolerances 1e-10 and 1e-9 leave room for cancellation in ill-conditioned entries.
 function _check_against_forwarddiff(p::Problem, x::Vector{Float64}; brune_weight = 1.0, smoothness_weight = 50.0)
     kw = (brune_weight = brune_weight, smoothness_weight = smoothness_weight)
@@ -57,6 +57,31 @@ end
                 form = geom * (transpose(t[nuc]) * tables.nuclear * tt[nuc] + r - (sum(u .* tt[inter_idx]) - sum(v .* t[inter_idx])) / 2im)
                 # Same arithmetic in another order: agreement to rounding.
                 @test isapprox(form, ref; rtol = 1.0e-12)
+            end
+        end
+    end
+
+    @testset "Unified response reproduces the forward transition blocks" begin
+        rxn, datasets, info = _optimizer_case("n14_obs")
+        for p in (Problem(rxn, datasets), Problem(rxn, datasets; fold = :quadrature, quadrature_points = 4))
+            spec = p.spec
+            params = params_at(p, Float64.(info["fit"]["x"]))
+            for g in p.groups
+                lin = Resonax._linearize(p, params, g)
+                for (s, blk) in enumerate(Resonax._sector_blocks(p))
+                    z = Resonax._sector_z(spec, s, params.sectors[s])
+                    k = Resonax._sector_const(spec, s, params.sectors[s], lin.nodes)
+                    for nd in (1, Resonax._node_count(lin.nodes))
+                        t_ref, tt_ref = Resonax._sector_node_t(spec, s, blk, params.sectors[s], lin.nodes, nd:nd)
+                        for inp in Resonax._eval_inputs(spec, s, blk, lin.nodes, nd)
+                            v = Resonax._rowmajor(inp.c .+ inp.κ .* Resonax._resp_primal(z, k, inp).X)
+                            ref = inp.target === :tt ? conj.(tt_ref[:, 1]) : t_ref[:, 1]
+                            # Level-space solve against the forward route (Brune, level
+                            # or channel): the same algebra, so agreement to rounding.
+                            @test isapprox(v, ref; rtol = 1.0e-11, atol = 1.0e-13)
+                        end
+                    end
+                end
             end
         end
     end
