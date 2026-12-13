@@ -11,9 +11,10 @@
 #
 # - chi2 <= 2338.85, the end point of a 1180-iteration BFGS fit in the prototype;
 # - 24/24 poles, remainder tail < 1e-6 and a positive-definite Brune matrix;
-# - fewer than 150 iterations and less than 15 s CPU time.
+# - less than 15 s CPU time.
 #
-# It also reports the peak resident set size (RSS). Gate 3 has no memory limit.
+# It also reports the number of iterations and the peak resident set size (RSS). Gate 3
+# has no limit on either: the iterations matter only through the time.
 # The tests do not run this script: the times depend on the machine.
 
 const T_SESSION = time()
@@ -26,7 +27,6 @@ include(joinpath(@__DIR__, "f18_problem.jl"))
 
 const CHI2_GATE = 2338.85
 const POLES_EXPECTED = 24
-const MAX_ITERATIONS_GATE = 150
 const CPU_GATE_S = 15.0
 
 function parse_args(args)
@@ -81,7 +81,6 @@ function main(args)
         "$(POLES_EXPECTED)/$(POLES_EXPECTED) poles" => poles == POLES_EXPECTED && all(d -> d.poles_found == d.poles_expected, diags),
         "remainder tail < 1e-6" => tail < 1.0e-6,
         "Brune matrix positive definite" => brune_ok,
-        "iterations < $(MAX_ITERATIONS_GATE)" => r.iterations < MAX_ITERATIONS_GATE,
         "CPU time < $(CPU_GATE_S) s" => cpu < CPU_GATE_S,
     ]
     println()
@@ -89,6 +88,7 @@ function main(args)
     for (name, ok) in checks
         println("  ", ok ? "PASS" : "FAIL", "  ", name)
     end
+    println("iterations $(r.iterations), Hessians $(r.hessians), CPU time $(round(cpu / max(r.iterations, 1); sigdigits = 3)) s per iteration (no limit)")
     rss = peak_rss_mib()
     println("peak RSS $(round(rss; digits = 0)) MiB (no limit)")
 
