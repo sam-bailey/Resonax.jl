@@ -469,34 +469,83 @@ function _build_broadened_state(
     δ_m = Vector{Union{Nothing, Matrix{Float64}}}(undef, n_sec)
 
     for s_idx in 1:n_sec
-        sector_spec = spec.sectors[s_idx]
         sector = params.sectors[s_idx]
         h = half_widths[s_idx]
-        has_broad = any(>(0.0), h)
-
-        if sector.observed
-            brune_states[s_idx] = brune_sector_state(spec, sector_spec, sector)
-            shifted_energies[s_idx] = Complex{RT}[]
-            if has_broad && !isempty(h)
-                na = n_mats_by_sec[s_idx]::Matrix{Float64} * eigvecs_by_sec[s_idx]::Matrix{Float64}
-                dm = na * (h .* transpose(na))
-                δ_m[s_idx] = 0.5 .* (dm .+ transpose(dm))
-            else
-                δ_m[s_idx] = nothing
-            end
+        if sector.observed && any(>(0.0), h) && !isempty(h)
+            na = n_mats_by_sec[s_idx]::Matrix{Float64} * eigvecs_by_sec[s_idx]::Matrix{Float64}
+            dm = na * (h .* transpose(na))
+            δ_m[s_idx] = 0.5 .* (dm .+ transpose(dm))
         else
-            brune_states[s_idx] = nothing
             δ_m[s_idx] = nothing
-            n_lvl = length(sector.energies_mev)
-            ev = Vector{Complex{RT}}(undef, n_lvl)
-            @inbounds for j in 1:n_lvl
-                ev[j] = Complex{RT}(RT(sector.energies_mev[j]) - RT(s0), -RT(h[j]))
-            end
-            shifted_energies[s_idx] = ev
         end
+        brune_states[s_idx], shifted_energies[s_idx] = _sector_broadened(spec, spec.sectors[s_idx], sector, h)
     end
 
     return _BroadenedState{RT}(formal_primal, half_widths, shifted_energies, brune_states, δ_m)
+end
+
+# The parameter-dependent part of the broadened state of one sector: the Brune state
+# of an observed sector, or the formal energies shifted by `-i h` (`h` is primal).
+function _sector_broadened(
+        spec::ProblemSpec, sector_spec::SectorSpec, sector::SectorParams{T}, h::AbstractVector{Float64}
+    ) where {T <: Number}
+    RT = float(T)
+    sector.observed && return brune_sector_state(spec, sector_spec, sector), Complex{RT}[]
+    s0 = spec.pairs[1].separation_energy_mev
+    n_lvl = length(sector.energies_mev)
+    ev = Vector{Complex{RT}}(undef, n_lvl)
+    @inbounds for j in 1:n_lvl
+        ev[j] = Complex{RT}(RT(sector.energies_mev[j]) - RT(s0), -RT(h[j]))
+    end
+    return nothing, ev
+end
+
+# The transition block `T_ij` (n_ch x n_ch) of one sector at the complex entrance
+# energy `energy`, from the Coulomb values of the fold.
+function _sector_fold_t(
+        spec::ProblemSpec,
+        sector_spec::SectorSpec,
+        sector::SectorParams{T},
+        brune_state::Union{Nothing, BruneSectorState},
+        delta_m::Union{Nothing, Matrix{Float64}},
+        shifted_energies::AbstractVector,
+        shift::AbstractMatrix{CT},
+        penetrability::AbstractMatrix{CT},
+        amplitude::AbstractMatrix{CT},
+        potential::AbstractMatrix{CT},
+        energy::ComplexF64,
+    ) where {T <: Number, CT <: Number}
+    s0 = spec.pairs[1].separation_energy_mev
+    energy_ex = energy + s0
+    OUT = complex(float(promote_type(T, real(CT))))
+    n_ch = length(sector_spec.ells)
+    l_minus_b, _ = _sector_l_and_p(sector_spec, shift, penetrability)
+    r_bg, _ = sector_background(sector_spec, sector, energy_ex)
+
+    response = if sector.observed
+        st = brune_state::BruneSectorState
+        brune_rmatrix_response(
+            st.m_mat,
+            st.n_mat,
+            st.g_eff,
+            l_minus_b,
+            energy_ex;
+            r_bg = r_bg,
+            delta_m = delta_m,
+            decoupled = st.decoupled,
+        )
+    else
+        reduced_rmatrix_response(shifted_energies, sector.gammas, l_minus_b, energy; r_bg = r_bg)
+    end
+
+    t = Matrix{OUT}(undef, n_ch, n_ch)
+    @inbounds for j in 1:n_ch, i in 1:n_ch
+        pi_i, li_i = sector_spec.pair_indices[i], sector_spec.ells[i] + 1
+        pi_j, li_j = sector_spec.pair_indices[j], sector_spec.ells[j] + 1
+        amp_i, amp_j = amplitude[pi_i, li_i], amplitude[pi_j, li_j]
+        t[i, j] = (i == j ? OUT(potential[pi_i, li_i]) : zero(OUT)) - 2.0im * OUT(amp_i) * response[i, j] * OUT(amp_j)
+    end
+    return t
 end
 
 function _t_matrix_from_coulomb(
@@ -509,58 +558,28 @@ function _t_matrix_from_coulomb(
         potential::AbstractMatrix{CT},
         energy::ComplexF64,
     ) where {T <: Number, CT <: Number}
-    s0 = spec.pairs[1].separation_energy_mev
-    energy_ex = energy + s0
     OUT = complex(float(promote_type(T, real(CT))))
-    elements = OUT[]
-
+    t_vals = Vector{OUT}(undef, length(spec.transitions))
+    k = 0
     for (s_idx, (sector_spec, sector)) in enumerate(zip(spec.sectors, params.sectors))
-        n_ch = length(sector_spec.ells)
-        l_minus_b, _ = _sector_l_and_p(sector_spec, shift, penetrability)
-        r_bg, _ = sector_background(sector_spec, sector, energy_ex)
-
-        response = if sector.observed
-            st = bstate.brune_states[s_idx]::BruneSectorState
-            brune_rmatrix_response(
-                st.m_mat,
-                st.n_mat,
-                st.g_eff,
-                l_minus_b,
-                energy_ex;
-                r_bg = r_bg,
-                delta_m = bstate.delta_m[s_idx],
-                decoupled = st.decoupled,
-            )
-        else
-            reduced_rmatrix_response(
-                bstate.shifted_energies[s_idx],
-                sector.gammas,
-                l_minus_b,
-                energy;
-                r_bg = r_bg,
-            )
-        end
-
-        amp = Vector{CT}(undef, n_ch)
-        pot = Vector{CT}(undef, n_ch)
-        @inbounds for c in 1:n_ch
-            pi = sector_spec.pair_indices[c]
-            li = sector_spec.ells[c] + 1
-            amp[c] = amplitude[pi, li]
-            pot[c] = potential[pi, li]
-        end
-
+        t = _sector_fold_t(
+            spec,
+            sector_spec,
+            sector,
+            bstate.brune_states[s_idx],
+            bstate.delta_m[s_idx],
+            bstate.shifted_energies[s_idx],
+            shift,
+            penetrability,
+            amplitude,
+            potential,
+            energy,
+        )
         # Row-major flatten matching Transition ordering (ch_in outer, ch_out inner).
+        n_ch = size(t, 1)
         @inbounds for i in 1:n_ch, j in 1:n_ch
-            t_ij = (i == j ? OUT(pot[i]) : zero(OUT)) - 2.0im * OUT(amp[i]) * response[i, j] * OUT(amp[j])
-            push!(elements, t_ij)
+            t_vals[k += 1] = t[i, j]
         end
-    end
-
-    n_tr = length(spec.transitions)
-    t_vals = Vector{OUT}(undef, n_tr)
-    @inbounds for k in 1:n_tr
-        t_vals[k] = elements[k]
     end
     return t_vals
 end
@@ -1034,11 +1053,10 @@ struct _Parts{RT <: Real, CT <: Number}
     _phantom::Type{CT}
 end
 
-function _analytic_fold_parts(
-        spec::ProblemSpec, params::Params{T}, fold::AnalyticFold, exit_pair_index::Int
-    ) where {T <: Number}
-    RT = float(T)
-    bstate = _build_broadened_state(spec, params, fold)
+# The parameter-free geometry of one fold evaluation at the primal point: poles,
+# circles, contour nodes and the Cauchy and Gaussian kernel matrices. Small shifts of
+# the contours do not change the Cauchy integrals, so the derivatives keep it fixed.
+function _fold_geometry(spec::ProblemSpec, bstate::_BroadenedState, fold::AnalyticFold)
     poles, last_step = _find_poles(spec, bstate.formal_primal, bstate.half_widths, fold)
     placed = _place_circles(fold, poles)
     circles = _kept_circles(fold, placed)
@@ -1051,37 +1069,55 @@ function _analytic_fold_parts(
     z_circ = Vector{ComplexF64}(undef, n_cpts)
     ref_circ = Vector{Float64}(undef, n_cpts)
     dz = Vector{ComplexF64}(undef, n_cpts)
-    offset = Matrix{ComplexF64}(undef, n_circ, n_u)
-
     @inbounds for m in 1:n_u, c in 1:n_circ
         idx = (c - 1) * n_u + m
-        off_cm = circles.radius[c] * u[m]
-        offset[c, m] = off_cm
-        z_circ[idx] = circles.centre[c] + off_cm
+        z_circ[idx] = circles.centre[c] + circles.radius[c] * u[m]
         ref_circ[idx] = real(circles.centre[c])
         dz[idx] = -(circles.weight[c] * circles.radius[c]) * u[m] / n_u
     end
 
     nodes = fold.node_energies_mev
     n_node = length(nodes)
-    e_all = vcat(z_circ, ComplexF64.(nodes))
-    r_all = vcat(ref_circ, nodes)
-    everywhere = _cross_section_complex(spec, params, bstate, fold, e_all, r_all, exit_pair_index)
+    cauchy = Matrix{ComplexF64}(undef, n_node, n_cpts)
+    @inbounds for idx in 1:n_cpts, k in 1:n_node
+        cauchy[k, idx] = inv(z_circ[idx] - nodes[k])
+    end
+    n_q = length(fold.energies_mev)
+    kernel = Matrix{ComplexF64}(undef, n_q, n_cpts)
+    @inbounds for idx in 1:n_cpts, q in 1:n_q
+        kernel[q, idx] = _fold_kernel(z_circ[idx], fold.energies_mev[q], fold.sigma_mev[q])
+    end
+    return (
+        poles = poles,
+        last_step = last_step,
+        placed = placed,
+        z_circ = z_circ,
+        ref_circ = ref_circ,
+        dz = dz,
+        cauchy = cauchy,
+        kernel = kernel,
+        energies = vcat(z_circ, ComplexF64.(nodes)),
+        ref_reals = vcat(ref_circ, nodes),
+    )
+end
+
+function _analytic_fold_parts(
+        spec::ProblemSpec, params::Params{T}, fold::AnalyticFold, exit_pair_index::Int
+    ) where {T <: Number}
+    RT = float(T)
+    bstate = _build_broadened_state(spec, params, fold)
+    geo = _fold_geometry(spec, bstate, fold)
+    poles, last_step, placed = geo.poles, geo.last_step, geo.placed
+    dz, cauchy, kernel = geo.dz, geo.cauchy, geo.kernel
+    n_cpts = length(dz)
+    n_node = length(fold.node_energies_mev)
+    everywhere = _cross_section_complex(spec, params, bstate, fold, geo.energies, geo.ref_reals, exit_pair_index)
 
     n_theta = size(everywhere, 2)
     CT = eltype(everywhere)
     contour = Matrix{CT}(undef, n_cpts, n_theta)
     @inbounds for j in 1:n_theta, i in 1:n_cpts
         contour[i, j] = dz[i] * everywhere[i, j]
-    end
-
-    cauchy = Matrix{ComplexF64}(undef, n_node, n_cpts)
-    @inbounds for m in 1:n_u, c in 1:n_circ
-        idx = (c - 1) * n_u + m
-        z_cm = z_circ[idx]
-        for k in 1:n_node
-            cauchy[k, idx] = inv(z_cm - nodes[k])
-        end
     end
 
     pole_term = n_cpts == 0 ? zeros(CT, n_node, n_theta) : cauchy * contour
@@ -1092,13 +1128,6 @@ function _analytic_fold_parts(
 
     smooth = fold.fold_weights * remainder
     n_q = length(fold.energies_mev)
-    kernel = Matrix{ComplexF64}(undef, n_q, n_cpts)
-    @inbounds for idx in 1:n_cpts
-        z_i = z_circ[idx]
-        for q in 1:n_q
-            kernel[q, idx] = _fold_kernel(z_i, fold.energies_mev[q], fold.sigma_mev[q])
-        end
-    end
 
     kern_term = n_cpts == 0 ? zeros(CT, n_q, n_theta) : kernel * contour
     at_rows = Vector{RT}(undef, n_q)
