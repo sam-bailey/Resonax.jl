@@ -273,8 +273,11 @@ of 75 trust-region steps led to chi-squared 2446 after 845 steps; a first stage 
 On the 18F start point (``n = 312``, one thread) the warm fit converges to
 chi-squared 2304.1 after 1868 iterations: 1916 evaluations of the value and the
 gradient and 68 Hessians, in 440 s. At the end point all 24 poles are found, the
-remainder tail is below ``10^{-11}`` and the Brune matrix is positive definite. The
-objective passes the value of the prototype end point after about 1150 iterations.
+remainder tail is below ``10^{-11}`` and the Brune matrix is positive definite.
+In a second run with timestamps (422 s in all), chi-squared first gets below the
+Gate 3 target 2338.85 after 1147 iterations and 195 s, near the end of the
+quasi-Newton phase (199 s). The trust-region phase takes the remaining 224 s and
+lowers chi-squared to 2304.1.
 The fit can also reach a lower minimum in which the 2- sector has one pole more than
 it has levels (#25); the fold diagnostics then fail.
 
