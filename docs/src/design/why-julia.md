@@ -19,7 +19,7 @@ the package moved to native Julia.
 - **Fast sequential steps for MCMC.** Each chain takes its leapfrog steps one after
   another, so the time for one gradient sets the run time.
 - **User code in the model.** Users need their own priors and nuisance models inside
-  the differentiated log-density.
+  the log-density.
 
 ## Prototype measurements
 
@@ -36,21 +36,56 @@ benchmarks.
 
 ## What Julia gives
 
-1. **Specialization at run time.** When a user loads a reaction, the sector sizes
-   ``(C_s, N_s)`` become type parameters. The compiler then makes stack-allocated,
-   unrolled code for each size, with no ahead-of-time table of sizes.
-2. **Generic number types.** One implementation runs `Float64`, nested
-   `ForwardDiff.Dual`, `Double64` and `Arblib.jl` balls.
-3. **Open-world inference.** A user prior written in Julia compiles into the same
-   gradient kernel that `AdvancedHMC.jl` and `Pigeons.jl` use, with no foreign
-   function calls.
-4. **Simple distribution.** `Arblib.jl` replaces the Fortran Coulomb code and
-   `WignerSymbols.jl` replaces SymPy. Both install as prebuilt artifacts on Linux,
-   macOS and Windows.
+1. **Native speed for small dense kernels.** The derivative engine uses preallocated
+   buffers, a small in-place LU and BLAS products (see [Overview](overview.md)). On
+   the 18F start point (``n = 312``, 917 data points, 1 BLAS thread):
+
+   | Evaluation | Time | Allocated |
+   |---|---|---|
+   | Value | 0.069 s | 27 MiB |
+   | Gradient | 0.15 s | 42 MiB |
+   | Hessian | 1.5 s | 339 MiB |
+
+   `benchmark/derivatives.jl` gives these numbers. The prototype needed 5.5 GB and
+   286 s of compile time to assemble the same Hessian.
+2. **An exact test oracle.** The generic forward model accepts any `T <: Number`.
+   Thus `ForwardDiff` on the whole objective gives exact derivatives. The tests
+   compare each analytic adjoint and tangent of the derivative engine with them, to
+   about ``10^{-13}``.
+3. **Generic number types in the forward model.** The same code runs `Float64`,
+   `ForwardDiff.Dual`, `Double64` (`DoubleFloats.jl`) and `Arblib.jl` balls, for badly
+   conditioned valleys and certified results.
+4. **Eager setup without external tools.** `Arblib.jl` replaces the Fortran Coulomb
+   code and `WignerSymbols.jl` replaces SymPy. Both install as prebuilt artifacts on
+   Linux, macOS and Windows.
+5. **Inference packages.** `AdvancedHMC.jl` and `Pigeons.jl` (stepping-stone
+   evidence) run in the same process as the model. A user prior written in Julia adds
+   to the log-density with no foreign function calls.
+6. **Fast changes to the numerical design.** A change to the model or to the
+   derivatives can be tried and checked against the oracle in one session.
+
+```@raw html
+<!-- TODO: Check item 5 against the Phase 5 implementation (#5, #11). -->
+```
 
 ## Costs
 
-- **Users must install Julia.** Many experimental groups use Python notebooks. A thin
-  `PythonCall.jl` wrapper or a command-line tool can add Python access later.
-- **First-call latency.** Without precompilation, nested types can take 10 s to 20 s
-  to compile. The `PrecompileTools.jl` workload keeps the first fit near 1 s to 2 s.
+- **Users must install Julia.** Many experimental groups use Python notebooks. See
+  [#9](https://github.com/sam-bailey/Resonax.jl/issues/9) for Python access.
+- **First-call latency.** The target is package load plus a first fit in about 1 s
+  to 2 s. Without a precompile workload, the 18F problem build takes 14 s and the
+  first Hessian call takes 23 s. The `PrecompileTools.jl` workload must close this
+  gap.
+- **Memory baseline.** Julia itself has a peak resident set size (RSS) of 215 MiB.
+  After `using Resonax` the peak RSS is 436 MiB, before any fit. Speed and accuracy
+  have priority over memory use, but the package keeps memory use low.
+- **Garbage collection and threads.** The Julia garbage collector stops all threads.
+  Code that allocates much memory therefore scales badly on many threads. The fit
+  loop must reuse its workspaces and not allocate.
+
+```@raw html
+<!-- TODO: Revise "Users must install Julia" when Python access is decided (#9). -->
+<!-- TODO: Replace the first-call numbers with the time of the first 18F fit after
+the PrecompileTools workload of the Phase 3 solver (#3). -->
+<!-- TODO: Add the measured 8-thread speed-up of Gate 4 (#4). -->
+```
