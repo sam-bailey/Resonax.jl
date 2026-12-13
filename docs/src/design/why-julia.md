@@ -77,7 +77,8 @@ benchmarks.
   first Hessian call takes 23 s. The `PrecompileTools.jl` workload must close this
   gap.
 - **Memory baseline.** Julia itself has a peak resident set size (RSS) of 215 MiB.
-  After `using Resonax` the peak RSS is 436 MiB, before any fit.
+  After `using Resonax` the peak RSS is 436 MiB, before any fit. Speed and accuracy
+  have priority over memory use, but the package keeps memory use low.
 - **Garbage collection and threads.** The Julia garbage collector stops all threads.
   Code that allocates much memory therefore scales badly on many threads. The fit
   loop must reuse its workspaces and not allocate.
@@ -86,6 +87,5 @@ benchmarks.
 <!-- TODO: Revise "Users must install Julia" when Python access is decided (#9). -->
 <!-- TODO: Replace the first-call numbers with the time of the first 18F fit after
 the PrecompileTools workload of the Phase 3 solver (#3). -->
-<!-- TODO: Revise "Memory baseline" when the RSS limit of Gate 3 is decided (#3). -->
 <!-- TODO: Add the measured 8-thread speed-up of Gate 4 (#4). -->
 ```
