@@ -585,9 +585,11 @@ function _linearize_fold(spec::ProblemSpec, params::Params{Float64}, cache::_Fol
     coulomb = Vector{_CoulombValues{ComplexF64}}(undef, n_e)
     k_in = Vector{ComplexF64}(undef, n_e)
     η_in = Vector{ComplexF64}(undef, n_e)
-    for c in 1:n_cpts
-        coulomb[c] = _eval_coulomb_single(fold, energies[c], geo.ref_reals[c])
-        k_in[c], η_in[c] = _entrance_k_and_η(spec, energies[c])
+    _foreach_chunk(n_cpts) do range
+        for c in range
+            coulomb[c] = _eval_coulomb_single(fold, energies[c], geo.ref_reals[c])
+            k_in[c], η_in[c] = _entrance_k_and_η(spec, energies[c])
+        end
     end
     coulomb[(n_cpts + 1):end] = cache.coulomb
     k_in[(n_cpts + 1):end] = cache.k_in
@@ -881,6 +883,16 @@ end
 # Derivatives
 # --------------------------------------------------------------------------
 
+# Call `f(s)` for each sector `s`, on all Julia threads. Each call must write only to
+# the buffers of its own sector: its `_SectorWork`, its `_SectorInputs` and its own
+# rows of the group arrays (the transitions of two sectors never overlap). The larger
+# sectors start first.
+function _foreach_sector(f, blocks::Vector{_SectorBlock})
+    cost = [blk.n_ch^3 + blk.n_lvl^3 + blk.n_ch^2 * blk.n_lvl for blk in blocks]
+    _foreach_task(f, sortperm(cost; rev = true))
+    return nothing
+end
+
 # Write t (and t̃) of evaluation `k` of sector block `blk` from X_in.
 @inline function _store_t!(gw::_GroupWork, blk::_SectorBlock, w::_SectorWork, inp::_SectorInputs, k::Int)
     n = inp.node[k]
@@ -969,17 +981,22 @@ function _sector_derivatives!(
         if !gw.fixed
             lin = _linearize_fold(spec, params, gw.fold)
             _size_group!(gw, lin, n_tr, ws.nuc)
-            for (s, blk) in enumerate(blocks)
-                _fill_inputs!(gw.inputs[s], spec, s, blk, lin.nodes, params.sectors[s])
-            end
         end
         lin = gw.lin
-        for (s, blk) in enumerate(blocks)
+        # For the gradient, keep the primal state, so that the adjoint does not compute
+        # it again. The Hessian path computes it again in its own pass.
+        keep = gradient && !hessian
+        nodes = lin.nodes
+        _foreach_sector(blocks) do s
+            blk = blocks[s]
             w = ws.works[s]
             inp = gw.inputs[s]
+            gw.fixed || _fill_inputs!(inp, spec, s, blk, nodes, params.sectors[s])
+            keep && _size_primal_cache!(inp, blk)
             for k in 1:_n_eval(inp)
                 _resp_primal!(w, blk, inp, k)
                 _store_t!(gw, blk, w, inp, k)
+                keep && _save_primal!(inp, w, blk, k)
             end
         end
         _group_forms!(ws, gw, lin)
@@ -1011,21 +1028,25 @@ function _sector_derivatives!(
         a = _op_adjoint(lin.A, weights[gi])
         fill!(gw.tbar, 0)
         fill!(gw.ttbar, 0)
-        @inbounds for (k, nd) in enumerate(lin.pair_node)
-            idx = ws.nuc[lin.col_ep[lin.pair_col[k]]]
-            ak = a[k]
-            for (i, tr) in enumerate(idx)
-                gw.tbar[tr, nd] += ak * gw.gtn[i, k]
-                gw.ttbar[tr, nd] += ak * gw.gttn[i, k]
+        # Each node takes the cotangents of its own pairs, in the order of the pairs.
+        _foreach_chunk(length(lin.node_pairs)) do range
+            @inbounds for nd in range, k in lin.node_pairs[nd]
+                idx = ws.nuc[lin.col_ep[lin.pair_col[k]]]
+                ak = a[k]
+                for (i, tr) in enumerate(idx)
+                    gw.tbar[tr, nd] += ak * gw.gtn[i, k]
+                    gw.ttbar[tr, nd] += ak * gw.gttn[i, k]
+                end
             end
         end
         if !hessian
-            for (s, blk) in enumerate(blocks)
-                isempty(blk.x_index) && continue
+            _foreach_sector(blocks) do s
+                blk = blocks[s]
+                isempty(blk.x_index) && return
                 w = ws.works[s]
                 inp = gw.inputs[s]
                 for k in 1:_n_eval(inp)
-                    _resp_primal!(w, blk, inp, k)
+                    _load_primal!(w, blk, inp, k)
                     _load_xbar!(w, gw, blk, inp, k)
                     _resp_adjoint!(w, blk, inp, k)
                 end
@@ -1039,8 +1060,11 @@ function _sector_derivatives!(
     # ψ_s(θ) = Re⟨Z̄, Z(θ)⟩ - w_B log det N_s. The smoothness penalty depends only on
     # the background entries (R0, r1), so its derivatives run over those entries only.
     grad = zeros(n)
-    for (s, blk) in enumerate(blocks)
-        isempty(blk.x_index) && continue
+    # Each sector writes only its own entries of `grad`; the Hessian path adds to shared
+    # entries of `H` and runs on one thread.
+    function chain_sector!(s)
+        blk = blocks[s]
+        isempty(blk.x_index) && return
         w = ws.works[s]
         if hessian
             h = w.hess
@@ -1070,10 +1094,10 @@ function _sector_derivatives!(
         end
 
         own = [i for (i, sm) in enumerate(p.smoothness_specs) if sm.sector_index == s]
-        isempty(own) && continue
+        isempty(own) && return
         first_bg = blk.n_lvl + blk.n_ch * blk.n_lvl
         bg = findall(>(first_bg), blk.local_index)
-        isempty(bg) && continue
+        isempty(bg) && return
         bg_x = blk.x_index[bg]
         gs, Hs = _smoothness_derivatives(
             spec, params.sectors[s], s, blk.local_index[bg], p.smoothness_specs[own], p.smoothness_arrays[own], smoothness_weight;
@@ -1081,7 +1105,9 @@ function _sector_derivatives!(
         )
         grad[bg_x] .+= gs
         hessian && (H[bg_x, bg_x] .+= Hs)
+        return nothing
     end
+    hessian ? foreach(chain_sector!, eachindex(blocks)) : _foreach_sector(chain_sector!, blocks)
     hessian || return (value = value, valid = true, chi2 = chi2_value, gradient = grad, hessian = nothing)
     H .= 0.5 .* (H .+ transpose(H))
     return (value = value, valid = true, chi2 = chi2_value, gradient = grad, hessian = H)

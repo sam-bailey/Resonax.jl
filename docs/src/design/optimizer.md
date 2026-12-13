@@ -110,7 +110,10 @@ these steps:
    `ForwardDiff` on the small map ``\theta_s \to Z_s``:
    ``\psi_s(\theta_s) = \operatorname{Re}\langle \bar{Z}_s, Z_s(\theta_s)\rangle + P_s(\theta_s) - w_B \log\det N_s``.
    The gradient of ``\psi_s`` is the objective gradient in ``\theta_s``. The cost is a
-   few primal passes, independent of ``n_s``.
+   few primal passes, independent of ``n_s``. The primal pass of a gradient keeps
+   ``B^{-1}``, ``G``, ``D^{-1}`` and ``S`` of each evaluation (about 5 KiB for each
+   node of a 9-channel sector, 30 MiB on 18F), so that the adjoint does not compute
+   them again. The Hessian path computes them again in its own pass.
 5. **Hessian.** The tangents ``\dot{X}`` along all ``n_s`` directions reuse the
    inverses of ``B`` and ``D``. They give:
    - the Jacobian ``J`` of the outputs and the Gauss-Newton term ``2 J_w^T J_w``;
@@ -140,9 +143,31 @@ whole objective. They agree to rounding (relative norm ``\le 2 \times 10^{-12}``
 for the analytic fold, the quadrature fold, acceptance windows, correlated kernels,
 unfolded batches and two exit pairs.
 
+### Threads
+
+The value and the gradient use all Julia threads (start Julia with
+`--threads=auto`). The sectors are independent until the data groups join them, so
+the threads share the work by sectors:
+
+- the pole search, and the primal pass with the input fill, for each sector;
+- the adjoint and the chain rule to ``\theta_s`` for each sector;
+- the Coulomb values and the Gaussian kernel at the contour points, and the
+  cotangents of the nodes, by blocks of points (`src/Threading.jl`).
+
+Each task writes only to the buffers of its sector or of its points, and every sum
+keeps its order. The results thus do not depend on the number of threads: the tests
+compare a run on 2 threads with a run on 1 thread to the last bit. The Hessian path
+uses one thread.
+
 `benchmark/derivatives.jl` times the three evaluations on the 18F start point
 (``n = 312``) and gives the cost ratios that set the Hessian-refresh policy of the
-solver. The tests do not run it.
+solver. The tests do not run it. Medians of 15 calls on 2 cores:
+
+| code | threads | value | gradient | Hessian |
+|---|---|---|---|---|
+| before the cache and the threads | 1 | 76.4 ms | 161.8 ms | 1.47 s |
+| with the cache and the threads | 1 | 67.7 ms | 117.8 ms | 1.48 s |
+| with the cache and the threads | 2 | 46.7 ms | 90.2 ms | 1.50 s |
 
 ## Local solver
 

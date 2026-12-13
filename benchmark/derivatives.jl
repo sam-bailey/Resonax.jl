@@ -2,7 +2,7 @@
 #
 # Run from the package root:
 #
-#     julia --project=. benchmark/derivatives.jl [--repeats N] [--json PATH]
+#     julia --project=. --threads=auto benchmark/derivatives.jl [--repeats N] [--json PATH]
 #
 # The script builds the 18F problem of `test/fixtures/f18_start` (all levels free,
 # default constraints, analytic fold). It gives, for each of the three evaluations,

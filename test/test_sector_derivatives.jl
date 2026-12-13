@@ -156,6 +156,53 @@ end
         @test_throws ArgumentError Resonax._sector_derivatives!(ws, x1; kw..., gradient = false)
     end
 
+    @testset "Thread helpers" begin
+        # Each index is visited exactly once, for every size and thread count.
+        for n in (0, 1, 15, 16, 33, 1000)
+            hits = zeros(Int, n)
+            Resonax._foreach_chunk(n; min_chunk = 4) do range
+                for i in range
+                    hits[i] += 1
+                end
+            end
+            @test all(==(1), hits)
+        end
+        order = [3, 1, 4, 2]
+        seen = zeros(Int, 4)
+        Resonax._foreach_task(i -> (seen[i] += 1), order)
+        @test all(==(1), seen)
+        Resonax._foreach_task(i -> error("not called"), Int[])
+    end
+
+    @testset "Threads do not change the results" begin
+        # The value and the gradient of a 3-sector problem on 2 threads must equal the
+        # results on this process to the last bit: each sector writes only its own
+        # buffers, and every sum keeps its order.
+        dir = joinpath(@__DIR__, "fixtures", "optimizer", "n14_obs")
+        script = """
+        using JSON, Resonax
+        dir = $(repr(dir))
+        info = JSON.parsefile(joinpath(dir, "problem.json"))
+        rxn = Resonax.reaction_from_file(joinpath(dir, "start_reaction.json"); zero_based = true)
+        files = sort(filter(f -> startswith(f, "dataset_"), readdir(dir)); by = f -> parse(Int, f[9:(end - 5)]))
+        p = Problem(rxn, [Resonax.dataset_from_file(joinpath(dir, f); zero_based = true) for f in files])
+        x = Float64.(info["fit"]["x"]) .+ 0.05 .* p.scale
+        r = Resonax._sector_derivatives(p, x; brune_weight = 1.0, smoothness_weight = 50.0, hessian = false)
+        v = Resonax._sector_derivatives(p, x; brune_weight = 1.0, smoothness_weight = 50.0, gradient = false, hessian = false)
+        println(Threads.nthreads())
+        println(join(bitstring.(vcat(v.value, r.value, r.gradient)), " "))
+        """
+        cmd = `$(Base.julia_cmd()) --threads=2 --project=$(Base.active_project()) --startup-file=no -e $(script)`
+        lines = split(readchomp(cmd), '\n')
+        rxn, datasets, info = _optimizer_case("n14_obs")
+        p = Problem(rxn, datasets)
+        x = Float64.(info["fit"]["x"]) .+ 0.05 .* p.scale
+        r = Resonax._sector_derivatives(p, x; brune_weight = 1.0, smoothness_weight = 50.0, hessian = false)
+        v = Resonax._sector_derivatives(p, x; brune_weight = 1.0, smoothness_weight = 50.0, gradient = false, hessian = false)
+        @test strip(lines[end - 1]) == "2"
+        @test split(lines[end]) == bitstring.(vcat(v.value, r.value, r.gradient))
+    end
+
     @testset "Gate 3 cases: $(case)" for case in ("c12_obs", "a4_4lvl", "n14_obs")
         rxn, datasets, info = _optimizer_case(case)
         p = Problem(rxn, datasets)

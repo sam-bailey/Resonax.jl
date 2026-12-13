@@ -17,6 +17,7 @@ using SpecialFunctions
 using StaticArrays
 using WignerSymbols
 
+include("Threading.jl")
 include("Units.jl")
 include("Conventions.jl")
 include("spec/Quantum.jl")

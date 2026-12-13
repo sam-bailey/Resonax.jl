@@ -898,14 +898,18 @@ function _find_poles(
     half = 0.5 * (w_hi - w_lo)
     step_limit = min(max(0.2, 0.5 * half), 0.35)
 
-    poles_all = ComplexF64[]
-    steps_all = Float64[]
-
-    for (s_idx, (sector_spec, sector, is_searched)) in enumerate(
-            zip(spec.sectors, formal_primal.sectors, fold.searched)
-        )
-        n_lvl = length(sector.energies_mev)
-        (!is_searched || n_lvl == 0) && continue
+    # The sectors are independent: search them on all threads and join the results in
+    # the order of the sectors.
+    n_sec = length(spec.sectors)
+    found = Vector{Tuple{Vector{ComplexF64}, Vector{Float64}}}(undef, n_sec)
+    n_levels = [length(sector.energies_mev) for sector in formal_primal.sectors]
+    _foreach_task(sortperm(n_levels; rev = true)) do s_idx
+        sector_spec, sector, is_searched = spec.sectors[s_idx], formal_primal.sectors[s_idx], fold.searched[s_idx]
+        n_lvl = n_levels[s_idx]
+        if !is_searched || n_lvl == 0
+            found[s_idx] = (ComplexF64[], Float64[])
+            return
+        end
 
         hw = half_widths[s_idx]
         energies_broad = ComplexF64[ComplexF64(sector.energies_mev[j] - s0, -hw[j]) for j in 1:n_lvl]
@@ -951,9 +955,10 @@ function _find_poles(
             end
             z = z_next
         end
-        append!(poles_all, z)
-        append!(steps_all, last_step)
+        found[s_idx] = (z, last_step)
     end
+    poles_all = reduce(vcat, (f[1] for f in found); init = ComplexF64[])
+    steps_all = reduce(vcat, (f[2] for f in found); init = Float64[])
     return poles_all, steps_all
 end
 
@@ -1087,15 +1092,16 @@ function _fold_geometry(spec::ProblemSpec, bstate::_BroadenedState, fold::Analyt
     # Angular distributions repeat each (energy, sigma) at several angles. Evaluate
     # the kernel once for each pair and copy it to the other rows.
     first_row = Dict{Tuple{Float64, Float64}, Int}()
-    @inbounds for q in 1:n_q
-        q0 = get!(first_row, (fold.energies_mev[q], fold.sigma_mev[q]), q)
-        if q0 == q
-            for idx in 1:n_cpts
+    source = Int[get!(first_row, (fold.energies_mev[q], fold.sigma_mev[q]), q) for q in 1:n_q]
+    unique_rows = Int[q for q in 1:n_q if source[q] == q]
+    copied_rows = Int[q for q in 1:n_q if source[q] != q]
+    _foreach_chunk(n_cpts; min_chunk = 4) do range
+        @inbounds for idx in range
+            for q in unique_rows
                 kernel[q, idx] = _fold_kernel(z_circ[idx], fold.energies_mev[q], fold.sigma_mev[q])
             end
-        else
-            for idx in 1:n_cpts
-                kernel[q, idx] = kernel[q0, idx]
+            for q in copied_rows
+                kernel[q, idx] = kernel[source[q], idx]
             end
         end
     end
