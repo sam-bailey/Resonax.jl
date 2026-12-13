@@ -29,10 +29,14 @@ runs at each evaluation and must be differentiable.
   LAPACK `eigen`, `svdvals` or `Arblib` inside a differentiated function. Eigen
   solves run only outside AD, for example for pole seeds and observed-level output.
   A test with nested `ForwardDiff.Dual{Dual{Float64}}` guards this rule.
-- **Sector sizes are type parameters.** Each ``J^\pi`` sector has ``C_s`` channels
-  and ``N_s`` levels. These counts become type parameters of the sector workspace,
-  so `StaticArrays.jl` matrices of size ``C_s \times C_s`` and ``N_s \times N_s``
-  stay on the stack and the compiler unrolls the small solves.
+- **Sector sizes are runtime values, with preallocated workspaces.** Each ``J^\pi``
+  sector has ``C_s`` channels and ``N_s`` levels, with ``C_s \le 9`` and
+  ``N_s \le 6`` on 18F. The derivative engine keeps one workspace of dense buffers
+  for each sector and uses a small in-place LU
+  (`src/optimize/SmallLinalg.jl`) and BLAS products. `StaticArrays.jl` sizes were
+  measured and rejected: `inv` of a static ``9 \times 9`` matrix takes about 8 µs,
+  the small LU takes 2.4 µs with 14 right-hand sides, BLAS `zgemm` at ``9 \times 9``
+  takes 0.46 µs, and each static size adds about 3 s of compilation.
 - **Fast first use.** A `PrecompileTools.@compile_workload` covers common sector
   sizes (``C = 1..4``, ``N = 0..4``). The target is package load plus a first fit in
   about 1 s to 2 s.

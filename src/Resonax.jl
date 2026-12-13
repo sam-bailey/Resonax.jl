@@ -36,8 +36,10 @@ include("model/Forward.jl")
 include("model/AnalyticFold.jl")
 include("Observed.jl")
 include("Problem.jl")
-include("optimize/SectorDerivatives.jl")
+include("optimize/SmallLinalg.jl")
 include("optimize/ResponseAdjoint.jl")
+include("optimize/SectorDerivatives.jl")
+include("optimize/SmoothnessDerivatives.jl")
 
 export HBAR_C_MEV_FM,
     FINE_STRUCTURE_CONSTANT,

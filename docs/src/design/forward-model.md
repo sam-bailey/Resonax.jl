@@ -30,7 +30,7 @@ the observed parameters:
 R_s(E) = R_{\mathrm{bg}, s}(E) + g_{\mathrm{eff}, s} (M_s - E N_s)^{-1} g_{\mathrm{eff}, s}^T .
 ```
 
-This formula needs one ``N_s \times N_s`` `StaticArrays` linear solve, for real or
+This formula needs one small ``N_s \times N_s`` linear solve, for real or
 complex ``E``. It is a rational function of ``(\tilde{E}, \tilde{g}, R_0, R_1)``. It
 stays analytic where eigenvalues cross, needs no LAPACK, and differentiates to any
 order under nested `ForwardDiff.Dual`. The generalized `eigen(M_s, N_s)` runs only
@@ -61,8 +61,9 @@ The penalty uses the singular values of
 Plain second derivatives of `eigvalsh` give `NaN` when singular values repeat, for
 example at ``R_0 = 0``. `Resonax.jl` therefore uses:
 
-- the Daleckii-Krein divided-difference rule, as a custom `ForwardDiff.Dual` method
-  on `SMatrix{C_bg, C_bg}`;
+- the Daleckii-Krein divided-difference rule: a custom `ForwardDiff.Dual` method in
+  the generic model, and analytic first and second derivatives in the optimizer
+  (`src/optimize/SmoothnessDerivatives.jl`);
 - a ``C^2`` log-wall, ``-\log u + u - 1 - \tfrac{1}{2}(u - 1)^2``.
 
 ## Analytic resolution fold
