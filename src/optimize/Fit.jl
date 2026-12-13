@@ -1,0 +1,270 @@
+"""
+    FitResult
+
+The result of [`fit`](@ref).
+
+Fields:
+
+- `x`: the free parameters at the end point.
+- `chi2`: chi-squared at `x`.
+- `objective`: the fit objective at `x` (chi-squared, Brune barrier and smoothness
+  penalty, with the weights of the last stage).
+- `dof`: the degrees of freedom.
+- `converged`: `true` when the stop rule ended the fit.
+- `message`: why the fit ended.
+- `iterations`: the number of trial steps.
+- `evaluations`: the number of value-and-gradient evaluations.
+- `hessians`: the number of exact Hessians.
+- `seconds`: the wall time of the fit.
+- `at_bound`: the names of the parameters at a bound at `x`.
+- `fold_ok`: `true` when each analytic fold group passes `fold_diagnostics` at `x`.
+- `history`: the objective after each accepted step.
+"""
+struct FitResult
+    x::Vector{Float64}
+    chi2::Float64
+    objective::Float64
+    dof::Int
+    converged::Bool
+    message::String
+    iterations::Int
+    evaluations::Int
+    hessians::Int
+    seconds::Float64
+    at_bound::Vector{String}
+    fold_ok::Bool
+    history::Vector{Float64}
+end
+
+"""Return `chi2 / dof` of `r`, or `NaN` when `dof == 0`."""
+reduced_chi2(r::FitResult) = r.dof > 0 ? r.chi2 / r.dof : NaN
+
+function Base.show(io::IO, ::MIME"text/plain", r::FitResult)
+    println(io, "FitResult: chi2 = ", round(r.chi2; digits = 3), " (reduced chi2 = ", round(reduced_chi2(r); sigdigits = 4), ")")
+    println(io, "  ", r.converged ? "converged" : "not converged", ": ", r.message)
+    println(io, "  ", r.iterations, " iterations, ", r.evaluations, " evaluations, ", r.hessians, " Hessians, ", round(r.seconds; sigdigits = 3), " s")
+    isempty(r.at_bound) || println(io, "  at a bound: ", join(r.at_bound, ", "))
+    return print(io, "  analytic fold diagnostics: ", r.fold_ok ? "ok" : "NOT ok")
+end
+
+# The Brune barrier and smoothness weights of the continuation stages. The first
+# stage holds the levels and the background firmly while the poles settle. The last
+# stage gives the fit objective.
+const _BRUNE_WEIGHTS = (1.0, 0.1)
+const _SMOOTHNESS_WEIGHTS = (500.0, 50.0)
+
+function _stage_schedule(p::Problem)
+    has_brune = _has_variable_brune_edge(p.spec)
+    has_smooth = !isempty(p.smoothness_specs)
+    has_brune || has_smooth || return [(0.0, 0.0)]
+    bw = has_brune ? _BRUNE_WEIGHTS : (0.0, 0.0)
+    sw = has_smooth ? _SMOOTHNESS_WEIGHTS : (0.0, 0.0)
+    return [(bw[1], sw[1]), (bw[2], sw[2])]
+end
+
+# The maximum number of trial steps in a stage that is not the last one.
+const _WARMUP_ITERATIONS = 75
+
+"""
+    fit(p::Problem; x0=p.x0, chi2_tol=0.01, max_iterations=1000, refresh_every=10,
+        verbose=false) -> FitResult
+
+Fit the free parameters of `p` from `x0` inside the bounds of `p`. The solver is a
+periodic Saddle-Free Trust-Region Newton method with damped BFGS steps between the
+Hessian refreshes and an active set for the bounds (see the design page
+"Optimizer").
+
+The fit minimizes chi-squared plus the Brune barrier and the smoothness penalty. It
+runs in stages: the first stage uses larger penalty weights, the last stage the final
+weights. A stage stops when the decrease that the model expects is less than
+`chi2_tol * max(1, chi2 / dof)`, or after `max_iterations` trial steps in total.
+`refresh_every` sets the number of steps between exact Hessians.
+"""
+function fit(
+        p::Problem; x0::AbstractVector{<:Real} = p.x0, chi2_tol::Real = 0.01, max_iterations::Integer = 1000,
+        refresh_every::Integer = 10, verbose::Bool = false,
+    )
+    _require_values(p)
+    n = n_free(p)
+    length(x0) == n || throw(ArgumentError("x0 has $(length(x0)) entries; the problem has $(n) free parameters"))
+    chi2_tol > 0 || throw(ArgumentError("chi2_tol must be positive"))
+    t_start = time()
+    ws = _DerivWorkspace(p)
+    scale = p.scale
+    lo, hi = p.lower ./ scale, p.upper ./ scale
+    u = clamp.(Vector{Float64}(x0) ./ scale, lo, hi)
+    counts = (iterations = Ref(0), evaluations = Ref(0), hessians = Ref(0))
+    history = Float64[]
+    stages = _stage_schedule(p)
+    converged = false
+    message = ""
+    f = NaN
+    for (k, (bw, sw)) in enumerate(stages)
+        last_stage = k == length(stages)
+        budget = last_stage ? max_iterations : min(max_iterations, counts.iterations[] + _WARMUP_ITERATIONS)
+        # A stage that is not the last one only prepares the start point.
+        tol_factor = last_stage ? Float64(chi2_tol) : max(Float64(chi2_tol), 1.0)
+        u, f, converged, message = _fit_stage(
+            ws, u, lo, hi, scale; brune_weight = bw, smoothness_weight = sw, tol_factor = tol_factor,
+            budget = budget, refresh_every = refresh_every, counts = counts, history = history,
+            verbose = verbose, stage = k,
+        )
+        isfinite(f) || break
+    end
+    x = u .* scale
+    r = _sector_derivatives!(ws, x; brune_weight = stages[end][1], smoothness_weight = stages[end][2], gradient = false, hessian = false)
+    at_bound = [p.names[i] for i in 1:n if lo[i] < hi[i] && (u[i] <= lo[i] || u[i] >= hi[i])]
+    # The pole search needs a point in the valid domain.
+    fold_ok = r.valid && all(d -> d.ok, fold_diagnostics(p, x))
+    return FitResult(
+        x, r.chi2, r.value, dof(p), converged, message, counts.iterations[], counts.evaluations[],
+        counts.hessians[], time() - t_start, at_bound, fold_ok, history,
+    )
+end
+
+# One stage of the fit: the trust-region iteration with fixed penalty weights.
+# Return the end point, its objective, whether the stop rule ended the stage and why
+# the stage ended.
+function _fit_stage(
+        ws::_DerivWorkspace, u::Vector{Float64}, lo::Vector{Float64}, hi::Vector{Float64}, scale::Vector{Float64};
+        brune_weight, smoothness_weight, tol_factor, budget, refresh_every, counts, history, verbose, stage,
+    )
+    p = ws.problem
+    weights = (brune_weight = brune_weight, smoothness_weight = smoothness_weight)
+    n_dof = max(dof(p), 1)
+
+    # The objective, its gradient and (on request) its Hessian in scaled coordinates.
+    function evaluate(u_eval; hessian)
+        hessian ? (counts.hessians[] += 1) : (counts.evaluations[] += 1)
+        r = _sector_derivatives!(ws, u_eval .* scale; weights..., hessian = hessian)
+        r.valid || return (value = Inf, chi2 = NaN, g = Float64[], H = nothing)
+        g = r.gradient .* scale
+        H = hessian ? r.hessian .* scale .* transpose(scale) : nothing
+        return (value = r.value, chi2 = r.chi2, g = g, H = H)
+    end
+
+    e = evaluate(u; hessian = true)
+    isfinite(e.value) || return u, Inf, false, "the start point is outside the valid domain"
+    f, chi2_value, g, H_full = e.value, e.chi2, e.g, e.H
+    held = _outward(u, g, lo, hi)
+    walk = findall(!, held)
+    curv(H) = max.(abs.(diag(H)), 1.0e-5)
+    d_full = curv(H_full)
+    m = _TRModel(H_full[walk, walk])
+    Δ = Inf
+    age = 0
+    rejected = 0
+    Δ_max = 1.0e3 * sqrt(max(length(u), 1))
+
+    function refresh!()
+        e_h = evaluate(u; hessian = true)
+        H_full = e_h.H
+        d_full = curv(H_full)
+        m = _TRModel(H_full[walk, walk])
+        age = 0
+        rejected = 0
+        return nothing
+    end
+
+    while true
+        tol = tol_factor * max(1.0, chi2_value / n_dof)
+        if isempty(walk)
+            return u, f, true, "every free parameter is at a bound"
+        end
+        g_w = g[walk]
+        # Stop rule. A BFGS model can be wrong, so check the gain again with an exact
+        # Hessian before the stage ends.
+        if _expected_gain(m, g_w) < tol
+            if !m.exact
+                refresh!()
+                continue
+            end
+            release = _inward(held, u, g, lo, hi)
+            any(release) || return u, f, true, "expected decrease below chi2_tol"
+            old = walk
+            held .&= .!release
+            walk = findall(!, held)
+            _start_bfgs!(m)
+            m.B, m.W = _add_to_model(m.B, m.W, old, walk, d_full)
+            continue
+        end
+        counts.iterations[] >= budget && return u, f, false, "iteration limit reached"
+        # The full step of the model sets the first trust radius.
+        if !isfinite(Δ)
+            Δ = min(norm(_tr_step!(m, g_w, Inf)), Δ_max)
+        end
+        pw = _tr_step!(m, g_w, Δ)
+        a = dot(g_w, pw)
+        b = _curvature(m, pw)
+        t, hit = _box_step(u[walk], pw, lo[walk], hi[walk])
+        if t <= 1.0e-12
+            # The step leaves the box at once: hold the parameters that block it.
+            any(hit) || return u, f, false, "no feasible step"
+            _hold!(held, walk, hit)
+            _start_bfgs!(m)
+            m.B, m.W = _remove_from_model(m.B, m.W, .!hit)
+            walk = findall(!, held)
+            continue
+        end
+        step = t .* pw
+        pred = -(t * a + 0.5 * t^2 * b)
+        u_t = copy(u)
+        u_t[walk] .= clamp.(u[walk] .+ step, lo[walk], hi[walk])
+        for (j, i) in enumerate(walk)
+            hit[j] && (u_t[i] = pw[j] > 0 ? hi[i] : lo[i])
+        end
+        counts.iterations[] += 1
+        e_t = evaluate(u_t; hessian = false)
+        ρ = isfinite(e_t.value) ? (f - e_t.value) / pred : -Inf
+        step_norm = norm(step)
+        verbose && @info "stage $(stage) iteration $(counts.iterations[])" objective = f trial = e_t.value ρ Δ step_norm exact = m.exact walk = length(walk)
+        if !isfinite(e_t.value)
+            # Outside the valid domain: reject and shrink.
+            Δ = 0.25 * min(Δ, step_norm)
+        elseif ρ < 0.25
+            Δ = 0.25 * step_norm
+        elseif ρ > 0.75 && step_norm >= 0.99 * Δ
+            Δ = min(2 * Δ, Δ_max)
+        end
+        if isfinite(e_t.value) && e_t.value < f && ρ > 1.0e-4
+            s = u_t[walk] .- u[walk]
+            y = e_t.g[walk] .- g_w
+            u, f, chi2_value, g = u_t, e_t.value, e_t.chi2, e_t.g
+            push!(history, f)
+            _bfgs_update!(m, s, y)
+            age += 1
+            # Hold the parameters that reached a bound and release those that point
+            # back into the box.
+            new_held = (held .& .!_inward(held, u, g, lo, hi)) .| _outward(u, g, lo, hi)
+            if new_held != held
+                old = walk
+                keep = .!new_held[old]
+                _start_bfgs!(m)
+                m.B, m.W = _remove_from_model(m.B, m.W, keep)
+                kept = old[keep]
+                held = new_held
+                walk = findall(!, held)
+                m.B, m.W = _add_to_model(m.B, m.W, kept, walk, d_full)
+            end
+            rejected = 0
+            age >= refresh_every && refresh!()
+        else
+            # A rejected step. Its gradient still measures the curvature along the
+            # step, so it updates the BFGS model. Two rejected BFGS steps in a row
+            # show that the model is poor here: refresh the Hessian.
+            if isfinite(e_t.value)
+                _bfgs_update!(m, u_t[walk] .- u[walk], e_t.g[walk] .- g_w)
+            end
+            rejected += 1
+            rejected >= 2 && refresh!()
+        end
+    end
+    return
+end
+
+function _hold!(held::BitVector, walk::Vector{Int}, hit::AbstractVector{Bool})
+    for (j, i) in enumerate(walk)
+        hit[j] && (held[i] = true)
+    end
+    return held
+end
