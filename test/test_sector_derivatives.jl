@@ -61,29 +61,99 @@ end
         end
     end
 
+    @testset "Small LU factorization" begin
+        rng = Random.MersenneTwister(7)
+        for n in (1, 2, 5, 9), T in (Float64, ComplexF64)
+            A = randn(rng, T, n, n)
+            n > 1 && (A[1, 1] = 0)   # force a row swap
+            B = randn(rng, T, n, 3)
+            F = copy(A)
+            piv = zeros(Int, n)
+            Resonax._small_lu!(F, piv, n)
+            X = Resonax._small_lu_solve!(F, piv, copy(B), n, 3)
+            Ai = Resonax._small_lu_inv!(similar(A), F, piv, n)
+            # Partial pivoting is backward stable: the error is a small multiple of
+            # cond(A) eps. The bound 1e-12 cond(A) has a margin of more than 100.
+            tol = 1.0e-12 * cond(A)
+            @test isapprox(X, A \ B; rtol = tol)
+            @test isapprox(Ai, inv(A); rtol = tol)
+        end
+    end
+
     @testset "Unified response reproduces the forward transition blocks" begin
         rxn, datasets, info = _optimizer_case("n14_obs")
         for p in (Problem(rxn, datasets), Problem(rxn, datasets; fold = :quadrature, quadrature_points = 4))
             spec = p.spec
-            params = params_at(p, Float64.(info["fit"]["x"]))
-            for g in p.groups
-                lin = Resonax._linearize(p, params, g)
-                for (s, blk) in enumerate(Resonax._sector_blocks(p))
-                    z = Resonax._sector_z(spec, s, params.sectors[s])
-                    k = Resonax._sector_const(spec, s, params.sectors[s], lin.nodes)
-                    for nd in (1, Resonax._node_count(lin.nodes))
-                        t_ref, tt_ref = Resonax._sector_node_t(spec, s, blk, params.sectors[s], lin.nodes, nd:nd)
-                        for inp in Resonax._eval_inputs(spec, s, blk, lin.nodes, nd)
-                            v = Resonax._rowmajor(inp.c .+ inp.κ .* Resonax._resp_primal(z, k, inp).X)
-                            ref = inp.target === :tt ? conj.(tt_ref[:, 1]) : t_ref[:, 1]
-                            # Level-space solve against the forward route (Brune, level
-                            # or channel): the same algebra, so agreement to rounding.
-                            @test isapprox(v, ref; rtol = 1.0e-11, atol = 1.0e-13)
-                        end
-                    end
+            x = Float64.(info["fit"]["x"])
+            params = params_at(p, x)
+            ws = Resonax._DerivWorkspace(p)
+            Resonax._sector_derivatives!(ws, x; brune_weight = 1.0, smoothness_weight = 50.0, gradient = false, hessian = false)
+            for gw in ws.groups
+                lin = gw.lin
+                n_node = Resonax._node_count(lin.nodes)
+                for (s, blk) in enumerate(ws.blocks)
+                    t_ref, tt_ref = Resonax._sector_node_t(spec, s, blk, params.sectors[s], lin.nodes, 1:n_node)
+                    rows = [tr - first(blk.tr_range) + 1 for tr in blk.used_tr]
+                    # Level-space solve against the forward route (Brune, level or
+                    # channel): the same algebra, so agreement to rounding.
+                    @test isapprox(gw.t[blk.used_tr, :], t_ref[rows, :]; rtol = 1.0e-11, atol = 1.0e-13)
+                    @test isapprox(gw.tt[blk.used_tr, :], tt_ref[rows, :]; rtol = 1.0e-11, atol = 1.0e-13)
                 end
             end
         end
+    end
+
+    @testset "Smoothness penalty derivatives" begin
+        rxn, datasets, info = _optimizer_case("n14_obs")
+        p = Problem(rxn, datasets)
+        @test !isempty(p.smoothness_specs)
+        x = Float64.(info["fit"]["x"]) .+ 0.02 .* p.scale
+        params = params_at(p, x)
+        for (s, blk) in enumerate(Resonax._sector_blocks(p))
+            own = [i for (i, sm) in enumerate(p.smoothness_specs) if sm.sector_index == s]
+            isempty(own) && continue
+            first_bg = blk.n_lvl + blk.n_ch * blk.n_lvl
+            bg = findall(>(first_bg), blk.local_index)
+            isempty(bg) && continue
+            bl = blk.local_index[bg]
+            sm, arr = p.smoothness_specs[own], p.smoothness_arrays[own]
+            function f(θ)
+                sector = Resonax._sector_with(params.sectors[s], bl, θ)
+                return first(background_smoothness_penalty(p.spec, Resonax._params_with_sector(params, s, sector), sm, arr, 50.0))
+            end
+            θ = x[blk.x_index[bg]]
+            g, H = Resonax._smoothness_derivatives(p.spec, params.sectors[s], s, bl, sm, arr, 50.0; hessian = true)
+            g2, H2 = Resonax._smoothness_derivatives(p.spec, params.sectors[s], s, bl, sm, arr, 50.0; hessian = false)
+            # Analytic eigen-derivatives (Daleckii-Krein) against ForwardDiff: measured
+            # <= 3e-15 relative on 18F. The tolerance 1e-10 allows for close
+            # eigenvalues, where the divided differences lose digits.
+            @test isapprox(g, ForwardDiff.gradient(f, θ); rtol = 1.0e-10)
+            @test isapprox(H, ForwardDiff.hessian(f, θ); rtol = 1.0e-10)
+            @test g2 == g && H2 === nothing
+        end
+    end
+
+    @testset "Workspace reuse and value-only mode" begin
+        rxn, datasets, info = _optimizer_case("n14_obs")
+        p = Problem(rxn, datasets)
+        kw = (brune_weight = 1.0, smoothness_weight = 50.0)
+        x1 = Float64.(info["fit"]["x"])
+        x2 = x1 .+ 0.05 .* p.scale
+        ws = Resonax._DerivWorkspace(p)
+        for x in (x1, x2, x1)
+            r = Resonax._sector_derivatives!(ws, x; kw...)
+            fresh = Resonax._sector_derivatives(p, x; kw...)
+            # The same arithmetic on reused buffers: equal to the last bit, except
+            # for the order of the batched sums (measured <= 1e-15 relative).
+            @test r.value == fresh.value
+            @test isapprox(r.gradient, fresh.gradient; rtol = 1.0e-13)
+            @test isapprox(r.hessian, fresh.hessian; rtol = 1.0e-13)
+            v = Resonax._sector_derivatives!(ws, x; kw..., gradient = false, hessian = false)
+            @test v.value == r.value && v.chi2 == r.chi2
+            @test v.gradient === nothing && v.hessian === nothing
+            @test isapprox(v.chi2, chi2(p, x); rtol = 1.0e-12)
+        end
+        @test_throws ArgumentError Resonax._sector_derivatives!(ws, x1; kw..., gradient = false)
     end
 
     @testset "Gate 3 cases: $(case)" for case in ("c12_obs", "a4_4lvl", "n14_obs")

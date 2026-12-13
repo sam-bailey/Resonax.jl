@@ -69,7 +69,13 @@ mix sectors through interference (``B_m^{(s, s')} \neq 0`` for ``s \neq s'``).
 
 `_sector_derivatives(p, x; brune_weight, smoothness_weight, hessian = true)` in
 `src/optimize/SectorDerivatives.jl` returns the value, the gradient and, on request,
-the Hessian of the fit objective. It follows these steps:
+the Hessian of the fit objective. `_sector_derivatives!(ws, x; ...)` does the same
+with a workspace `_DerivWorkspace(p)`, which the solver keeps for the whole fit. The
+workspace holds the buffers of each sector and each data group, and the data that do
+not depend on ``x``: the linearization of the real-axis groups and, for an analytic
+fold, the remainder nodes with their Coulomb values and form terms. With
+`gradient = false` the function gives only the value, for trial points. It follows
+these steps:
 
 1. **Linearize each data group at the primal point.** Collect the nodes where the
    group evaluates ``t`` and ``\tilde{t}``: real energies, or the circle and
@@ -78,8 +84,11 @@ the Hessian of the fit objective. It follows these steps:
    half widths. Each output is then
    ``\sigma_q = \operatorname{Re} \sum_p A_{qp} E_p`` with the form
    ``E_p = g_p \big(t^T N_p \tilde{t} + r_p - (u_p \cdot \tilde{t} - v_p \cdot t) / 2i\big)``
-   (`_form_terms`). ``A`` is a sparse complex matrix. It holds the acceptance,
-   convolution, kernel or fold weights and the unit scale.
+   (`_form_terms`). ``A`` is a sparse complex matrix, or for an analytic fold one
+   dense block for each angle (`_FoldOp`). It holds the acceptance, convolution,
+   kernel or fold weights and the unit scale. A contour node needs ``t`` at ``z``
+   and at the mirror point ``\bar{z}``; a real node needs one evaluation, because
+   there ``\tilde{t} = \bar{t}``.
 2. **Adjoint.** With ``w = 2 r / \sigma_{\text{data}}``, the cotangents
    ``a = A^T w``, ``\bar{T} = \sum_p a_p \partial E_p / \partial t`` and
    ``\bar{\tilde{T}} = \sum_p a_p \partial E_p / \partial \tilde{t}`` are fixed numbers.
@@ -92,7 +101,9 @@ the Hessian of the fit objective. It follows these steps:
    The small real matrices ``Z_s = (M, N, g, R_0, r_1)`` carry all the parameter
    dependence: Brune's ``(M, N, g_\text{eff})`` for an observed sector, and
    ``(\mathrm{diag}\,E_\lambda, I, \gamma)`` with ``\Delta = \mathrm{diag}\,h`` for a
-   formal sector (`src/optimize/ResponseAdjoint.jl`).
+   formal sector (`src/optimize/ResponseAdjoint.jl`). The data use only the rows
+   of the entrance channels, so the kernels compute only these rows of ``X``
+   (``n_\text{in} \le 2`` rows on 18F).
 4. **Gradient by an analytic adjoint.** At each node, one reverse pass through the
    response, with one inverse of ``B`` and one of ``D``, gives the cotangent
    ``\bar{Z}_s``. The sum over the nodes is chained to ``\theta_s`` with
@@ -108,9 +119,17 @@ the Hessian of the fit objective. It follows these steps:
    - the second-order term ``\operatorname{Re}\langle \bar{X}, \partial^2 X\rangle``.
      Each product and each solve of the response adds
      ``\langle \lambda, U_a V_b + U_b V_a\rangle`` (``\lambda`` its adjoint,
-     ``U, V`` its input tangents). This is one matrix product for each node.
+     ``U, V`` its input tangents). With the entrance-row reduction this gives three
+     terms of the form ``U \odot V``. ``\dot{R}`` has at most two entries along a
+     background direction and is zero along a level direction, so the products
+     with ``\dot{R}`` are sparse. The identity
+     ``\operatorname{Re}(U^T V) = [\operatorname{Re} U; \operatorname{Im} U]^T [\operatorname{Re} V; -\operatorname{Im} V]``
+     collects the terms of many nodes in one real matrix product.
    The `ForwardDiff.hessian` of ``\psi_s`` adds the part from ``\partial^2 Z_s`` and
-   from the penalties.
+   from the Brune barrier. `ForwardDiff` uses a fixed chunk size (4 or 8, with
+   padding), so that it compiles ``\psi_s`` twice and not once for each sector
+   size. The smoothness penalty has analytic Daleckii-Krein derivatives
+   (`src/optimize/SmoothnessDerivatives.jl`).
 
 The function checks the domain first: the Brune barrier and the smoothness penalty
 must be finite. Outside the domain it does not evaluate the forward model and it
@@ -120,6 +139,10 @@ The tests compare the value, the gradient and the Hessian with `ForwardDiff` on 
 whole objective. They agree to rounding (relative norm ``\le 2 \times 10^{-12}``)
 for the analytic fold, the quadrature fold, acceptance windows, correlated kernels,
 unfolded batches and two exit pairs.
+
+`benchmark/derivatives.jl` times the three evaluations on the 18F start point
+(``n = 312``) and gives the cost ratios that set the Hessian-refresh policy of the
+solver. The tests do not run it.
 
 ## Local solver
 
