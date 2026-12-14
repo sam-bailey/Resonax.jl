@@ -42,6 +42,7 @@ include("optimize/SectorDerivatives.jl")
 include("optimize/SmoothnessDerivatives.jl")
 include("optimize/ActiveSet.jl")
 include("optimize/SaddleFreeTR.jl")
+include("optimize/LineSearch.jl")
 include("optimize/Fit.jl")
 
 export HBAR_C_MEV_FM,
@@ -267,8 +268,8 @@ export HBAR_C_MEV_FM,
     d_a = Dataset(e_wl, th_wl; values = ones_wl, sigma = sig_wl)
     d_b = Dataset(e_wl, fill(120.0, 5); values = ones_wl, sigma = sig_wl)
     @compile_workload begin
-        fit(Problem(rxn_f, [d_fold]); max_iterations = 2)
-        fit(Problem(rxn_o, [d_a, d_b]); max_iterations = 2)
+        fit(Problem(rxn_f, [d_fold]); max_iterations = 20)
+        fit(Problem(rxn_o, [d_a, d_b]); max_iterations = 20)
         forward(spec_f, par_f, e_grid, th_grid)
         forward(spec_o, par_o, e_grid, th_grid)
         forward_analytic_fold(spec_f, par_f, fold_f)
