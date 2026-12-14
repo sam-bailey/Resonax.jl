@@ -642,15 +642,18 @@ function background_smoothness_penalty(
             @inbounds for j in 1:n_bg, i in 1:n_bg
                 gram_primal[i, j] = _primal_float(gram_sym[i, j])
             end
+            # A non-finite matrix makes the point invalid. Its spectral sums are not
+            # defined (`eigvals` rejects it), and the caller does not use the penalty
+            # of an invalid point.
             if !all(isfinite, gram_primal)
                 valid = false
-            else
-                lam_ng = eigvals(Hermitian(0.5 .* (gram_primal .+ gram_primal')))
-                for lam in lam_ng
-                    sv = sqrt(max(lam, 0.0) + 1.0e-24)
-                    if !(isfinite(sv) && sv < sm_spec.r_wall)
-                        valid = false
-                    end
+                continue
+            end
+            lam_ng = eigvals(Hermitian(0.5 .* (gram_primal .+ gram_primal')))
+            for lam in lam_ng
+                sv = sqrt(max(lam, 0.0) + 1.0e-24)
+                if !(isfinite(sv) && sv < sm_spec.r_wall)
+                    valid = false
                 end
             end
 
