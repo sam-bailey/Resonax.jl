@@ -31,7 +31,7 @@ const POLES_EXPECTED = 24
 const WALL_GATE_S = 15.0
 
 function parse_args(args)
-    max_iterations, warm, json_path = 1000, true, nothing
+    max_iterations, warm, json_path = 3000, true, nothing
     i = 1
     while i <= length(args)
         if args[i] == "--max-iterations"

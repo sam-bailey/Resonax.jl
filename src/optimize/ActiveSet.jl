@@ -46,18 +46,24 @@ end
 # Hessian model B loses the rows and columns of the removed parameters. Its inverse W
 # gets the Schur downdate W_FF - W_FA W_AA⁻¹ W_AF, which is the inverse of B_FF.
 function _remove_from_model(B::Matrix{Float64}, W::Matrix{Float64}, keep::AbstractVector{Bool})
+    all(keep) && return B, W
+    F = findall(keep)
+    return B[F, F], _downdate_inverse(W, keep)
+end
+
+# The inverse Hessian model of the kept parameters: the Schur downdate
+# W_FF - W_FA W_AA⁻¹ W_AF of `W` for the mask `keep`.
+function _downdate_inverse(W::Matrix{Float64}, keep::AbstractVector{Bool})
     F = findall(keep)
     A = findall(!, keep)
-    isempty(A) && return B, W
-    B_new = B[F, F]
     W_new = W[F, F]
-    if !isempty(F)
+    if !isempty(A) && !isempty(F)
         W_AA = Symmetric(W[A, A])
         W_FA = W[F, A]
         W_new .-= W_FA * (cholesky(W_AA; check = false) \ transpose(W_FA))
         _symmetrize!(W_new)
     end
-    return B_new, W_new
+    return W_new
 end
 
 # The model after the parameters `added` join the walk set. Their curvature is
@@ -65,21 +71,25 @@ end
 function _add_to_model(
         B::Matrix{Float64}, W::Matrix{Float64}, old_walk::Vector{Int}, new_walk::Vector{Int}, d::Vector{Float64}
     )
+    return _embed(B, old_walk, new_walk, d), _embed(W, old_walk, new_walk, 1 ./ d)
+end
+
+# The matrix `M` of the walk set `old_walk` moved to the walk set `new_walk`. A
+# parameter that is not in `old_walk` gets the diagonal entry `diag_new[i]` and no
+# coupling.
+function _embed(M::Matrix{Float64}, old_walk::Vector{Int}, new_walk::Vector{Int}, diag_new::AbstractVector{Float64})
     pos = Dict(j => k for (k, j) in enumerate(old_walk))
     n = length(new_walk)
-    B_new = zeros(n, n)
-    W_new = zeros(n, n)
+    M_new = zeros(n, n)
     for (a, ja) in enumerate(new_walk), (b, jb) in enumerate(new_walk)
         ka, kb = get(pos, ja, 0), get(pos, jb, 0)
         if ka > 0 && kb > 0
-            B_new[a, b] = B[ka, kb]
-            W_new[a, b] = W[ka, kb]
+            M_new[a, b] = M[ka, kb]
         elseif a == b
-            B_new[a, a] = d[ja]
-            W_new[a, a] = 1 / d[ja]
+            M_new[a, a] = diag_new[ja]
         end
     end
-    return B_new, W_new
+    return M_new
 end
 
 function _symmetrize!(A::AbstractMatrix)
