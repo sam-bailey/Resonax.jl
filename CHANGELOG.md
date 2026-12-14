@@ -29,3 +29,7 @@ This file records the notable changes to `Resonax.jl` in [Keep a Changelog](http
 - Bootstrap the `Resonax.jl` package at Phase 0 from an earlier Python/JAX prototype.
 - Copy the 108 reference fixture files from the prototype (`azure2/`, `coulomb/`, `ci_roundoff/`, `f18_thesis/`) into `test/fixtures/`.
 - Add `Documenter.jl` setup in `docs/` and GitHub Actions workflows for Linux CI and docs deployment. CI does not test macOS until release, to keep the number of Actions minutes low.
+
+### Fixed
+
+- `background_smoothness_penalty` no longer throws `ArgumentError` when the matrix `M_bg⁻¹ dM_bg/dE` at a grid point is not finite (for example after an overflow of `R0 (L - B)`). It now returns `valid = false`, so `fit` rejects the trial point. Before, the error stopped the fit: an 18F fit with half the default `R0` scale reached such a point.

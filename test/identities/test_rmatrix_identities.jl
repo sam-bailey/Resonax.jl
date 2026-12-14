@@ -203,4 +203,27 @@ end
         @test isfinite(h_sub) && isfinite(h_full)
         @test isapprox(h_sub, h_full; rtol = 1.0e-10)
     end
+
+    @testset "A non-finite background matrix marks the point invalid" begin
+        # Regression: a fit trial point gave a non-finite M_bg^-1 dM_bg/dE, and the
+        # spectral sum threw in `eigvals`. The penalty must report `valid = false`.
+        proton = Particle("p", 1, 938.272, "1/2+")
+        c12 = Particle("12C", 6, 11177.9, "0+")
+        sep = 1.94351
+        el = ChannelPair(proton, c12)
+        channels = [ReactionChannel("p", el, 1, "1/2")]
+        bg = zero_background("1/2-", ["p"]; order = :constant, reference_energy_mev = sep + 5.5, min_width_mev = 10.0)
+        rx = Reaction(3.6, sep; channels = channels, levels = Level[], backgrounds = [bg])
+        spec, p0 = compile_reaction(rx; energy_range_mev = (4.8, 6.2))
+        sms, sma = build_background_smoothness(rx, spec, (4.8, 6.2))
+        with_r0(r0) = Params([SectorParams(p0.sectors[1].energies_mev, p0.sectors[1].gammas, [r0], p0.sectors[1].r1_diag, false)])
+
+        pen, ok = background_smoothness_penalty(spec, with_r0(0.1), sms, sma, 100.0)
+        @test ok && isfinite(pen)
+        # R0 * (L - B) overflows, so M_bg and dM_bg/dE are infinite and their ratio is NaN.
+        pen, ok = background_smoothness_penalty(spec, with_r0(floatmax(Float64)), sms, sma, 100.0)
+        @test !ok
+        pen, ok = background_smoothness_penalty(spec, with_r0(NaN), sms, sma, 100.0)
+        @test !ok
+    end
 end
