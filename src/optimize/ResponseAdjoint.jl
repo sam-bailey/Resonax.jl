@@ -70,15 +70,22 @@ mutable struct _SectorInputs
     κ::Array{ComplexF64, 3}     # (n_in, n_ch, n_eval)
     c::Array{ComplexF64, 3}     # (n_in, n_ch, n_eval)
     iΔ::Matrix{ComplexF64}      # (n_lvl, n_lvl), the same at all nodes of the group
+    # The primal state of each evaluation that the adjoint needs (`_save_primal!`).
+    # Sized on the first use.
+    Bi::Array{ComplexF64, 3}    # (n_ch, n_ch, n_eval)
+    G::Array{ComplexF64, 3}     # (n_ch, n_lvl, n_eval)
+    Di::Array{ComplexF64, 3}    # (n_lvl, n_lvl, n_eval)
+    S::Array{ComplexF64, 3}     # (n_lvl, n_ch, n_eval)
 end
 
 _n_eval(inp::_SectorInputs) = length(inp.node)
 
 function _SectorInputs(n_ch::Int, n_in::Int, n_lvl::Int, n_eval::Int)
+    cz(dims...) = zeros(ComplexF64, dims...)
     return _SectorInputs(
         zeros(Int, n_eval), zeros(Int8, n_eval), zeros(ComplexF64, n_eval),
-        zeros(ComplexF64, n_ch, n_eval), zeros(ComplexF64, n_in, n_ch, n_eval), zeros(ComplexF64, n_in, n_ch, n_eval),
-        zeros(ComplexF64, n_lvl, n_lvl),
+        cz(n_ch, n_eval), cz(n_in, n_ch, n_eval), cz(n_in, n_ch, n_eval), cz(n_lvl, n_lvl),
+        cz(n_ch, n_ch, 0), cz(n_ch, n_lvl, 0), cz(n_lvl, n_lvl, 0), cz(n_lvl, n_ch, 0),
     )
 end
 
@@ -91,6 +98,18 @@ function _resize_inputs!(inp::_SectorInputs, n_eval::Int)
     inp.L = similar(inp.L, size(inp.L, 1), n_eval)
     inp.κ = similar(inp.κ, size(inp.κ, 1), size(inp.κ, 2), n_eval)
     inp.c = similar(inp.c, size(inp.c, 1), size(inp.c, 2), n_eval)
+    return inp
+end
+
+# Make room for the primal state of every evaluation of `inp`.
+function _size_primal_cache!(inp::_SectorInputs, blk)
+    C, N, K = blk.n_ch, blk.n_lvl, _n_eval(inp)
+    size(inp.Bi, 3) == K && return inp
+    C_bg = blk.has_bg ? C : 0
+    inp.Bi = Array{ComplexF64}(undef, C_bg, C_bg, K)
+    inp.G = Array{ComplexF64}(undef, C, N, K)
+    inp.Di = Array{ComplexF64}(undef, N, N, K)
+    inp.S = Array{ComplexF64}(undef, N, C, K)
     return inp
 end
 
@@ -333,6 +352,60 @@ end
 # --------------------------------------------------------------------------
 # Kernels at one evaluation
 # --------------------------------------------------------------------------
+
+# Store the primal state of evaluation `k` after `_resp_primal!`.
+function _save_primal!(inp::_SectorInputs, w::_SectorWork, blk, k::Int)
+    C, N = w.n_ch, w.n_lvl
+    if blk.has_bg
+        @inbounds for j in 1:C, i in 1:C
+            inp.Bi[i, j, k] = w.Bi[i, j]
+        end
+    end
+    N == 0 && return nothing
+    @inbounds for j in 1:N, c in 1:C
+        inp.G[c, j, k] = w.G[c, j]
+    end
+    @inbounds for j in 1:N, i in 1:N
+        inp.Di[i, j, k] = w.Di[i, j]
+    end
+    @inbounds for j in 1:C, i in 1:N
+        inp.S[i, j, k] = w.S[i, j]
+    end
+    return nothing
+end
+
+# Restore the primal state of evaluation `k` that `_resp_adjoint!` reads, from the
+# state that `_save_primal!` stored. The result is the same, bit for bit, as a new
+# call of `_resp_primal!`.
+function _load_primal!(w::_SectorWork, blk, inp::_SectorInputs, k::Int)
+    C, N = w.n_ch, w.n_lvl
+    if blk.has_bg
+        @inbounds for j in 1:C, i in 1:C
+            w.Bi[i, j] = inp.Bi[i, j, k]
+        end
+        @inbounds for j in 1:C, (r, i) in enumerate(w.in_ch)
+            w.Bin[r, j] = w.Bi[i, j]
+        end
+    end
+    N == 0 && return w
+    L = view(inp.L, :, k)
+    @inbounds for j in 1:N, c in 1:C
+        G = inp.G[c, j, k]
+        w.G[c, j] = G
+        w.LG[c, j] = L[c] * G
+        w.Lg[c, j] = L[c] * w.g[c, j]
+    end
+    @inbounds for j in 1:N, i in 1:N
+        w.Di[i, j] = inp.Di[i, j, k]
+    end
+    @inbounds for j in 1:C, i in 1:N
+        w.S[i, j] = inp.S[i, j, k]
+    end
+    @inbounds for j in 1:N, (r, i) in enumerate(w.in_ch)
+        w.Gin[r, j] = w.G[i, j]
+    end
+    return w
+end
 
 # Primal response at the evaluation `k` of `inp`: sets B⁻¹, G, D⁻¹, S and X_in.
 function _resp_primal!(w::_SectorWork, blk, inp::_SectorInputs, k::Int)

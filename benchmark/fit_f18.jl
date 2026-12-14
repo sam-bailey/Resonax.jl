@@ -2,8 +2,9 @@
 #
 # Run from the package root, in a new Julia session:
 #
-#     julia --project=. benchmark/fit_f18.jl [--max-iterations N] [--no-warm] [--json PATH]
+#     julia --project=. --threads=auto benchmark/fit_f18.jl [--max-iterations N] [--no-warm] [--json PATH]
 #
+# `--threads=auto` lets the fit use all cores (the gate is wall time).
 # The script gives the time from the start of the session to the end of the first fit
 # (package load, problem build, compilation and fit), then the wall time and CPU
 # time of a second, warm fit. It checks the Gate 3 items of the 18F `joint_fit` at
