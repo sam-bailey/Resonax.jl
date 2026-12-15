@@ -272,7 +272,12 @@ BFGS:
    ``W_{FF} - W_{FA} W_{AA}^{-1} W_{AF}``, which is the inverse of ``B_{FF}``. A
    held parameter is released when its gradient points back into the box. It joins
    the model uncoupled, with the curvature ``\max(|H_{ii}|, 10^{-5})`` of the last
-   exact Hessian.
+   exact Hessian. A coupled model step can push a parameter out of the box although
+   its gradient points into the box. When a step stops at once at the bound of such
+   a parameter, the stop rule does not release it again until the point moves.
+   Without this rule the stage holds and releases the parameter without end and
+   computes a Hessian each time, but takes no step, so the iteration limit does not
+   stop it.
 5. **Stop rule and domain rejection.** Stop when the expected gain
    ``\tfrac{1}{2} g^T |H|^{-1} g`` of an exact model is less than
    ``\mathrm{chi2\_tol} \cdot \max(1, \chi^2/\mathrm{dof})`` (default

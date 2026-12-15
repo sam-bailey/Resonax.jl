@@ -238,14 +238,20 @@ end
 # the stage ended.
 function _fit_stage(
         ws::_DerivWorkspace, u::Vector{Float64}, lo::Vector{Float64}, hi::Vector{Float64}, scale::Vector{Float64};
-        brune_weight, smoothness_weight, tol_factor, budget, refresh_every, counts, history, verbose, stage,
+        brune_weight, smoothness_weight, kwargs...,
     )
-    p = ws.problem
     weights = (brune_weight = brune_weight, smoothness_weight = smoothness_weight)
-    n_dof = max(dof(p), 1)
-
+    counts = kwargs[:counts]
     evaluate(u_eval; hessian) = _scaled_evaluate(ws, u_eval, scale, counts; hessian = hessian, weights...)
+    return _tr_stage(evaluate, u, lo, hi, max(dof(ws.problem), 1); kwargs...)
+end
 
+# The trust-region iteration on the objective `evaluate(u; hessian)`, which returns
+# `(value, chi2, g, H)` at the scaled point `u`. `n_dof` scales the stop tolerance.
+function _tr_stage(
+        evaluate, u::Vector{Float64}, lo::Vector{Float64}, hi::Vector{Float64}, n_dof::Integer;
+        tol_factor, budget, refresh_every, counts, history, verbose, stage,
+    )
     e = evaluate(u; hessian = true)
     isfinite(e.value) || return u, Inf, false, "the start point is outside the valid domain"
     f, chi2_value, g, H_full = e.value, e.chi2, e.g, e.H
@@ -258,6 +264,12 @@ function _fit_stage(
     age = 0
     rejected = 0
     Δ_max = 1.0e3 * sqrt(max(length(u), 1))
+    # The parameters that the box stopped at the current point. A model step can push
+    # a parameter out of the box although its gradient points into the box, because
+    # the step couples it to the other parameters. The stop rule must not release such
+    # a parameter again before the point moves: the stage then holds and releases it
+    # without end, and computes a Hessian each time.
+    blocked = falses(length(u))
 
     function refresh!()
         e_h = evaluate(u; hessian = true)
@@ -282,7 +294,7 @@ function _fit_stage(
                 refresh!()
                 continue
             end
-            release = _inward(held, u, g, lo, hi)
+            release = _inward(held, u, g, lo, hi) .& .!blocked
             any(release) || return u, f, true, "expected decrease below chi2_tol"
             old = walk
             held .&= .!release
@@ -304,6 +316,7 @@ function _fit_stage(
             # The step leaves the box at once: hold the parameters that block it.
             any(hit) || return u, f, false, "no feasible step"
             _hold!(held, walk, hit)
+            _hold!(blocked, walk, hit)
             _start_bfgs!(m)
             m.B, m.W = _remove_from_model(m.B, m.W, .!hit)
             walk = findall(!, held)
@@ -333,6 +346,7 @@ function _fit_stage(
             s = u_t[walk] .- u[walk]
             y = e_t.g[walk] .- g_w
             u, f, chi2_value, g = u_t, e_t.value, e_t.chi2, e_t.g
+            fill!(blocked, false)
             push!(history, f)
             _bfgs_update!(m, s, y)
             age += 1
