@@ -32,4 +32,5 @@ This file records the notable changes to `Resonax.jl` in [Keep a Changelog](http
 
 ### Fixed
 
+- `fit` no longer hangs in the trust-region phase when a coupled step pushes a parameter out of the box although its gradient points into the box. Before, the phase held and released the parameter without end and computed a Hessian each time; the iteration limit did not stop it. A synthetic fit with background poles ran for 23 hours before it was stopped. The phase now keeps such a parameter held until the point moves.
 - `background_smoothness_penalty` no longer throws `ArgumentError` when the matrix `M_bg⁻¹ dM_bg/dE` at a grid point is not finite (for example after an overflow of `R0 (L - B)`). It now returns `valid = false`, so `fit` rejects the trial point. Before, the error stopped the fit: an 18F fit with half the default `R0` scale reached such a point.

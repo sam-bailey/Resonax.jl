@@ -126,6 +126,31 @@ end
         @test Resonax._move_inverse(W4, [1, 3, 4], [1, 3, 4]) === W4
     end
 
+    @testset "Trust-region stage at a bound with a coupled step" begin
+        # f = ½ uᵀHu + bᵀu with strongly coupled parameters. At u = (0, 0) the
+        # gradient (-0.001, -0.1) points into the box at the lower bound u₁ = 0, but
+        # the coupled Newton step moves u₁ out of the box. With u₁ held, the gain on u₂
+        # is 0.005, below the tolerance 0.01. Before the fix the stage held and
+        # released u₁ without end; the guard below stops the test after 50 Hessians.
+        H = [1.0 0.99; 0.99 1.0]
+        b = [-1.0e-3, -0.1]
+        counts = (iterations = Ref(0), evaluations = Ref(0), hessians = Ref(0))
+        function evaluate(u; hessian)
+            hessian ? (counts.hessians[] += 1) : (counts.evaluations[] += 1)
+            counts.hessians[] > 50 && error("the trust-region stage does not stop")
+            f = 0.5 * dot(u, H * u) + dot(b, u)
+            return (value = f, chi2 = f, g = H * u .+ b, H = hessian ? copy(H) : nothing)
+        end
+        u, f, converged, message = Resonax._tr_stage(
+            evaluate, [0.0, 0.0], [0.0, -10.0], [10.0, 10.0], 1000; tol_factor = 0.01, budget = 100,
+            refresh_every = 10, counts = counts, history = Float64[], verbose = false, stage = 1,
+        )
+        @test converged
+        @test message == "expected decrease below chi2_tol"
+        @test u == [0.0, 0.0]
+        @test counts.hessians[] <= 3
+    end
+
     @testset "Strong-Wolfe line search" begin
         c1, c2 = 1.0e-4, 0.9
         wolfe(φ, α, f0, s0) = φ(α)[1] <= f0 + c1 * α * s0 && abs(φ(α)[2]) <= c2 * abs(s0)
